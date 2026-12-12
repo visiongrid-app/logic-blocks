@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Impressum — Logic-Blocks</title>
+<style>
+  :root { --bg:#0f1115; --panel:#15181e; --border:#262b35; --text:#edf0f5; --muted:#8b94a5; --accent:#ea580c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Inter","Segoe UI",system-ui,sans-serif; line-height:1.6; padding:32px 20px 60px; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:720px; margin:0 auto; display:flex; flex-direction:column; gap:20px; }
+  header { display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid var(--border); }
+  h1 { margin:0; font-size:18px; font-weight:650; }
+  h2 { margin:0 0 8px; font-size:13.5px; font-weight:650; color:var(--text); }
+  p { margin:0 0 8px; font-size:13px; color:#cbd5e1; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:16px 18px; }
+  .back { color:var(--muted); text-decoration:none; font-size:12.5px; padding:5px 10px; border:1px solid var(--border); border-radius:6px; background:#1b1f27; }
+  .back:hover { color:var(--text); border-color:#4b5568; }
+  .placeholder { color:#fde047; font-family:ui-monospace,Consolas,monospace; font-size:12px; }
+  footer { font-size:12px; color:var(--muted); display:flex; gap:14px; padding-top:8px; }
+  footer a { color:var(--muted); text-decoration:none; }
+  footer a:hover { color:var(--text); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Impressum</h1>
+    <a class="back" href="logic-blocks.html">← Zurück zu Logic-Blocks</a>
+  </header>
+
+  <div class="card">
+    <h2>Angaben gemäß § 5 DDG (Projektseite)</h2>
+    <p>
+      <strong>Logic-Blocks V2.0</strong> — Nicht-kommerzielle Jugend-forscht-Projekt- und Lernseite.<br/>
+      Verantwortlich für den Inhalt:
+    </p>
+    <p>
+      Jamal Said<br/>
+      <span class="placeholder">[Straße und Hausnummer oder c/o-Adresse eintragen]</span><br/>
+      <span class="placeholder">[PLZ]</span> Schweinfurt, Deutschland
+    </p>
+    <p>
+      <strong>Kontakt:</strong><br/>
+      E-Mail: <span class="placeholder">[deine-email@beispiel.de]</span>
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Hinweis zum Projektcharakter</h2>
+    <p>
+      Diese Webseite dient ausschließlich der nicht-kommerziellen Demonstration und Dokumentation des Schülerforschungsprojekts <em>Logic-Blocks V2.0</em> (Jugend forscht 2027, Fachgebiet Technik). Es werden keine Produkte verkauft, keine Werbung geschaltet und keine entgeltlichen Dienste angeboten.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Haftung für Inhalte &amp; Urheberrecht</h2>
+    <p>
+      Alle Inhalte dieser Webseite wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte kann jedoch keine Gewähr übernommen werden. Die erstellten Schaltpläne, 3D-Modelle und der Simulator unterliegen dem deutschen Urheberrecht.
+    </p>
+  </div>
+
+  <footer>
+    <a href="logic-blocks.html">Simulator</a>
+    <a href="datenschutz.html">Datenschutzerklärung</a>
+  </footer>
+</div>
+</body>
+</html>

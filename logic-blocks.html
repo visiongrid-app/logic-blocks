@@ -1,0 +1,2835 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Logic-Blocks — Modulares Logik-Stecksystem</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #15181e;
+    --surface: #1b1f27;
+    --surface-hover: #232833;
+    --panel-border: #262b35;
+    --text: #edf0f5;
+    --muted: #8b94a5;
+    --accent: #ea580c;
+    --accent-soft: rgba(234, 88, 12, 0.14);
+    --ok: #22c55e;
+    --cell: clamp(46px, 5.0vw, 64px);
+    --gap: 4px;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  body {
+    margin: 0;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.present-mode .sidebar { display: none; }
+  body.present-mode { --cell: clamp(56px, 7.2vw, 84px); }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    height: 50px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--panel-border);
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: baseline; gap: 8px; flex-shrink: 0; }
+  h1 { margin: 0; font-size: 14.5px; font-weight: 650; letter-spacing: -0.01em; color: var(--text); }
+  .brand-ver {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    cursor: default;
+  }
+
+  .mode-tabs {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 7px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .mode-tab {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 4px 11px;
+    font-size: 12px;
+    font-weight: 550;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+  .mode-tab:hover { color: var(--text); background: transparent; border: none; }
+  .mode-tab.active { background: var(--surface-hover); color: var(--text); }
+
+  .toolbar { display: flex; align-items: center; gap: 6px; position: relative; }
+  .tb-sep { width: 1px; height: 18px; background: var(--panel-border); margin: 0 2px; }
+  button, select {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    padding: 5px 9px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+    font-family: inherit;
+  }
+  button:hover, select:hover { background: var(--surface-hover); border-color: #3a4252; }
+  button:disabled { opacity: 0.32; cursor: not-allowed; }
+  button.active-tool { background: var(--surface-hover); color: #fff; border-color: #525d72; }
+  button.active-mode { background: #3b191c; color: #fca5a5; border-color: #7f1d1d; }
+  button.ghost-btn { background: transparent; border-color: transparent; color: var(--muted); }
+  button.ghost-btn:hover { background: var(--surface); color: var(--text); border-color: var(--panel-border); }
+  button.danger { color: #f87171; background: transparent; border-color: transparent; }
+  button.danger:hover { background: #2c1618; border-color: #7f1d1d; }
+  select { max-width: 195px; }
+
+  .tools-menu {
+    display: none;
+    position: absolute;
+    top: 36px;
+    right: 0;
+    width: 224px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 8px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+    z-index: 200;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tools-menu.open { display: flex; }
+  .tools-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 2px 4px;
+  }
+  .tools-menu button { width: 100%; text-align: left; }
+  .tools-menu .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .tools-menu .tools-grid button { text-align: center; }
+
+  .main { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+  .sidebar {
+    width: 282px;
+    flex-shrink: 0;
+    background: var(--panel);
+    border-right: 1px solid var(--panel-border);
+    padding: 12px 10px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #2a303c; border-radius: 3px; }
+  .budget-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    background: var(--bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .budget-strip strong { color: var(--text); font-weight: 600; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .warn { color: #f59e0b; font-weight: 600; }
+
+  .palette { display: flex; flex-direction: column; gap: 12px; }
+  .pal-cat-title {
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 0 0 6px 2px;
+  }
+  .pal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pal-item {
+    background: var(--surface);
+    border: 1px solid var(--panel-border);
+    border-radius: 7px;
+    padding: 6px;
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    touch-action: none;
+    transition: border-color 0.12s, background 0.12s;
+    min-height: 54px;
+  }
+  .pal-item:hover:not(.empty) { border-color: #4b5568; background: var(--surface-hover); }
+  .pal-item.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .pal-item.empty { opacity: 0.34; cursor: not-allowed; }
+  .pal-preview {
+    width: 34px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #12151b;
+    border: 1px solid #2b313e;
+    border-radius: 5px;
+    padding: 2px;
+    overflow: hidden;
+  }
+  .pal-preview.is-1x1 { height: 34px; }
+  .pal-preview svg { width: 100%; height: 100%; display: block; }
+  .pal-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .pal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+    font-size: 11.5px;
+    color: var(--text);
+  }
+  .pal-count {
+    font-size: 10px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .pal-item.empty .pal-count { color: #ef4444; }
+  .pal-meta {
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .workspace {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 18px;
+    overflow: auto;
+    gap: 12px;
+    position: relative;
+  }
+  .workspace.erase-cursor, .workspace.erase-cursor .block, .workspace.erase-cursor .cell {
+    cursor: crosshair !important;
+  }
+
+  /* 503 x 250 mm verzinktes Stahlblech + orangene Gridfinity-Baseplate (11x5) */
+  .steel-board {
+    background: linear-gradient(135deg, #cfd5dd 0%, #b0b8c4 50%, #c4cbd4 100%);
+    padding: 15px 14px 13px;
+    border-radius: 10px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    border: 3px solid #22252d;
+    position: relative;
+  }
+  .board-label {
+    position: absolute;
+    top: 3px;
+    left: 14px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: #363d49;
+    text-transform: uppercase;
+  }
+  .gridfinity-frame {
+    background: #ea580c;
+    padding: 7px;
+    border-radius: 8px;
+    position: relative;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(11, var(--cell));
+    grid-template-rows: repeat(5, var(--cell));
+    gap: var(--gap);
+    position: relative;
+  }
+  .cell {
+    width: var(--cell);
+    height: var(--cell);
+    background: #b5bdc8;
+    border-radius: 5px;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.28);
+    cursor: default;
+    position: relative;
+  }
+  .grid.placing-mode .cell { cursor: pointer; }
+  .grid.placing-mode .cell:hover { background: #ccd4df; }
+
+  /* Animierte Signal-/Strom-Brücken zwischen verbundenen Pogo-Pins */
+  .links-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 18;
+  }
+  .link-bridge {
+    position: absolute;
+    border-radius: 3px;
+    background: #facc15;
+    box-shadow: 0 0 6px rgba(250, 204, 21, 0.7);
+  }
+  .link-bridge.high {
+    background: #ff3b30;
+    box-shadow: 0 0 9px rgba(255, 59, 48, 0.9);
+  }
+
+  /* Vorschau-Geist beim Hovern / Ziehen */
+  .ghost {
+    position: absolute;
+    border-radius: 7px;
+    border: 2px dashed var(--accent);
+    background: rgba(249, 115, 22, 0.2);
+    pointer-events: none;
+    z-index: 25;
+    display: none;
+    transition: left 0.05s ease-out, top 0.05s ease-out;
+  }
+  .ghost.snapped {
+    border: 2px solid #4ade80;
+    background: rgba(74, 222, 128, 0.2);
+    box-shadow: 0 0 12px rgba(74, 222, 128, 0.45);
+  }
+  .ghost-inner {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    opacity: 0.62;
+    pointer-events: none;
+  }
+  .ghost-inner svg { width: 100%; height: 100%; display: block; }
+
+  @keyframes snapPop {
+    0%   { transform: scale(1.06); }
+    60%  { transform: scale(0.97); }
+    100% { transform: scale(1.0); }
+  }
+  .block.snap-anim { animation: snapPop 0.15s ease-out; }
+
+  .drag-float {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.88;
+    border-radius: 7px;
+    background: #1b1e24;
+    border: 2px solid var(--accent);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.6);
+    display: none;
+    transition: transform 0.08s ease-out;
+  }
+  .drag-float svg { width: 100%; height: 100%; display: block; }
+
+  /* Echte Logic-Blocks (1:1 Optik inkl. ausführlicher Deckel-Markierungen) */
+  .block {
+    position: absolute;
+    background: #1b1e24;
+    border: 3px solid #2d323d;
+    border-radius: 7px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+    z-index: 10;
+    cursor: grab;
+    overflow: visible;
+    touch-action: none;
+  }
+  .block:active { cursor: grabbing; }
+  .block-inner {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    pointer-events: none;
+    transition: transform 0.11s ease-out;
+  }
+  .block:hover { border-color: #64748b; }
+  .block.powered { border-color: #475569; box-shadow: 0 3px 8px rgba(0,0,0,0.55), 0 0 0 1px rgba(250, 204, 21, 0.4); }
+  .block.unpowered { opacity: 0.72; }
+  .block.dragging-origin { opacity: 0.22; }
+  .block svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+
+  .del-btn, .rot-btn {
+    position: absolute;
+    top: -8px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    color: #fff;
+    border: 2px solid #111318;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    opacity: 0;
+    z-index: 30;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .del-btn { right: -8px; background: #ef4444; }
+  .rot-btn { left: -8px; background: #3b82f6; }
+  .block:hover .del-btn,
+  .block:hover .rot-btn,
+  .workspace.erase-cursor .block .del-btn { opacity: 1; }
+  .del-btn:hover { background: #dc2626; transform: scale(1.12); }
+  .rot-btn:hover { background: #2563eb; transform: scale(1.12); }
+
+  .pogo-dot {
+    position: absolute;
+    width: 5px;
+    height: 13px;
+    border-radius: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .pogo-dot.left { left: -4px; background: #94a3b8; }
+  .pogo-dot.right { right: -4px; background: #eab308; }
+  .pogo-dot.active { background: #ef4444; }
+
+  .bottom-panels {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  .inspector {
+    min-width: 260px;
+    max-width: 420px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .inspector strong { color: var(--text); }
+  .truth-table {
+    border-collapse: collapse;
+    font-size: 11.5px;
+    font-family: ui-monospace, Consolas, monospace;
+  }
+  .truth-table th, .truth-table td {
+    padding: 3px 8px;
+    border: 1px solid #2b3240;
+    text-align: center;
+  }
+  .truth-table th { background: #141820; color: var(--muted); font-weight: 700; }
+  .truth-table tr.cur-row { background: rgba(249, 115, 22, 0.25); color: #fff; font-weight: 700; }
+  .truth-table td.hi { color: #ff6b6b; font-weight: 800; }
+  .scope-card {
+    display: none;
+    background: #12161f;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px 12px;
+    min-width: 340px;
+  }
+  .scope-card.open { display: block; }
+  .scope-card canvas { display: block; background: #0b0e14; border-radius: 5px; border: 1px solid #1e293b; }
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    background: #181c24;
+    border: 2px solid #384052;
+    border-radius: 12px;
+    max-width: 680px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 18px 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+  }
+  .modal-box h2 { margin: 0 0 8px; font-size: 17px; }
+  .modal-box table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+  .modal-box th, .modal-box td { border: 1px solid #2b3240; padding: 6px 8px; text-align: left; }
+  .modal-box th { background: #12151c; color: var(--muted); }
+  .preset-banner {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    color: var(--muted);
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    max-width: 820px;
+    line-height: 1.45;
+    text-align: center;
+  }
+  .game-bar {
+    display: none;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 10px 14px;
+    max-width: 840px;
+    width: 100%;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .game-bar.active { display: flex; }
+  .game-bar.solved { border-left-color: var(--ok); }
+  .odyssey-map {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #1e232c;
+  }
+  .world-tabs {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .world-tab {
+    background: var(--bg);
+    border: 1px solid var(--panel-border);
+    color: var(--muted);
+    padding: 3px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 550;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .world-tab:hover { color: var(--text); border-color: #3f4859; }
+  .world-tab.active { background: var(--surface-hover); color: var(--text); border-color: var(--accent); }
+  .world-tab.done { border-color: rgba(34,197,94,0.45); color: #86efac; }
+  .world-tab .w-cnt { font-size: 10px; opacity: 0.75; font-variant-numeric: tabular-nums; }
+  .path-track {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 2px 2px 0;
+  }
+  .path-node {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg);
+    border: 1px solid var(--panel-border);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 3px 10px 3px 6px;
+    font-size: 11px;
+    font-weight: 550;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.12s, color 0.12s, background 0.12s;
+  }
+  .path-node:hover { border-color: #4b5568; color: var(--text); }
+  .path-node .p-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid #3a4252;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .path-node.current { border-color: var(--accent); color: var(--text); background: var(--accent-soft); }
+  .path-node.current .p-dot { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .path-node.solved { border-color: rgba(34,197,94,0.45); color: #bbf7d0; }
+  .path-node.solved .p-dot { background: var(--ok); border-color: var(--ok); color: #0b140d; }
+  .path-line {
+    flex: 1;
+    min-width: 12px;
+    max-width: 36px;
+    height: 2px;
+    background: var(--panel-border);
+  }
+  .path-line.done { background: var(--ok); }
+  .pal-group.hidden-cat { display: none; }
+  .pal-item.hidden-mod { display: none; }
+  .game-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .game-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .game-badge {
+    background: var(--surface);
+    border: 1px solid var(--panel-border);
+    color: var(--text);
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .game-bar.solved .game-badge { border-color: rgba(34,197,94,0.4); color: var(--ok); }
+  .game-title-text { font-size: 13.5px; font-weight: 650; color: var(--text); }
+  .game-progress {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .game-explain {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12.2px;
+    line-height: 1.5;
+    color: #cfd6e3;
+  }
+  .game-explain .g-why { color: var(--muted); font-size: 11.8px; }
+  .game-chips {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+  .game-chip {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--bg);
+    border: 1px solid var(--panel-border);
+    color: #cbd5e1;
+    font-family: ui-monospace, Consolas, monospace;
+  }
+  .game-chip.forbid { border-color: #7f1d1d; color: #fca5a5; background: #261416; }
+  .game-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 4px;
+    border-top: 1px solid #1e232c;
+  }
+  .game-feedback { font-size: 12px; font-weight: 500; flex: 1; min-width: 180px; }
+  .game-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  button.verify-btn { background: #15803d; border-color: #16a34a; color: #fff; font-weight: 600; }
+  button.verify-btn:hover { background: #166534; border-color: #22c55e; }
+  button.reset-all-link {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 11px;
+    padding: 2px 4px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  button.reset-all-link:hover { color: #fca5a5; background: transparent; border: none; }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .dot-live { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+
+  /* Versteckte Löt- & Schematik-Seite (nur über #loetplan, Strg+Shift+L oder 3× Klick auf V2.0) */
+  .hidden-page {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 10000;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 28px 24px 40px;
+  }
+  .hidden-page.open { display: flex; }
+  .hidden-wrap {
+    max-width: 820px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .hidden-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--panel-border);
+  }
+  .hidden-head h2 { margin: 0; font-size: 16px; font-weight: 650; }
+  .hidden-card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #cfd6e3;
+  }
+  .hidden-card table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  .hidden-card th, .hidden-card td { border-bottom: 1px solid var(--panel-border); padding: 7px 8px; text-align: left; }
+  .hidden-card th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .hidden-link-btn {
+    display: inline-block;
+    background: var(--surface);
+    border: 1px solid var(--panel-border);
+    color: var(--text);
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 550;
+  }
+  .hidden-link-btn:hover { background: var(--surface-hover); border-color: #4b5568; }
+  .legal-footer {
+    margin-top: auto;
+    padding-top: 6px;
+    display: flex;
+    gap: 14px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .legal-footer a { color: var(--muted); text-decoration: none; }
+  .legal-footer a:hover { color: var(--text); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Logic-Blocks</h1>
+    <span class="brand-ver" id="brandVer" title="Logic-Blocks V2.0">V2.0</span>
+  </div>
+
+  <div class="mode-tabs" role="tablist">
+    <button id="freeTab" class="mode-tab active" role="tab">Aufbau</button>
+    <button id="gameBtn" class="mode-tab" role="tab">Lernmodule</button>
+  </div>
+
+  <div class="toolbar">
+    <select id="presetSelect" title="Beispielschaltung laden">
+      <option value="">Fallbeispiele …</option>
+      <option value="half_adder">1. Halbaddierer (1 + 1 = 10)</option>
+      <option value="auto_half_adder">2. Auto-Halbaddierer (CLK + CNT + HA)</option>
+      <option value="binary_counter">3. 2-Bit-Binärzähler (CLK + CNT)</option>
+      <option value="click_counter">4. Klick-Zähler (IN + CNT)</option>
+      <option value="counter_alarm">5. 4-Takt-Sirene (CLK + CNT + AND)</option>
+      <option value="staircase">6. Treppenhaus-Licht (XOR)</option>
+      <option value="two_hand">7. Zweihand-Sicherheit (AND)</option>
+      <option value="alarm">8. Tür- &amp; Fenster-Alarm (OR)</option>
+      <option value="memory_alarm">9. Alarm mit Speicher (MEM)</option>
+      <option value="blinker">10. Wechselblinker (CLK + SPLIT + NOT)</option>
+      <option value="siren_clock">11. Pulsierende Sirene (CLK + AND)</option>
+      <option value="gated_latch">12. Alarmanlage mit Takt (MEM + CLK)</option>
+      <option value="pin_lock">13. 2-Bit-Code-Schloss (1-0)</option>
+      <option value="key_compare">14. Schlüssel-Vergleicher (XNOR)</option>
+      <option value="emergency_stop">15. Not-Aus-Kette (NOR + NOT)</option>
+      <option value="nand_universal">16. NAND als NOT-Gatter</option>
+    </select>
+    <div class="tb-sep"></div>
+    <button id="moveBtn" class="active-tool" title="Bewegen &amp; bedienen (Esc)">Bewegen</button>
+    <button id="eraseBtn" title="Bausteine entfernen (E)">Löschen</button>
+    <button id="undoBtn" class="ghost-btn" title="Rückgängig (Strg+Z)" disabled>↩</button>
+    <button id="redoBtn" class="ghost-btn" title="Wiederholen (Strg+Y)" disabled>↪</button>
+    <button id="clearBtn" class="danger" title="Board leeren">Leeren</button>
+    <div class="tb-sep"></div>
+    <button id="toolsMenuBtn" class="ghost-btn" title="Weitere Werkzeuge">Werkzeuge ▾</button>
+
+    <div class="tools-menu" id="toolsMenu">
+      <div class="tools-row">
+        <span>Takt (CLK)</span>
+        <select id="clkSpeed" style="width:98px;padding:3px 6px;">
+          <option value="1200">0.5 Hz</option>
+          <option value="600" selected>1 Hz</option>
+          <option value="300">2 Hz</option>
+          <option value="0">Pause</option>
+        </select>
+      </div>
+      <div class="tools-grid">
+        <button id="stepBtn" title="Einzelner Takt-Schritt">Taktschritt</button>
+        <button id="scopeBtn" title="Signalverlauf anzeigen">Oszilloskop</button>
+      </div>
+      <div class="tools-grid">
+        <button id="muteBtn" title="Piezo &amp; Klick-Ton">Ton: An</button>
+        <button id="presentBtn" title="Seitenleiste ausblenden (F)">Vollbild</button>
+      </div>
+      <div class="tools-grid">
+        <button id="saveBtn" title="Als JSON speichern">Speichern</button>
+        <button id="loadBtn" title="JSON-Datei laden">Laden</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+  <aside class="sidebar">
+    <div class="budget-strip" title="Reales Hardware-Inventar (18 Module, 25 Pogo-Pin-Paare)">
+      <span>Module <strong id="statBlocks">0/18</strong></span>
+      <span>Pins <strong id="statF" class="ok">0/25</strong> · <strong id="statM" class="ok">0/25</strong></span>
+    </div>
+    <div class="palette" id="palette"></div>
+  </aside>
+
+  <main class="workspace" id="workspace">
+    <div class="game-bar" id="gameBar">
+      <div class="odyssey-map">
+        <div class="game-top">
+          <div class="world-tabs" id="worldTabs"></div>
+          <div class="game-progress">
+            <span id="gameStars">☾ 0 / 14</span>
+            <button id="gameResetAllBtn" class="reset-all-link" title="Alle gelösten Aufgaben zurücksetzen">Fortschritt zurücksetzen</button>
+          </div>
+        </div>
+        <div class="path-track" id="pathTrack"></div>
+      </div>
+      <div class="game-top">
+        <div class="game-title-wrap">
+          <span class="game-badge" id="gameBadge">1-1</span>
+          <span class="game-title-text" id="gameTitle"></span>
+        </div>
+        <div class="game-progress">
+          <button id="gamePrevBtn" class="ghost-btn" title="Vorherige Station">‹</button>
+          <button id="gameNextBtn" class="ghost-btn" title="Nächste Station">›</button>
+        </div>
+      </div>
+      <div class="game-explain">
+        <div id="gameDesc"></div>
+        <div class="g-why" id="gameWhy"></div>
+        <div class="game-chips" id="gameChips"></div>
+      </div>
+      <div class="game-bottom">
+        <div class="game-feedback" id="gameFeedback"></div>
+        <div class="game-actions">
+          <button id="gameResetBtn" title="Aktuelle Aufgabe neu starten">Reset</button>
+          <button id="gameHintBtn" title="Lösungshinweis anzeigen">Tipp</button>
+          <button id="gameCheckBtn" class="verify-btn">Prüfen</button>
+        </div>
+      </div>
+    </div>
+    <div class="preset-banner" id="presetInfo" style="display:none;"></div>
+
+    <div class="steel-board">
+      <div class="board-label">503 × 250 mm · 11 × 5 Gridfinity</div>
+      <div class="gridfinity-frame">
+        <div class="grid" id="grid">
+          <div class="links-layer" id="linksLayer"></div>
+          <div class="ghost" id="ghost"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-panels">
+      <div class="card inspector" id="inspector">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span class="status-pill"><span class="dot-live"></span> Inspektor</span>
+          <span id="powerStatus"></span>
+        </div>
+        <div id="inspectorBody">Fahre über einen Baustein, um IC, Funktion und Pegel zu sehen. Bausteine lassen sich direkt ziehen und drehen (Taste R).</div>
+      </div>
+      <div class="card" id="truthCard" style="display:none;">
+        <div class="pal-cat-title" style="margin-bottom:6px;">Wahrheitstabelle</div>
+        <div id="truthWrap"></div>
+      </div>
+      <div class="scope-card" id="scopeCard">
+        <div class="pal-cat-title" style="margin-bottom:6px;">Signalverlauf</div>
+        <canvas id="scopeCanvas" width="360" height="106"></canvas>
+      </div>
+    </div>
+    <div class="legal-footer">
+      <span>Logic-Blocks V2.0</span>
+      <a href="impressum.html">Impressum</a>
+      <a href="datenschutz.html">Datenschutz</a>
+    </div>
+  </main>
+</div>
+
+<div class="hidden-page" id="hiddenBuildPage">
+  <div class="hidden-wrap">
+    <div class="hidden-head">
+      <h2>Löt- &amp; Hardware-Übersicht (Interne Ansicht)</h2>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a class="hidden-link-btn" href="loetplan.html" target="_blank">Vollständige SVG-Schematik öffnen ↗</a>
+        <button id="closeGuideBtn">Zurück zum Simulator</button>
+      </div>
+    </div>
+    <div class="hidden-card">
+      <strong>Einheitliche 3-Pin Magnet-Pogo-Pin Belegung (alle 18 Module identisch):</strong><br/>
+      Pin 1 (oben): <code>+5 V</code> (VCC) &nbsp;·&nbsp; Pin 2 (Mitte): <code>Signal</code> (I/O) &nbsp;·&nbsp; Pin 3 (unten): <code>GND</code><br/>
+      Pro IC einen <code>100 nF</code>-Abblockkondensator zwischen Pin 14 (VCC) und Pin 7 (GND) sowie <code>10 kΩ</code> Pull-Down-Widerstände an unbeschalteten Eingängen vorsehen.
+    </div>
+    <div class="hidden-card">
+      <strong style="display:block;margin-bottom:4px;">Aktuell platzierte Module auf dem Board</strong>
+      <div id="guideContent"></div>
+    </div>
+  </div>
+</div>
+
+<div class="drag-float" id="dragFloat"></div>
+<input type="file" id="fileInput" accept=".json" style="display:none" />
+
+<script>
+// ============================================================================
+// EXAKTES REALES INVENTAR (18 Blöcke -> EXAKT 25 Female / 25 Male = 25 Paare!)
+// ============================================================================
+const MODULE_DEFS = {
+  POWER:  { label: "5V",    sub: "USB-C",   name: "POWER",   h: 1, max: 1, f: 0, m: 1, desc: "USB-C 5V",      ic: "USB-C Breakout", formula: "Liefert +5V & GND" },
+  BUTTON: { label: "IN",    sub: "TOUCH",   name: "BUTTON",  h: 1, max: 2, f: 1, m: 1, desc: "TTP223 Toggle", ic: "TTP223 (Toggle)", formula: "Schalter 0 / 1" },
+  CLOCK:  { label: "CLK",   sub: "1 Hz",    name: "CLOCK",   h: 1, max: 1, f: 1, m: 1, desc: "74HC14 1Hz",    ic: "74HC14 + RC",    formula: "Rechtecktakt 0/1" },
+  OUTPUT: { label: "OUT",   sub: "LED",     name: "OUTPUT",  h: 1, max: 2, f: 1, m: 0, desc: "5mm LED",       ic: "5-mm Flat-LED",  formula: "Leuchtet bei 1" },
+  BUZZER: { label: "BEEP",  sub: "TON",     name: "BUZZER",  h: 1, max: 1, f: 1, m: 0, desc: "Piezo (gedämpft)", ic: "Piezo + Vorwiderstand", formula: "Piept bei 1" },
+  NOT:    { label: "NOT",   sub: "!A",      name: "NOT",     h: 1, max: 1, f: 1, m: 1, desc: "74HC04",        ic: "74HC04",         formula: "Q = !A (Invertiert)" },
+  AND:    { label: "AND",   sub: "A & B",   name: "AND",     h: 2, max: 1, f: 2, m: 2, desc: "74HC08",        ic: "74HC08",         formula: "Q = A & B (Beide 1)" },
+  NAND:   { label: "NAND",  sub: "!(A&B)",  name: "NAND",    h: 2, max: 1, f: 2, m: 2, desc: "74HC00",        ic: "74HC00",         formula: "Q = !(A & B)" },
+  OR:     { label: "OR",    sub: "A + B",   name: "OR",      h: 2, max: 1, f: 2, m: 2, desc: "74HC32",        ic: "74HC32",         formula: "Q = A + B (Mind. 1)" },
+  NOR:    { label: "NOR",   sub: "!(A+B)",  name: "NOR",     h: 2, max: 1, f: 2, m: 2, desc: "74HC02",        ic: "74HC02",         formula: "Q = !(A + B)" },
+  XOR:    { label: "XOR",   sub: "A != B",  name: "XOR",     h: 2, max: 1, f: 2, m: 2, desc: "74HC00 (4x)",   ic: "74HC00 (4× NAND)", formula: "Q = A != B (Ungleich)" },
+  XNOR:   { label: "XNOR",  sub: "A = B",   name: "XNOR",    h: 2, max: 1, f: 2, m: 2, desc: "74LS86+HC04",   ic: "74LS86 + 74HC04", formula: "Q = A == B (Gleich)" },
+  HA:     { label: "HA",    sub: "1+1=10",  name: "HALBADD", h: 2, max: 1, f: 2, m: 2, desc: "LS86+HC08 S/C", ic: "74LS86 + 74HC08", formula: "S = A⊕B (oben), C = A&B (unten)" },
+  COUNT:  { label: "CNT",   sub: "00..11",  name: "COUNT",   h: 2, max: 1, f: 1, m: 2, desc: "74LS90 Zähler", ic: "74LS90",         formula: "2-Bit Binärzähler Q0/Q1" },
+  SR_FF:  { label: "MEM",   sub: "S=AN R=0",name: "SR-FF",   h: 2, max: 1, f: 2, m: 2, desc: "74HC00 RAM",    ic: "74HC00 (SR-Latch)", formula: "S=1 speichert, R=1 löscht" },
+  SPLIT:  { label: "SPLIT", sub: "1 -> 2",  name: "SPLIT",   h: 2, max: 1, f: 1, m: 2, desc: "1→2 Verteiler", ic: "Passiv (Kabel)",  formula: "Teilt 1 Signal auf 2 Ausgänge" },
+};
+
+const PALETTE_CATEGORIES = [
+  { title: "Strom & Eingänge",  types: ["POWER", "BUTTON", "CLOCK"] },
+  { title: "Ausgänge",          types: ["OUTPUT", "BUZZER"] },
+  { title: "Logik-Gatter",      types: ["NOT", "AND", "NAND", "OR", "NOR", "XOR", "XNOR"] },
+  { title: "Spezial & Routing", types: ["HA", "COUNT", "SR_FF", "SPLIT"] },
+];
+
+const COLS = 11, ROWS = 5;
+let selectedType = null; // null = ✋ Bewegen-Modus! (Kein blockierendes festes Auswählen!)
+let preferredRot = 0;
+let eraseMode = false;
+let placed = [];
+let nextId = 1;
+let clkState = false;
+let soundEnabled = true;
+let clkMs = 600;
+let clkTimer = null;
+
+// Undo / Redo Stack
+const undoStack = [];
+const redoStack = [];
+function snapshot() {
+  return JSON.stringify(placed.map(b => ({
+    type: b.type, col: b.col, row: b.row, rot: b.rot || 0, state: !!b.state, count: b.count || 0
+  })));
+}
+function pushHistory() {
+  undoStack.push(snapshot());
+  if (undoStack.length > 40) undoStack.shift();
+  redoStack.length = 0;
+  updateHistoryBtns();
+}
+function restoreSnap(str) {
+  const arr = JSON.parse(str);
+  placed = arr.map(item => ({
+    id: nextId++, type: item.type, col: item.col, row: item.row, rot: item.rot || 0,
+    state: !!item.state, count: item.count || 0, powered: false, inA: false, inB: false, outVal: false, outValB: false
+  }));
+  syncAll();
+}
+function updateHistoryBtns() {
+  document.getElementById("undoBtn").disabled = undoStack.length === 0;
+  document.getElementById("redoBtn").disabled = redoStack.length === 0;
+}
+
+// DOM-Caches
+const gridEl = document.getElementById("grid");
+const linksLayer = document.getElementById("linksLayer");
+const ghostEl = document.getElementById("ghost");
+const paletteEl = document.getElementById("palette");
+const workspaceEl = document.getElementById("workspace");
+const dragFloatEl = document.getElementById("dragFloat");
+const statBlocks = document.getElementById("statBlocks");
+const statF = document.getElementById("statF");
+const statM = document.getElementById("statM");
+const powerStatus = document.getElementById("powerStatus");
+const inspectorBody = document.getElementById("inspectorBody");
+const truthCard = document.getElementById("truthCard");
+const truthWrap = document.getElementById("truthWrap");
+const presetInfoEl = document.getElementById("presetInfo");
+const moveBtn = document.getElementById("moveBtn");
+const eraseBtn = document.getElementById("eraseBtn");
+
+const paletteNodes = new Map();
+const blockNodes = new Map();
+
+function getMetrics() {
+  const firstCell = gridEl.querySelector(".cell");
+  const cell = firstCell ? firstCell.getBoundingClientRect().width : 58;
+  const gap = 4;
+  return { cell, gap, step: cell + gap };
+}
+
+// ============================================================================
+// WEBAUDIO: WEICHER SINUS-PIEZO + MAGNET-KLICK-SOUND
+// ============================================================================
+let audioCtx = null, osc = null, gainNode = null, lastBeep = false;
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+function setBuzzerAudio(on) {
+  if (on === lastBeep) return;
+  lastBeep = on;
+  if (!soundEnabled || !on) {
+    if (gainNode && audioCtx) gainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.035);
+    return;
+  }
+  ensureAudio();
+  if (!osc) {
+    osc = audioCtx.createOscillator();
+    gainNode = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = 880;
+    gainNode.gain.value = 0;
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    osc.start();
+  }
+  gainNode.gain.setTargetAtTime(0.03, audioCtx.currentTime, 0.035);
+}
+function playSnapClick(magnetic) {
+  if (!soundEnabled) return;
+  try {
+    ensureAudio();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(magnetic ? 520 : 280, audioCtx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(magnetic ? 180 : 120, audioCtx.currentTime + 0.045);
+    g.gain.setValueAtTime(magnetic ? 0.06 : 0.03, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.045);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.05);
+  } catch (_) {}
+}
+
+function playVictoryFanfare() {
+  if (!soundEnabled) return;
+  try {
+    ensureAudio();
+    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 - E5 - G5 - C6
+    notes.forEach((freq, i) => {
+      const t = audioCtx.currentTime + i * 0.095;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.055, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + 0.25);
+    });
+  } catch (_) {}
+}
+
+// ============================================================================
+// 1:1 SVG SYMBOLE (EXAKT WIE AUF DEN NEUEN AUSFÜHRLICHEN 3D-DECKELN!)
+// ============================================================================
+function buildBlockSVG(type) {
+  const def = MODULE_DEFS[type];
+  const is2 = def.h === 2;
+  const W = 100, H = is2 ? 210 : 100;
+  const col = "#f4f6fa";
+  const subCol = "#cbd5e1";
+  const topLbl = `<text x="50" y="${is2 ? 21 : 17}" fill="${col}" font-size="${is2 ? 16 : 14}" font-weight="800" text-anchor="middle" font-family="Arial, sans-serif">${def.label}</text>`;
+  const botLbl = `<text x="50" y="${is2 ? 198 : 92}" fill="${subCol}" font-size="${is2 ? 12 : 11}" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">${def.sub}</text>`;
+  let inner = "";
+
+  if (type === "POWER") {
+    const pCol = "#facc15";
+    inner = `
+      ${topLbl}${botLbl}
+      <circle cx="50" cy="52" r="18" fill="none" stroke="${pCol}" stroke-width="5"/>
+      <polyline points="54,41 44,52 54,52 46,63" fill="none" stroke="${pCol}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="68" y1="52" x2="94" y2="52" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
+      <polyline points="84,43 95,52 84,61" fill="none" stroke="${col}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    `;
+  } else if (type === "BUTTON") {
+    inner = `
+      ${topLbl}${botLbl}
+      <line x1="4" y1="52" x2="30" y2="52" stroke="${subCol}" stroke-width="4" stroke-dasharray="6,5" stroke-linecap="round"/>
+      <text x="17" y="42" fill="${subCol}" font-size="9.5" font-weight="800" text-anchor="middle">5V</text>
+      <circle data-k="glow" cx="50" cy="52" r="22" fill="none" stroke="#ff3b30" stroke-width="5.5" opacity="0"/>
+      <circle data-k="ring" cx="50" cy="52" r="18" fill="none" stroke="${col}" stroke-width="5"/>
+      <line data-k="out" x1="68" y1="52" x2="96" y2="52" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
+    `;
+  } else if (type === "OUTPUT") {
+    inner = `
+      ${topLbl}${botLbl}
+      <line data-k="inA" x1="4" y1="52" x2="34" y2="52" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
+      <circle data-k="glow" cx="50" cy="52" r="18" fill="#ff3b30" opacity="0"/>
+      <circle cx="50" cy="52" r="15" fill="none" stroke="${col}" stroke-width="4.8"/>
+      <circle data-k="led" cx="50" cy="52" r="9" fill="#2c313d"/>
+    `;
+  } else if (type === "BUZZER") {
+    inner = `
+      ${topLbl}${botLbl}
+      <line data-k="inA" x1="4" y1="52" x2="34" y2="52" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
+      <circle data-k="bRing" cx="50" cy="52" r="14" fill="none" stroke="${col}" stroke-width="4.8"/>
+      <circle cx="50" cy="52" r="4" fill="#0d0f13"/>
+      <path data-k="w1" d="M 69 41 A 17 17 0 0 1 69 63" fill="none" stroke="${col}" stroke-width="3.8" stroke-linecap="round"/>
+      <path data-k="w2" d="M 77 35 A 25 25 0 0 1 77 69" fill="none" stroke="${col}" stroke-width="3.8" stroke-linecap="round"/>
+    `;
+  } else if (type === "CLOCK") {
+    inner = `
+      ${topLbl}${botLbl}
+      <line x1="4" y1="52" x2="22" y2="52" stroke="${subCol}" stroke-width="4" stroke-dasharray="5,4" stroke-linecap="round"/>
+      <text x="14" y="42" fill="${subCol}" font-size="9" font-weight="800" text-anchor="middle">5V</text>
+      <polyline data-k="clk" points="24,62 34,62 34,42 50,42 50,62 66,62 66,42 76,42" fill="none" stroke="${col}" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <line data-k="clkOut" x1="80" y1="52" x2="96" y2="52" stroke="${col}" stroke-width="4.8" stroke-linecap="round"/>
+    `;
+  } else if (type === "DELAY") {
+    inner = `
+      ${topLbl}
+      <text data-k="tmrLbl" x="50" y="92" fill="${subCol}" font-size="11" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">2.5s</text>
+      <line data-k="inA" x1="4" y1="52" x2="32" y2="52" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="50" cy="52" r="17" fill="none" stroke="${col}" stroke-width="4.5"/>
+      <circle data-k="tmrProg" cx="50" cy="52" r="17" fill="none" stroke="#f97316" stroke-width="4.8" stroke-dasharray="107" stroke-dashoffset="107" transform="rotate(-90 50 52)"/>
+      <polyline points="50,41 50,52 59,52" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <line data-k="out" x1="68" y1="52" x2="96" y2="52" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
+    `;
+  } else if (type === "SPLIT") {
+    inner = `
+      ${topLbl}${botLbl}
+      <line data-k="out" x1="4" y1="52" x2="96" y2="52" stroke="${col}" stroke-width="5.5" stroke-linecap="round"/>
+      <circle data-k="outDot" cx="46" cy="52" r="5" fill="${col}"/>
+      <polyline data-k="out2" points="46,52 46,158 96,158" fill="none" stroke="${col}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline data-k="arr1" points="76,42 88,52 76,62" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline data-k="arr2" points="76,148 88,158 76,168" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="20" y="72" fill="${subCol}" font-size="11" font-weight="800" text-anchor="middle">IN</text>
+      <text x="68" y="72" fill="${subCol}" font-size="11" font-weight="800" text-anchor="middle">1</text>
+      <text x="68" y="144" fill="${subCol}" font-size="11" font-weight="800" text-anchor="middle">2</text>
+    `;
+  } else if (type === "COUNT") {
+    inner = `
+      ${topLbl}${botLbl}
+      <polyline data-k="inA" points="4,52 15,52 15,96 22,96" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="22" y="66" width="52" height="78" rx="4" fill="none" stroke="${col}" stroke-width="5.5"/>
+      <polygon points="22,88 32,96 22,104" fill="none" stroke="${col}" stroke-width="4" stroke-linejoin="round"/>
+      <text data-k="cntVal" x="48" y="114" fill="#4ade80" font-size="22" font-weight="800" text-anchor="middle" font-family="monospace">0</text>
+      <text x="28" y="55" fill="${subCol}" font-size="10" font-weight="800" text-anchor="middle">CLK</text>
+      <text x="72" y="55" fill="${subCol}" font-size="11" font-weight="800" text-anchor="middle">Q0</text>
+      <text x="72" y="162" fill="${subCol}" font-size="11" font-weight="800" text-anchor="middle">Q1</text>
+      <polyline data-k="out" points="74,80 86,80 86,52 96,52" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline data-k="outB" points="74,130 86,130 86,158 96,158" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    `;
+  } else if (type === "HA") {
+    inner = `
+      ${topLbl}${botLbl}
+      <polyline data-k="inA" points="4,52 13,52 13,88 22,88" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline data-k="inB" points="4,158 13,158 13,122 22,122" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="22" y="66" width="52" height="78" rx="4" fill="none" stroke="${col}" stroke-width="5.5"/>
+      <text x="34" y="93" fill="${col}" font-size="13" font-weight="800" text-anchor="middle">A</text>
+      <text x="34" y="127" fill="${col}" font-size="13" font-weight="800" text-anchor="middle">B</text>
+      <text x="48" y="111" fill="#facc15" font-size="18" font-weight="800" text-anchor="middle">+</text>
+      <text data-k="sText" x="62" y="88" fill="${col}" font-size="13" font-weight="800" text-anchor="middle">S</text>
+      <text data-k="cText" x="62" y="132" fill="${col}" font-size="13" font-weight="800" text-anchor="middle">C</text>
+      <text x="27" y="56" fill="${subCol}" font-size="11" font-weight="800" text-anchor="middle">A</text>
+      <text x="27" y="162" fill="${subCol}" font-size="11" font-weight="800" text-anchor="middle">B</text>
+      <text x="73" y="56" fill="${subCol}" font-size="11" font-weight="800" text-anchor="middle">S</text>
+      <text x="73" y="162" fill="${subCol}" font-size="11" font-weight="800" text-anchor="middle">C</text>
+      <polyline data-k="out" points="74,84 86,84 86,52 96,52" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline data-k="outB" points="74,126 86,126 86,158 96,158" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    `;
+  } else if (type === "NOT") {
+    inner = `
+      ${topLbl}${botLbl}
+      <line data-k="inA" x1="4" y1="52" x2="22" y2="52" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
+      <polygon points="22,33 63,52 22,71" fill="none" stroke="${col}" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="71" cy="52" r="6" fill="none" stroke="${col}" stroke-width="4.8"/>
+      <line data-k="out" x1="78" y1="52" x2="96" y2="52" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
+    `;
+  } else {
+    const isInv = ["NAND", "NOR", "XNOR"].includes(type);
+    const pA = type === "SR_FF" ? "S" : "A";
+    const pB = type === "SR_FF" ? "R" : "B";
+    let body = "", outStart = isInv ? 79 : 71, inEnd = 22;
+    if (type === "AND" || type === "NAND") {
+      body = `<path d="M 22 76 L 44 76 A 29 29 0 0 1 44 134 L 22 134 Z" fill="none" stroke="${col}" stroke-width="5.5" stroke-linejoin="round"/>`;
+      outStart = isInv ? 84 : 73;
+    } else if (["OR", "NOR", "XOR", "XNOR"].includes(type)) {
+      const isXor = (type === "XOR" || type === "XNOR");
+      inEnd = isXor ? 20 : 26;
+      body = `
+        <path d="M 24 76 Q 36 105 24 134 Q 56 134 73 105 Q 56 76 24 76 Z" fill="none" stroke="${col}" stroke-width="5.5" stroke-linejoin="round"/>
+        ${isXor ? `<path d="M 16 76 Q 28 105 16 134" fill="none" stroke="${col}" stroke-width="5.5" stroke-linecap="round"/>` : ""}
+      `;
+      outStart = isInv ? 84 : 73;
+    } else if (type === "SR_FF") {
+      body = `
+        <rect x="22" y="72" width="50" height="66" rx="4" fill="none" stroke="${col}" stroke-width="5.5"/>
+        <text x="34" y="96" fill="${col}" font-size="14" font-weight="800" text-anchor="middle">S</text>
+        <text x="34" y="126" fill="${col}" font-size="14" font-weight="800" text-anchor="middle">R</text>
+        <text data-k="qText" x="60" y="111" fill="${col}" font-size="15" font-weight="800" text-anchor="middle">Q</text>
+      `;
+      outStart = 72;
+    }
+    const bubble = isInv ? `<circle cx="79" cy="105" r="6" fill="none" stroke="${col}" stroke-width="5"/>` : "";
+    inner = `
+      ${topLbl}${botLbl}
+      <text x="27" y="56" fill="${subCol}" font-size="11" font-weight="800" text-anchor="middle">${pA}</text>
+      <text x="27" y="162" fill="${subCol}" font-size="11" font-weight="800" text-anchor="middle">${pB}</text>
+      <text x="73" y="56" fill="${subCol}" font-size="11" font-weight="800" text-anchor="middle">Q</text>
+      <text x="73" y="162" fill="${subCol}" font-size="11" font-weight="800" text-anchor="middle">Q</text>
+      <polyline data-k="inA" points="4,52 13,52 13,90 ${inEnd},90" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline data-k="inB" points="4,158 13,158 13,120 ${inEnd},120" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      ${body}
+      ${bubble}
+      <polyline data-k="out" points="${outStart},105 87,105 87,52 96,52" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle data-k="outDot" cx="87" cy="105" r="4" fill="${col}"/>
+      <polyline data-k="out2" points="87,114 87,158 96,158" fill="none" stroke="${col}" stroke-width="5" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round"/>
+    `;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}">${inner}</svg>`;
+}
+
+// ============================================================================
+// GEOMETRIE, 4-WEGE-ROTATION & MAGNET-EINRASTEN
+// ============================================================================
+function getDims(type, rot) {
+  const h = MODULE_DEFS[type].h;
+  const r = ((rot || 0) % 360 + 360) % 360;
+  return (r === 90 || r === 270) ? { bw: h, bh: 1 } : { bw: 1, bh: h };
+}
+
+function getPortsFor(type, col, row, rot) {
+  const def = MODULE_DEFS[type];
+  const h = def.h;
+  const r = ((rot || 0) % 360 + 360) % 360;
+  let fDir, mDir;
+  if (r === 0)        { fDir = [-1,  0]; mDir = [ 1,  0]; }
+  else if (r === 90)  { fDir = [ 0, -1]; mDir = [ 0,  1]; }
+  else if (r === 180) { fDir = [ 1,  0]; mDir = [-1,  0]; }
+  else                { fDir = [ 0,  1]; mDir = [ 0, -1]; }
+
+  function cellOf(i) {
+    if (r === 0)   return [col, row + i];
+    if (r === 90)  return [col + (h - 1 - i), row];
+    if (r === 180) return [col, row + (h - 1 - i)];
+    return [col + i, row];
+  }
+  const females = [], males = [];
+  for (let i = 0; i < def.f; i++) {
+    const [cx, cy] = cellOf(i);
+    females.push({ col: cx, row: cy, dx: fDir[0], dy: fDir[1], idx: i });
+  }
+  for (let i = 0; i < def.m; i++) {
+    const [cx, cy] = cellOf(i);
+    males.push({ col: cx, row: cy, dx: mDir[0], dy: mDir[1], idx: i });
+  }
+  return { females, males };
+}
+
+function cellOccupant(col, row, ignoreId = -1, arr = placed) {
+  for (let i = 0; i < arr.length; i++) {
+    const b = arr[i];
+    if (b.id === ignoreId) continue;
+    const { bw, bh } = getDims(b.type, b.rot);
+    if (col >= b.col && col < b.col + bw && row >= b.row && row < b.row + bh) return b;
+  }
+  return null;
+}
+
+function canPlace(type, col, row, rot = 0, ignoreId = -1) {
+  const { bw, bh } = getDims(type, rot);
+  if (col < 0 || col + bw > COLS || row < 0 || row + bh > ROWS) return false;
+  for (let dc = 0; dc < bw; dc++) {
+    for (let dr = 0; dr < bh; dr++) {
+      if (cellOccupant(col + dc, row + dr, ignoreId)) return false;
+    }
+  }
+  return true;
+}
+
+function countMagneticMatches(type, col, row, rot, ignoreId = -1) {
+  const { females, males } = getPortsFor(type, col, row, rot);
+  let matches = 0;
+  for (const f of females) {
+    const nb = cellOccupant(f.col + f.dx, f.row + f.dy, ignoreId);
+    if (!nb) continue;
+    const np = getPortsFor(nb.type, nb.col, nb.row, nb.rot);
+    if (np.males.some(m => m.col === f.col + f.dx && m.row === f.row + f.dy && m.dx === -f.dx && m.dy === -f.dy)) matches++;
+  }
+  for (const m of males) {
+    const nb = cellOccupant(m.col + m.dx, m.row + m.dy, ignoreId);
+    if (!nb) continue;
+    const np = getPortsFor(nb.type, nb.col, nb.row, nb.rot);
+    if (np.females.some(f => f.col === m.col + m.dx && f.row === m.row + m.dy && f.dx === -m.dx && f.dy === -m.dy)) matches++;
+  }
+  return matches;
+}
+
+function findBestSnap(type, fracCol, fracRow, ignoreId = -1, lockRot = null) {
+  const rots = lockRot !== null ? [lockRot] : [preferredRot, 0, 90, 180, 270].filter((v, i, a) => a.indexOf(v) === i);
+  // 1) DIREKT auf dem genauen Kasten unter dem Cursor platzieren!
+  let directBest = null;
+  for (const rot of rots) {
+    const { bw, bh } = getDims(type, rot);
+    const c = Math.max(0, Math.min(COLS - bw, bw === 1 ? Math.floor(fracCol) : Math.round(fracCol - bw / 2)));
+    const r = Math.max(0, Math.min(ROWS - bh, bh === 1 ? Math.floor(fracRow) : Math.round(fracRow - bh / 2)));
+    if (!canPlace(type, c, r, rot, ignoreId)) continue;
+    const matches = countMagneticMatches(type, c, r, rot, ignoreId);
+    const rotBonus = (rot === preferredRot) ? 0.5 : 0;
+    const score = matches * 100 + rotBonus;
+    if (!directBest || score > directBest.score) directBest = { col: c, row: r, rot, matches, score };
+  }
+  if (directBest) return directBest;
+
+  // 2) Nur wenn der genaue Kasten belegt ist: naechsten freien Nachbarkasten suchen
+  const baseC = Math.floor(fracCol);
+  const baseR = Math.floor(fracRow);
+  let fallback = null;
+  for (const rot of rots) {
+    const { bw, bh } = getDims(type, rot);
+    for (let dc = -1; dc <= 1; dc++) {
+      for (let dr = -1; dr <= 1; dr++) {
+        const c = Math.max(0, Math.min(COLS - bw, baseC + dc));
+        const r = Math.max(0, Math.min(ROWS - bh, baseR + dr));
+        if (!canPlace(type, c, r, rot, ignoreId)) continue;
+        const dist = Math.hypot(fracCol - (c + bw / 2), fracRow - (r + bh / 2));
+        if (dist > 1.5) continue;
+        const matches = countMagneticMatches(type, c, r, rot, ignoreId);
+        const score = matches * 20 - dist * 40 + (rot === preferredRot ? 0.5 : 0);
+        if (!fallback || score > fallback.score) fallback = { col: c, row: r, rot, matches, score };
+      }
+    }
+  }
+  return fallback;
+}
+
+function countUsed(type) {
+  let n = 0;
+  for (let i = 0; i < placed.length; i++) if (placed[i].type === type) n++;
+  return n;
+}
+
+// ============================================================================
+// SIMULATION + ANIMIERTE SIGNALBRÜCKEN + LIVE-WAHRHEITSTABELLE
+// ============================================================================
+function runSimulationOn(arr, doAudioAndCount = true) {
+  for (const b of arr) { b.powered = false; b.inA = false; b.inB = false; }
+  const portMap = new Map();
+  for (const b of arr) portMap.set(b.id, getPortsFor(b.type, b.col, b.row, b.rot));
+
+  const queue = [];
+  for (const b of arr) { if (b.type === "POWER") { b.powered = true; queue.push(b); } }
+  let qi = 0;
+  while (qi < queue.length) {
+    const cur = queue[qi++];
+    const cp = portMap.get(cur.id);
+    for (const m of cp.males) {
+      const nb = cellOccupant(m.col + m.dx, m.row + m.dy, -1, arr);
+      if (!nb || nb.powered) continue;
+      if (portMap.get(nb.id).females.some(f => f.col === m.col + m.dx && f.row === m.row + m.dy && f.dx === -m.dx && f.dy === -m.dy)) {
+        nb.powered = true; queue.push(nb);
+      }
+    }
+    for (const f of cp.females) {
+      const nb = cellOccupant(f.col + f.dx, f.row + f.dy, -1, arr);
+      if (!nb || nb.powered) continue;
+      if (portMap.get(nb.id).males.some(m => m.col === f.col + f.dx && m.row === f.row + f.dy && m.dx === -f.dx && m.dy === -f.dy)) {
+        nb.powered = true; queue.push(nb);
+      }
+    }
+  }
+
+  function readInput(b, idx) {
+    const f = portMap.get(b.id).females.find(x => x.idx === idx);
+    if (!f) return false;
+    const nb = cellOccupant(f.col + f.dx, f.row + f.dy, -1, arr);
+    if (!nb || !nb.powered) return false;
+    const m = portMap.get(nb.id).males.find(x => x.col === f.col + f.dx && x.row === f.row + f.dy && x.dx === -f.dx && x.dy === -f.dy);
+    if (!m) return false;
+    return (m.idx === 1 && nb.hasDualOut) ? !!nb.outValB : !!nb.outVal;
+  }
+
+  function evalComb(skipCount = false) {
+    for (const b of arr) {
+      if (!b.powered) { b.outVal = false; b.outValB = false; continue; }
+      if (skipCount && b.type === "COUNT") continue;
+      const sigA = readInput(b, 0);
+      const sigB = readInput(b, 1);
+      b.inA = sigA; b.inB = sigB;
+      switch (b.type) {
+        case "POWER":  b.outVal = false; break;
+        case "BUTTON": b.outVal = !!b.state; break;
+        case "CLOCK":  b.outVal = clkState; break;
+        case "DELAY":
+          // timerLevel: 0..25 (25 * 100ms = 2.5s), delayMode: 'off' (Nachlauf) oder 'on' (Einschaltverzögerung)
+          if (b.timerLevel === undefined) b.timerLevel = 0;
+          b.outVal = (b.delayMode === "on") ? (b.inA && b.timerLevel >= 25) : (b.inA || b.timerLevel > 0);
+          break;
+        case "SPLIT":  b.outVal = sigA; break;
+        case "COUNT":
+          b.hasDualOut = true;
+          if (b.count === undefined) b.count = 0;
+          b.outVal  = !!(b.count & 1);
+          b.outValB = !!(b.count & 2);
+          break;
+        case "HA":
+          b.hasDualOut = true;
+          b.outVal  = sigA !== sigB;
+          b.outValB = sigA && sigB;
+          break;
+        case "NOT":    b.outVal = !sigA; break;
+        case "AND":    b.outVal = sigA && sigB; break;
+        case "NAND":   b.outVal = !(sigA && sigB); break;
+        case "OR":     b.outVal = sigA || sigB; break;
+        case "NOR":    b.outVal = !(sigA || sigB); break;
+        case "XOR":    b.outVal = sigA !== sigB; break;
+        case "XNOR":   b.outVal = sigA === sigB; break;
+        case "SR_FF":
+          if (sigA && !sigB) b.state = true;
+          else if (!sigA && sigB) b.state = false;
+          b.outVal = !!b.state;
+          break;
+        default: b.outVal = false;
+      }
+    }
+  }
+  for (let i = 0; i < 10; i++) evalComb(false);
+
+  if (doAudioAndCount) {
+    let changed = false;
+    for (const b of arr) {
+      if (b.type === "COUNT") {
+        if (!b.powered) { b.prevInA = false; continue; }
+        if (b.inA && !b.prevInA) {
+          b.count = ((b.count || 0) + 1) & 3;
+          b.outVal = !!(b.count & 1); b.outValB = !!(b.count & 2);
+          changed = true;
+        }
+        b.prevInA = b.inA;
+      }
+    }
+    if (changed) for (let i = 0; i < 6; i++) evalComb(true);
+
+    let anyBeep = false;
+    for (const b of arr) if (b.type === "BUZZER" && b.powered && b.inA) { anyBeep = true; break; }
+    setBuzzerAudio(anyBeep);
+  }
+  return portMap;
+}
+
+function renderLinkBridges(portMap) {
+  linksLayer.innerHTML = "";
+  const { cell, gap, step } = getMetrics();
+  for (const b of placed) {
+    if (!b.powered) continue;
+    const cp = portMap.get(b.id);
+    for (const m of cp.males) {
+      const nb = cellOccupant(m.col + m.dx, m.row + m.dy);
+      if (!nb || !nb.powered) continue;
+      const np = portMap.get(nb.id);
+      if (!np.females.some(f => f.col === m.col + m.dx && f.row === m.row + m.dy && f.dx === -m.dx && f.dy === -m.dy)) continue;
+      const sig = (m.idx === 1 && b.hasDualOut) ? b.outValB : b.outVal;
+      const el = document.createElement("div");
+      el.className = "link-bridge" + (sig ? " high" : "");
+      if (m.dx !== 0) {
+        const seamX = (m.dx > 0 ? (m.col + 1) : m.col) * step - gap;
+        el.style.left = (seamX - 2) + "px";
+        el.style.top = (m.row * step + cell / 2 - 5) + "px";
+        el.style.width = (gap + 4) + "px";
+        el.style.height = "10px";
+      } else {
+        const seamY = (m.dy > 0 ? (m.row + 1) : m.row) * step - gap;
+        el.style.left = (m.col * step + cell / 2 - 5) + "px";
+        el.style.top = (seamY - 2) + "px";
+        el.style.width = "10px";
+        el.style.height = (gap + 4) + "px";
+      }
+      linksLayer.appendChild(el);
+    }
+  }
+}
+
+function renderTruthTable() {
+  const ins = placed.filter(b => b.type === "BUTTON" && b.powered).sort((a,b) => a.row - b.row || a.col - b.col);
+  const outs = placed.filter(b => (b.type === "OUTPUT" || b.type === "BUZZER") && b.powered).sort((a,b) => a.row - b.row || a.col - b.col);
+  const hasSeq = placed.some(b => (b.type === "CLOCK" || b.type === "COUNT" || b.type === "SR_FF") && b.powered);
+  if (ins.length === 0 || outs.length === 0 || ins.length > 3 || hasSeq) {
+    truthCard.style.display = "none";
+    return;
+  }
+  truthCard.style.display = "block";
+  const rows = 1 << ins.length;
+  let html = `<table class="truth-table"><tr>`;
+  ins.forEach((_, i) => { html += `<th>IN ${i+1}</th>`; });
+  outs.forEach((o, i) => { html += `<th>${o.type === "BUZZER" ? "BEEP" : "OUT " + (i+1)}</th>`; });
+  html += `</tr>`;
+
+  for (let mask = 0; mask < rows; mask++) {
+    const clone = placed.map(b => ({ ...b }));
+    const cIns = clone.filter(b => b.type === "BUTTON" && b.powered).sort((a,b) => a.row - b.row || a.col - b.col);
+    let isCur = true;
+    cIns.forEach((ci, idx) => {
+      const bit = !!((mask >> (ins.length - 1 - idx)) & 1);
+      ci.state = bit;
+      if (bit !== !!ins[idx].state) isCur = false;
+    });
+    runSimulationOn(clone, false);
+    const cOuts = clone.filter(b => (b.type === "OUTPUT" || b.type === "BUZZER") && b.powered).sort((a,b) => a.row - b.row || a.col - b.col);
+    html += `<tr class="${isCur ? 'cur-row' : ''}">`;
+    cIns.forEach(ci => { html += `<td class="${ci.state ? 'hi' : ''}">${ci.state ? 1 : 0}</td>`; });
+    cOuts.forEach(co => { html += `<td class="${co.inA ? 'hi' : ''}">${co.inA ? 1 : 0}</td>`; });
+    html += `</tr>`;
+  }
+  html += `</table>`;
+  truthWrap.innerHTML = html;
+}
+
+function showInspector(b) {
+  if (!b) return;
+  const d = MODULE_DEFS[b.type];
+  const pwr = b.powered ? `<span class="ok">5V OK</span>` : `<span class="warn">Kein Strom</span>`;
+  const io = b.hasDualOut
+    ? `OUT oben: <strong>${b.outVal ? 1 : 0}</strong> · unten: <strong>${b.outValB ? 1 : 0}</strong>`
+    : (d.m > 0 ? `OUT: <strong>${b.outVal ? 1 : 0}</strong>` : `IN: <strong>${b.inA ? 1 : 0}</strong>`);
+  inspectorBody.innerHTML = `
+    <strong>${d.label} (${d.name})</strong> · IC: <strong>${d.ic}</strong> · ${pwr}<br/>
+    Funktion: ${d.formula} · ${io} · Pins: ${d.f}F / ${d.m}M
+  `;
+}
+
+// ============================================================================
+// SCHNELLES INKREMENTELLES RENDERING
+// ============================================================================
+function createBlockDOM(b) {
+  const def = MODULE_DEFS[b.type];
+  const el = document.createElement("div");
+  el.className = "block snap-anim";
+
+  const inner = document.createElement("div");
+  inner.className = "block-inner";
+  inner.innerHTML = buildBlockSVG(b.type);
+  el.appendChild(inner);
+
+  const rotBtn = document.createElement("button");
+  rotBtn.className = "rot-btn";
+  rotBtn.textContent = "↻";
+  rotBtn.title = "Um 90° drehen (Taste R)";
+  rotBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+  rotBtn.addEventListener("click", (e) => { e.stopPropagation(); rotateBlock(b); });
+  el.appendChild(rotBtn);
+
+  const del = document.createElement("button");
+  del.className = "del-btn";
+  del.textContent = "×";
+  del.title = "Baustein entfernen";
+  del.addEventListener("pointerdown", (e) => e.stopPropagation());
+  del.addEventListener("click", (e) => { e.stopPropagation(); removeBlock(b.id); });
+  el.appendChild(del);
+
+  const dotsL = [], dotsR = [];
+  for (let i = 0; i < def.f; i++) {
+    const d = document.createElement("div");
+    d.className = "pogo-dot left";
+    inner.appendChild(d); dotsL.push(d);
+  }
+  for (let i = 0; i < def.m; i++) {
+    const d = document.createElement("div");
+    d.className = "pogo-dot right";
+    inner.appendChild(d); dotsR.push(d);
+  }
+
+  const refs = {};
+  inner.querySelectorAll("[data-k]").forEach(n => { refs[n.dataset.k] = n; });
+
+  el.addEventListener("mouseenter", () => showInspector(b));
+  el.addEventListener("pointerdown", (e) => {
+    if (e.button === 2) return;
+    e.preventDefault();
+    e.stopPropagation();
+    showInspector(b);
+    if (eraseMode) { removeBlock(b.id); return; }
+    startDrag({ kind: "move", block: b, type: b.type, startX: e.clientX, startY: e.clientY });
+  });
+  el.addEventListener("contextmenu", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    removeBlock(b.id);
+  });
+
+  gridEl.appendChild(el);
+  const entry = { el, inner, dotsL, dotsR, refs };
+  blockNodes.set(b.id, entry);
+  positionBlockDOM(b, entry);
+  return entry;
+}
+
+function rotateBlock(b) {
+  const curRot = b.rot || 0;
+  for (let step = 1; step <= 3; step++) {
+    const nr = (curRot + step * 90) % 360;
+    const { bw, bh } = getDims(b.type, nr);
+    const nc = Math.max(0, Math.min(COLS - bw, b.col));
+    const nrw = Math.max(0, Math.min(ROWS - bh, b.row));
+    if (canPlace(b.type, nc, nrw, nr, b.id)) {
+      pushHistory();
+      b.col = nc; b.row = nrw; b.rot = nr;
+      playSnapClick(true);
+      syncAll();
+      return;
+    }
+  }
+}
+
+function positionBlockDOM(b, entry) {
+  const { cell, gap, step } = getMetrics();
+  const h = MODULE_DEFS[b.type].h;
+  const rot = b.rot || 0;
+  const { bw, bh } = getDims(b.type, rot);
+  entry.el.style.left = (b.col * step) + "px";
+  entry.el.style.top = (b.row * step) + "px";
+  entry.el.style.width = (bw * cell + (bw - 1) * gap) + "px";
+  entry.el.style.height = (bh * cell + (bh - 1) * gap) + "px";
+
+  entry.inner.style.width = cell + "px";
+  entry.inner.style.height = (h * cell + (h - 1) * gap) + "px";
+  entry.inner.style.transform = `translate(-50%, -50%) rotate(${rot}deg)`;
+
+  for (let i = 0; i < entry.dotsL.length; i++) entry.dotsL[i].style.top = (i * step + cell / 2) + "px";
+  for (let i = 0; i < entry.dotsR.length; i++) entry.dotsR[i].style.top = (i * step + cell / 2) + "px";
+}
+
+function updateBlockVisuals(b) {
+  const entry = blockNodes.get(b.id);
+  if (!entry) return;
+  const { el, dotsL, dotsR, refs } = entry;
+  el.classList.toggle("powered", b.powered);
+  el.classList.toggle("unpowered", !b.powered);
+
+  const col = "#f4f6fa", red = "#ff6b6b", glowRed = "#ff3b30";
+  if (b.type === "BUTTON") {
+    const on = b.powered && b.state;
+    refs.ring.setAttribute("stroke", on ? glowRed : col);
+    refs.ring.setAttribute("fill", on ? "rgba(255,59,48,0.18)" : "none");
+    refs.glow.setAttribute("opacity", on ? "0.38" : "0");
+    refs.out.setAttribute("stroke", on ? red : col);
+  } else if (b.type === "OUTPUT") {
+    const on = b.powered && b.inA;
+    refs.inA.setAttribute("stroke", on ? red : col);
+    refs.led.setAttribute("fill", on ? glowRed : "#2c313d");
+    refs.glow.setAttribute("opacity", on ? "0.34" : "0");
+  } else if (b.type === "BUZZER") {
+    const on = b.powered && b.inA;
+    const c = on ? "#f97316" : col;
+    refs.inA.setAttribute("stroke", on ? "#fb923c" : col);
+    refs.bRing.setAttribute("stroke", c);
+    refs.bRing.setAttribute("fill", on ? "rgba(249,115,22,0.22)" : "none");
+    refs.w1.setAttribute("stroke", c);
+    refs.w2.setAttribute("stroke", c);
+  } else if (b.type === "CLOCK") {
+    const on = b.powered && clkState;
+    const c = on ? "#4ade80" : col;
+    refs.clk.setAttribute("stroke", c);
+    refs.clkOut.setAttribute("stroke", c);
+  } else if (b.type === "DELAY") {
+    const lvl = b.powered ? (b.timerLevel || 0) : 0;
+    const frac = Math.min(1, Math.max(0, lvl / 25));
+    refs.inA.setAttribute("stroke", (b.powered && b.inA) ? red : col);
+    refs.out.setAttribute("stroke", (b.powered && b.outVal) ? red : col);
+    refs.tmrProg.setAttribute("stroke-dashoffset", String(107 * (1 - frac)));
+    refs.tmrProg.setAttribute("stroke", b.delayMode === "on" ? "#38bdf8" : "#f97316");
+    refs.tmrLbl.textContent = lvl > 0 && lvl < 25 ? (lvl / 10).toFixed(1) + "s" : (b.delayMode === "on" ? "ON 2.5s" : "2.5s");
+  } else if (b.type === "SPLIT") {
+    const c = (b.powered && b.outVal) ? red : col;
+    refs.out.setAttribute("stroke", c); refs.outDot.setAttribute("fill", c);
+    refs.out2.setAttribute("stroke", c); refs.arr1.setAttribute("stroke", c); refs.arr2.setAttribute("stroke", c);
+  } else if (b.type === "COUNT") {
+    refs.inA.setAttribute("stroke", (b.powered && b.inA) ? red : col);
+    refs.out.setAttribute("stroke", (b.powered && b.outVal) ? red : col);
+    refs.outB.setAttribute("stroke", (b.powered && b.outValB) ? red : col);
+    refs.cntVal.textContent = b.powered ? String(b.count || 0) : "-";
+  } else if (b.type === "HA") {
+    const sCol = (b.powered && b.outVal) ? red : col;
+    const cCol = (b.powered && b.outValB) ? red : col;
+    refs.inA.setAttribute("stroke", (b.powered && b.inA) ? red : col);
+    refs.inB.setAttribute("stroke", (b.powered && b.inB) ? red : col);
+    refs.out.setAttribute("stroke", sCol); refs.outB.setAttribute("stroke", cCol);
+    refs.sText.setAttribute("fill", sCol); refs.cText.setAttribute("fill", cCol);
+  } else if (b.type === "NOT") {
+    refs.inA.setAttribute("stroke", (b.powered && b.inA) ? red : col);
+    refs.out.setAttribute("stroke", (b.powered && b.outVal) ? red : col);
+  } else if (MODULE_DEFS[b.type].h === 2) {
+    const oCol = (b.powered && b.outVal) ? red : col;
+    refs.inA.setAttribute("stroke", (b.powered && b.inA) ? red : col);
+    refs.inB.setAttribute("stroke", (b.powered && b.inB) ? red : col);
+    refs.out.setAttribute("stroke", oCol); refs.outDot.setAttribute("fill", oCol); refs.out2.setAttribute("stroke", oCol);
+    if (refs.qText) refs.qText.setAttribute("fill", oCol);
+  }
+
+  for (let i = 0; i < dotsL.length; i++) dotsL[i].classList.toggle("active", !!(b.powered && (i === 0 ? b.inA : b.inB)));
+  for (let i = 0; i < dotsR.length; i++) {
+    const v = (i === 1 && b.hasDualOut) ? b.outValB : b.outVal;
+    dotsR[i].classList.toggle("active", !!(b.powered && v));
+  }
+}
+
+function updateStatsAndPalette() {
+  let totalF = 0, totalM = 0, hasPower = false;
+  for (const b of placed) {
+    totalF += MODULE_DEFS[b.type].f;
+    totalM += MODULE_DEFS[b.type].m;
+    if (b.type === "POWER") hasPower = true;
+  }
+  statBlocks.textContent = `${placed.length}/18`;
+  statF.textContent = `${totalF}/25`; statF.className = totalF <= 25 ? "ok" : "warn";
+  statM.textContent = `${totalM}/25`; statM.className = totalM <= 25 ? "ok" : "warn";
+  powerStatus.innerHTML = hasPower
+    ? `<span class="ok">5V aktiv</span>`
+    : `<span class="warn">Kein 5V-Modul</span>`;
+
+  if (selectedType && countUsed(selectedType) >= MODULE_DEFS[selectedType].max) {
+    selectedType = null; // Zurück in ✋ Bewegen-Modus!
+  }
+
+  const allowedSet = (gameActive && MISSIONS[missionIdx] && MISSIONS[missionIdx].allowed)
+    ? new Set(MISSIONS[missionIdx].allowed)
+    : null;
+  if (allowedSet && selectedType && !allowedSet.has(selectedType)) selectedType = null;
+
+  moveBtn.classList.toggle("active-tool", !eraseMode && !selectedType);
+  gridEl.classList.toggle("placing-mode", !eraseMode && !!selectedType);
+
+  for (const [type, def] of Object.entries(MODULE_DEFS)) {
+    const rem = def.max - countUsed(type);
+    const node = paletteNodes.get(type);
+    if (!node) continue;
+    const isAllowed = !allowedSet || allowedSet.has(type);
+    node.item.classList.toggle("hidden-mod", !isAllowed);
+    node.countEl.textContent = `${rem}/${def.max}`;
+    node.item.classList.toggle("selected", !eraseMode && selectedType === type && rem > 0 && isAllowed);
+    node.item.classList.toggle("empty", rem <= 0);
+  }
+  // Leere Kategorien im Lernmodus ausblenden
+  paletteEl.querySelectorAll(".pal-group").forEach(grp => {
+    const anyVis = grp.querySelector(".pal-item:not(.hidden-mod)");
+    grp.classList.toggle("hidden-cat", !anyVis);
+  });
+}
+
+function syncSimulation() {
+  const portMap = runSimulationOn(placed, true);
+  for (const b of placed) updateBlockVisuals(b);
+  renderLinkBridges(portMap);
+  renderTruthTable();
+}
+
+function syncAll() {
+  const aliveIds = new Set(placed.map(b => b.id));
+  for (const [id, entry] of blockNodes.entries()) {
+    if (!aliveIds.has(id)) { entry.el.remove(); blockNodes.delete(id); }
+  }
+  for (const b of placed) {
+    const entry = blockNodes.get(b.id);
+    if (!entry) createBlockDOM(b);
+    else positionBlockDOM(b, entry);
+  }
+  updateStatsAndPalette();
+  syncSimulation();
+  try { localStorage.setItem("lb_v2_autosave", snapshot()); } catch (_) {}
+}
+
+function removeBlock(id) {
+  pushHistory();
+  placed = placed.filter(b => b.id !== id);
+  playSnapClick(false);
+  syncAll();
+}
+
+function placeNewAt(type, col, row, rot = 0, magnetic = false) {
+  if (!type || countUsed(type) >= MODULE_DEFS[type].max) return false;
+  if (!canPlace(type, col, row, rot)) return false;
+  pushHistory();
+  placed.push({ id: nextId++, type, col, row, rot, state: false, count: 0, powered: false, inA: false, inB: false, outVal: false, outValB: false });
+  playSnapClick(magnetic);
+  syncAll();
+  return true;
+}
+
+// ============================================================================
+// DRAG & DROP + AUTO-ROTATE + MAGNET-EINRASTEN (100% TOUCHPAD-FREUNDLICH!)
+// ============================================================================
+let drag = null;
+let lastHoverSnap = null;
+
+function clientToFracCell(clientX, clientY) {
+  const rect = gridEl.getBoundingClientRect();
+  if (clientX < rect.left - 16 || clientX > rect.right + 16 || clientY < rect.top - 16 || clientY > rect.bottom + 16) return null;
+  const { step } = getMetrics();
+  return { fc: (clientX - rect.left) / step, fr: (clientY - rect.top) / step };
+}
+
+function renderGhostSnap(type, snap) {
+  if (!type || eraseMode || !snap) { ghostEl.style.display = "none"; return; }
+  const { cell, gap, step } = getMetrics();
+  const h = MODULE_DEFS[type].h;
+  const { bw, bh } = getDims(type, snap.rot);
+  ghostEl.style.display = "block";
+  ghostEl.style.left = (snap.col * step) + "px";
+  ghostEl.style.top = (snap.row * step) + "px";
+  ghostEl.style.width = (bw * cell + (bw - 1) * gap) + "px";
+  ghostEl.style.height = (bh * cell + (bh - 1) * gap) + "px";
+  ghostEl.classList.toggle("snapped", snap.matches > 0);
+  ghostEl.innerHTML = `<div class="ghost-inner" style="width:${cell}px;height:${h * cell + (h - 1) * gap}px;transform:translate(-50%,-50%) rotate(${snap.rot}deg)">${buildBlockSVG(type)}</div>`;
+}
+
+function hideGhost() { ghostEl.style.display = "none"; lastHoverSnap = null; }
+function startDrag(info) { drag = { ...info, active: false, lastSnap: null, manualRot: null }; }
+
+window.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.startX;
+  const dy = e.clientY - drag.startY;
+  if (!drag.active && (dx * dx + dy * dy) > 16) {
+    drag.active = true;
+    const { cell, gap } = getMetrics();
+    const h = MODULE_DEFS[drag.type].h;
+    dragFloatEl.style.width = cell + "px";
+    dragFloatEl.style.height = (h * cell + (h - 1) * gap) + "px";
+    dragFloatEl.innerHTML = buildBlockSVG(drag.type);
+    dragFloatEl.style.display = "block";
+    if (drag.kind === "move") {
+      const entry = blockNodes.get(drag.block.id);
+      if (entry) entry.el.classList.add("dragging-origin");
+    }
+  }
+  if (!drag.active) return;
+
+  dragFloatEl.style.left = (e.clientX - dragFloatEl.offsetWidth / 2) + "px";
+  dragFloatEl.style.top = (e.clientY - dragFloatEl.offsetHeight / 2) + "px";
+
+  const frac = clientToFracCell(e.clientX, e.clientY);
+  if (frac) {
+    const snap = findBestSnap(drag.type, frac.fc, frac.fr, drag.kind === "move" ? drag.block.id : -1, drag.manualRot);
+    drag.lastSnap = snap;
+    if (snap) {
+      dragFloatEl.style.transform = `scale(1.03) rotate(${snap.rot}deg)`;
+      renderGhostSnap(drag.type, snap);
+    } else {
+      dragFloatEl.style.transform = `scale(1.03) rotate(${preferredRot}deg)`;
+      hideGhost();
+    }
+  } else {
+    drag.lastSnap = null;
+    dragFloatEl.style.transform = `scale(1.03) rotate(${preferredRot}deg)`;
+    hideGhost();
+  }
+});
+
+window.addEventListener("pointerup", (e) => {
+  if (!drag) return;
+  const cur = drag;
+  drag = null;
+  dragFloatEl.style.display = "none";
+  hideGhost();
+
+  if (cur.kind === "move") {
+    const entry = blockNodes.get(cur.block.id);
+    if (entry) entry.el.classList.remove("dragging-origin");
+  }
+
+  if (!cur.active) {
+    if (cur.kind === "move") {
+      if (cur.block.type === "BUTTON") { cur.block.state = !cur.block.state; syncSimulation(); showInspector(cur.block); }
+      else if (cur.block.type === "COUNT") { cur.block.count = 0; syncSimulation(); showInspector(cur.block); }
+      else if (cur.block.type === "DELAY") {
+        cur.block.delayMode = (cur.block.delayMode === "on") ? "off" : "on";
+        cur.block.timerLevel = 0;
+        syncSimulation(); showInspector(cur.block);
+      }
+    } else if (cur.kind === "new") {
+      if (countUsed(cur.type) < MODULE_DEFS[cur.type].max) {
+        setEraseMode(false);
+        selectedType = (selectedType === cur.type) ? null : cur.type; // Erneuter Klick -> zurück in ✋ Bewegen!
+        updateStatsAndPalette();
+      }
+    }
+    return;
+  }
+
+  const frac = clientToFracCell(e.clientX, e.clientY);
+  if (!frac) {
+    if (cur.kind === "move") removeBlock(cur.block.id);
+    return;
+  }
+  const snap = cur.lastSnap || findBestSnap(cur.type, frac.fc, frac.fr, cur.kind === "move" ? cur.block.id : -1, cur.manualRot);
+  if (!snap) return;
+
+  if (cur.kind === "new") {
+    placeNewAt(cur.type, snap.col, snap.row, snap.rot, snap.matches > 0);
+    selectedType = null; // Nach Drag-Platzieren sofort wieder frei im ✋ Bewegen-Modus!
+    updateStatsAndPalette();
+  } else if (cur.kind === "move") {
+    if (cur.block.col !== snap.col || cur.block.row !== snap.row || (cur.block.rot || 0) !== snap.rot) {
+      pushHistory();
+      cur.block.col = snap.col;
+      cur.block.row = snap.row;
+      cur.block.rot = snap.rot;
+      playSnapClick(snap.matches > 0);
+      syncAll();
+      const entry = blockNodes.get(cur.block.id);
+      if (entry) {
+        entry.el.classList.remove("snap-anim");
+        void entry.el.offsetWidth;
+        entry.el.classList.add("snap-anim");
+      }
+    }
+  }
+});
+
+// ============================================================================
+// INIT & STEUERUNG
+// ============================================================================
+function initGrid() {
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      gridEl.appendChild(cell);
+    }
+  }
+  gridEl.addEventListener("pointermove", (e) => {
+    if (drag || eraseMode || !selectedType) return;
+    if (countUsed(selectedType) >= MODULE_DEFS[selectedType].max) { hideGhost(); return; }
+    const frac = clientToFracCell(e.clientX, e.clientY);
+    if (!frac) { hideGhost(); return; }
+    const snap = findBestSnap(selectedType, frac.fc, frac.fr);
+    lastHoverSnap = snap;
+    renderGhostSnap(selectedType, snap);
+  });
+  gridEl.addEventListener("click", (e) => {
+    if (drag || eraseMode || !selectedType) return;
+    const frac = clientToFracCell(e.clientX, e.clientY);
+    const snap = lastHoverSnap || (frac && findBestSnap(selectedType, frac.fc, frac.fr));
+    if (snap) {
+      placeNewAt(selectedType, snap.col, snap.row, snap.rot, snap.matches > 0);
+      hideGhost();
+    }
+  });
+  gridEl.addEventListener("mouseleave", () => { if (!drag) hideGhost(); });
+}
+
+function initPalette() {
+  for (const cat of PALETTE_CATEGORIES) {
+    const group = document.createElement("div");
+    group.className = "pal-group";
+    const hdr = document.createElement("div");
+    hdr.className = "pal-cat-title";
+    hdr.textContent = cat.title;
+    group.appendChild(hdr);
+
+    const grid = document.createElement("div");
+    grid.className = "pal-grid";
+    for (const type of cat.types) {
+      const def = MODULE_DEFS[type];
+      const item = document.createElement("div");
+      item.className = "pal-item";
+      item.title = `${def.label} (${def.h === 2 ? '1×2' : '1×1'}) · ${def.ic} · ${def.formula}`;
+      item.innerHTML = `
+        <div class="pal-preview ${def.h === 1 ? 'is-1x1' : ''}">${buildBlockSVG(type)}</div>
+        <div class="pal-info">
+          <div class="pal-head">
+            <span>${def.label}</span>
+            <span class="pal-count">${def.max}/${def.max}</span>
+          </div>
+          <div class="pal-meta">${def.desc}</div>
+        </div>
+      `;
+      const countEl = item.querySelector(".pal-count");
+      item.addEventListener("pointerdown", (e) => {
+        if (e.button === 2) return;
+        e.preventDefault();
+        if (countUsed(type) >= def.max) return;
+        startDrag({ kind: "new", type, startX: e.clientX, startY: e.clientY });
+      });
+      grid.appendChild(item);
+      paletteNodes.set(type, { item, countEl });
+    }
+    group.appendChild(grid);
+    paletteEl.appendChild(group);
+  }
+}
+
+function setEraseMode(on) {
+  eraseMode = on;
+  if (on) selectedType = null;
+  eraseBtn.classList.toggle("active-mode", on);
+  workspaceEl.classList.toggle("erase-cursor", on);
+  if (on) hideGhost();
+  updateStatsAndPalette();
+}
+
+function startClockLoop() {
+  if (clkTimer) clearInterval(clkTimer);
+  if (clkMs <= 0) return;
+  clkTimer = setInterval(() => {
+    clkState = !clkState;
+    for (const b of placed) {
+      if (b.type === "CLOCK" && b.powered) { syncSimulation(); break; }
+    }
+  }, clkMs);
+}
+
+// ============================================================================
+// 15 FALLBEISPIELE (100 % MIT DEINEM 25/25-SET)
+// ============================================================================
+const PRESETS = {
+  half_adder: {
+    info: "Halbaddierer (HA): Addiert zwei Bits. Oben = Summe (S = A ⊕ B), unten = Übertrag (C = A & B). Bei 1 + 1 ergibt das binär 10.",
+    blocks: [
+      { type: "POWER",  col: 1, row: 1 }, { type: "BUTTON", col: 2, row: 1 }, { type: "BUTTON", col: 2, row: 2 },
+      { type: "HA",     col: 3, row: 1 }, { type: "OUTPUT", col: 4, row: 1 }, { type: "OUTPUT", col: 4, row: 2 },
+    ]
+  },
+  auto_half_adder: {
+    info: "Auto-Halbaddierer: CLK und CNT (74LS90) testen automatisch alle vier Eingänge (0+0, 1+0, 0+1, 1+1) am Halbaddierer.",
+    blocks: [
+      { type: "POWER",  col: 1, row: 1 }, { type: "CLOCK",  col: 2, row: 1 }, { type: "COUNT",  col: 3, row: 1 },
+      { type: "HA",     col: 4, row: 1 }, { type: "OUTPUT", col: 5, row: 1 }, { type: "OUTPUT", col: 5, row: 2 },
+    ]
+  },
+  binary_counter: {
+    info: "2-Bit-Binärzähler (74LS90): Zählt im Takt binär von 00 bis 11 hoch. Ein Klick auf CNT setzt den Zähler auf 00 zurück.",
+    blocks: [
+      { type: "POWER",  col: 1, row: 1 }, { type: "CLOCK",  col: 2, row: 1 }, { type: "COUNT",  col: 3, row: 1 },
+      { type: "OUTPUT", col: 4, row: 1 }, { type: "OUTPUT", col: 4, row: 2 },
+    ]
+  },
+  click_counter: {
+    info: "Klick-Zähler (74LS90): Jedes Einschalten des Tasters IN erhöht den Binärstand um +1 (00 → 01 → 10 → 11).",
+    blocks: [
+      { type: "POWER",  col: 1, row: 1 }, { type: "BUTTON", col: 2, row: 1 }, { type: "COUNT",  col: 3, row: 1 },
+      { type: "OUTPUT", col: 4, row: 1 }, { type: "OUTPUT", col: 4, row: 2 },
+    ]
+  },
+  counter_alarm: {
+    info: "4-Takt-Sirene: CNT zählt 0 → 1 → 2 → 3; erst bei Stand 3 (Q0=1 und Q1=1) aktiviert AND kurz den Buzzer.",
+    blocks: [
+      { type: "POWER",  col: 1, row: 1 }, { type: "CLOCK",  col: 2, row: 1 }, { type: "COUNT",  col: 3, row: 1 },
+      { type: "AND",    col: 4, row: 1 }, { type: "BUZZER", col: 5, row: 1 }, { type: "OUTPUT", col: 5, row: 2 },
+    ]
+  },
+  staircase: {
+    info: "Treppenhaus-Licht (XOR): Beide Schalter können das Licht unabhängig voneinander ein- und ausschalten.",
+    blocks: [
+      { type: "POWER",  col: 1, row: 1 }, { type: "BUTTON", col: 2, row: 1 }, { type: "BUTTON", col: 2, row: 2 },
+      { type: "XOR",    col: 3, row: 1 }, { type: "OUTPUT", col: 4, row: 1 },
+    ]
+  },
+  two_hand: {
+    info: "Zweihand-Sicherheit (AND): Der Ausgang schaltet nur ein, wenn beide Taster gleichzeitig aktiv sind.",
+    blocks: [
+      { type: "POWER",  col: 1, row: 1 }, { type: "BUTTON", col: 2, row: 1 }, { type: "BUTTON", col: 2, row: 2 },
+      { type: "AND",    col: 3, row: 1 }, { type: "OUTPUT", col: 4, row: 1 },
+    ]
+  },
+  alarm: {
+    info: "Tür- & Fenster-Alarm (OR): Sobald mindestens einer der beiden Sensoren aktiv ist, lösen Buzzer und LED aus.",
+    blocks: [
+      { type: "POWER",  col: 1, row: 1 }, { type: "BUTTON", col: 2, row: 1 }, { type: "BUTTON", col: 2, row: 2 },
+      { type: "OR",     col: 3, row: 1 }, { type: "BUZZER", col: 4, row: 1 }, { type: "OUTPUT", col: 4, row: 2 },
+    ]
+  },
+  memory_alarm: {
+    info: "Alarm mit Speicher (MEM): Oberer Taster (SET) speichert den Alarm dauerhaft, unterer Taster (RST) setzt ihn zurück.",
+    blocks: [
+      { type: "POWER",  col: 1, row: 1 }, { type: "BUTTON", col: 2, row: 1 }, { type: "BUTTON", col: 2, row: 2 },
+      { type: "SR_FF",  col: 3, row: 1 }, { type: "OUTPUT", col: 4, row: 1 }, { type: "BUZZER", col: 4, row: 2 },
+    ]
+  },
+  blinker: {
+    info: "Wechselblinker: SPLIT teilt den Takt auf LED 1 (direkt) und über NOT invertiert auf LED 2.",
+    blocks: [
+      { type: "POWER",  col: 1, row: 1 }, { type: "CLOCK",  col: 2, row: 1 }, { type: "SPLIT",  col: 3, row: 1 },
+      { type: "OUTPUT", col: 4, row: 1 }, { type: "NOT",    col: 4, row: 2 }, { type: "OUTPUT", col: 5, row: 2 },
+    ]
+  },
+  siren_clock: {
+    info: "Pulsierende Sirene: Solange IN aktiv ist, lässt AND das Taktsignal zum Buzzer und zur LED durch.",
+    blocks: [
+      { type: "POWER",  col: 1, row: 1 }, { type: "CLOCK",  col: 2, row: 1 }, { type: "BUTTON", col: 2, row: 2 },
+      { type: "AND",    col: 3, row: 1 }, { type: "BUZZER", col: 4, row: 1 }, { type: "OUTPUT", col: 4, row: 2 },
+    ]
+  },
+  gated_latch: {
+    info: "Alarmanlage mit Takt: Sensor speichert Alarm in MEM – Dauer-LED und pulsierende Sirene bleiben bis Reset aktiv.",
+    blocks: [
+      { type: "POWER",  col: 1, row: 1 }, { type: "BUTTON", col: 2, row: 1 }, { type: "BUTTON", col: 2, row: 2 },
+      { type: "SR_FF",  col: 3, row: 1 }, { type: "OUTPUT", col: 4, row: 1 }, { type: "CLOCK",  col: 3, row: 3 },
+      { type: "AND",    col: 4, row: 2 }, { type: "BUZZER", col: 5, row: 2 },
+    ]
+  },
+  pin_lock: {
+    info: "2-Bit-Code-Schloss (Code 1-0): Öffnet nur, wenn der obere Eingang auf 1 und der untere auf 0 steht.",
+    blocks: [
+      { type: "POWER",  col: 1, row: 2 }, { type: "BUTTON", col: 2, row: 2 }, { type: "NOT",    col: 3, row: 2 },
+      { type: "BUTTON", col: 3, row: 1 }, { type: "AND",    col: 4, row: 1 }, { type: "OUTPUT", col: 5, row: 1 },
+    ]
+  },
+  key_compare: {
+    info: "Schlüssel-Vergleicher (XNOR): Ausgang ist aktiv, sobald beide Eingänge identisch sind (0=0 oder 1=1).",
+    blocks: [
+      { type: "POWER",  col: 1, row: 1 }, { type: "BUTTON", col: 2, row: 1 }, { type: "BUTTON", col: 2, row: 2 },
+      { type: "XNOR",   col: 3, row: 1 }, { type: "OUTPUT", col: 4, row: 1 },
+    ]
+  },
+  emergency_stop: {
+    info: "Not-Aus-Kette (NOR): Betriebs-LED leuchtet nur, wenn kein Not-Aus gedrückt ist – andernfalls warnt der Buzzer.",
+    blocks: [
+      { type: "POWER",  col: 1, row: 1 }, { type: "BUTTON", col: 2, row: 1 }, { type: "BUTTON", col: 2, row: 2 },
+      { type: "NOR",    col: 3, row: 1 }, { type: "OUTPUT", col: 4, row: 1 }, { type: "NOT",    col: 4, row: 2 },
+      { type: "BUZZER", col: 5, row: 2 },
+    ]
+  },
+  nand_universal: {
+    info: "Universalität von NAND: SPLIT führt ein Signal auf beide Eingänge des NAND-Gatters – es arbeitet exakt wie NOT.",
+    blocks: [
+      { type: "POWER",  col: 1, row: 1 }, { type: "BUTTON", col: 2, row: 1 }, { type: "SPLIT",  col: 3, row: 1 },
+      { type: "NAND",   col: 4, row: 1 }, { type: "OUTPUT", col: 5, row: 1 },
+    ]
+  },
+};
+
+moveBtn.addEventListener("click", () => { selectedType = null; setEraseMode(false); hideGhost(); });
+eraseBtn.addEventListener("click", () => setEraseMode(!eraseMode));
+document.getElementById("undoBtn").addEventListener("click", () => {
+  if (!undoStack.length) return;
+  redoStack.push(snapshot());
+  restoreSnap(undoStack.pop());
+  updateHistoryBtns();
+});
+document.getElementById("redoBtn").addEventListener("click", () => {
+  if (!redoStack.length) return;
+  undoStack.push(snapshot());
+  restoreSnap(redoStack.pop());
+  updateHistoryBtns();
+});
+document.getElementById("presetSelect").addEventListener("change", (e) => {
+  const key = e.target.value;
+  if (!key || !PRESETS[key]) { presetInfoEl.style.display = "none"; return; }
+  pushHistory();
+  selectedType = null; setEraseMode(false);
+  placed = PRESETS[key].blocks.map(item => ({
+    id: nextId++, type: item.type, col: item.col, row: item.row, rot: item.rot || 0,
+    delayMode: item.delayMode || "off", timerLevel: 0,
+    state: false, count: 0, powered: false, inA: false, inB: false, outVal: false, outValB: false
+  }));
+  presetInfoEl.textContent = PRESETS[key].info;
+  presetInfoEl.style.display = "block";
+  syncAll();
+});
+document.getElementById("clkSpeed").addEventListener("change", (e) => {
+  clkMs = Number(e.target.value);
+  startClockLoop();
+});
+document.getElementById("stepBtn").addEventListener("click", () => {
+  clkState = !clkState;
+  syncSimulation();
+});
+document.getElementById("muteBtn").addEventListener("click", (e) => {
+  soundEnabled = !soundEnabled;
+  e.target.textContent = soundEnabled ? "Ton: An" : "Ton: Aus";
+  if (!soundEnabled) setBuzzerAudio(false);
+});
+const toolsMenuBtn = document.getElementById("toolsMenuBtn");
+const toolsMenu = document.getElementById("toolsMenu");
+toolsMenuBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  toolsMenu.classList.toggle("open");
+});
+document.addEventListener("click", (e) => {
+  if (!toolsMenu.contains(e.target) && e.target !== toolsMenuBtn) toolsMenu.classList.remove("open");
+});
+document.getElementById("presentBtn").addEventListener("click", () => {
+  document.body.classList.toggle("present-mode");
+  setTimeout(() => { for (const b of placed) { const en = blockNodes.get(b.id); if (en) positionBlockDOM(b, en); } syncSimulation(); }, 60);
+});
+document.getElementById("saveBtn").addEventListener("click", () => {
+  const blob = new Blob([snapshot()], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "logic_blocks_schaltung.json";
+  a.click();
+});
+const fileInput = document.getElementById("fileInput");
+document.getElementById("loadBtn").addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { try { pushHistory(); restoreSnap(r.result); presetInfoEl.style.display = "none"; } catch (_) {} };
+  r.readAsText(f);
+  fileInput.value = "";
+});
+document.getElementById("clearBtn").addEventListener("click", () => {
+  pushHistory();
+  placed = [];
+  document.getElementById("presetSelect").value = "";
+  presetInfoEl.style.display = "none";
+  syncAll();
+});
+
+window.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "l") { e.preventDefault(); toggleHiddenBuildPage(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); document.getElementById("undoBtn").click(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); document.getElementById("redoBtn").click(); return; }
+  if (e.key === "e" || e.key === "E") setEraseMode(!eraseMode);
+  if (e.key === "Escape") {
+    if (hiddenBuildPage.classList.contains("open")) { closeHiddenBuildPage(); return; }
+    toolsMenu.classList.remove("open");
+    selectedType = null; setEraseMode(false); hideGhost();
+  }
+  if (e.key === "f" || e.key === "F") document.getElementById("presentBtn").click();
+  if (e.key === "r" || e.key === "R") {
+    preferredRot = (preferredRot + 90) % 360;
+    if (drag && drag.active) {
+      drag.manualRot = preferredRot;
+      dragFloatEl.style.transform = `scale(1.03) rotate(${preferredRot}deg)`;
+    }
+  }
+});
+
+window.addEventListener("resize", () => {
+  for (const b of placed) { const en = blockNodes.get(b.id); if (en) positionBlockDOM(b, en); }
+  syncSimulation();
+});
+
+// ============================================================================
+// LERNPFAD (4 WELTEN · 14 LEVEL IM MARIO-ODYSSEY-STIL MIT MODULE-FILTER)
+// ============================================================================
+const WORLDS = [
+  { id: 1, name: "Welt 1 · Strom-Land" },
+  { id: 2, name: "Welt 2 · Gatter-Wüste" },
+  { id: 3, name: "Welt 3 · Rechen-Metropole" },
+  { id: 4, name: "Welt 4 · Takt-Gipfel" },
+];
+
+const W1_POOL = ["POWER", "BUTTON", "OUTPUT", "BUZZER", "NOT", "AND", "OR"];
+const W2_POOL = ["POWER", "BUTTON", "OUTPUT", "BUZZER", "NOT", "AND", "NAND", "OR", "NOR", "XOR", "XNOR"];
+const W3_POOL = ["POWER", "BUTTON", "OUTPUT", "BUZZER", "NOT", "AND", "NAND", "OR", "NOR", "XOR", "XNOR", "SPLIT", "HA"];
+const W4_POOL = ["POWER", "BUTTON", "CLOCK", "OUTPUT", "BUZZER", "NOT", "AND", "NAND", "OR", "NOR", "XOR", "XNOR", "SPLIT", "HA", "SR_FF", "COUNT"];
+
+const MISSIONS = [
+  // --- WELT 1: STROM-LAND (Grundlagen) ---
+  {
+    id: 1, world: 1, code: "1-1", short: "Strom", title: "Erster Stromkreis",
+    desc: "Steuere eine LED (OUT) direkt über einen Touch-Taster (IN): Ist IN eingeschaltet (1), muss OUT leuchten; ist IN aus (0), bleibt OUT dunkel.",
+    why: "Alle Bausteine erhalten ihre 5-V-Versorgung automatisch durch Aneinanderstecken vom POWER-Modul nach rechts. So entsteht ohne Kabel ein geschlossener Signalweg.",
+    chips: ["Ziel: 1× IN → 1× OUT"],
+    allowed: W1_POOL,
+    hint: "Setze IN direkt rechts neben 5V und OUT direkt rechts neben IN (5V → IN → OUT).",
+    reqIn: 1, reqOutType: "OUTPUT", reqOutCount: 1,
+    expect: (ins) => [ins[0]]
+  },
+  {
+    id: 2, world: 1, code: "1-2", short: "NOT", title: "Signale umkehren (Inverter)",
+    desc: "Kehre das Eingangssignal um: Die LED (OUT) soll leuchten, solange der Taster (IN) AUS ist (0), und ausgehen, sobald IN aktiviert wird (1).",
+    why: "Ein Inverter dreht jeden binären Zustand um (0 wird 1, 1 wird 0). Welches Gatter im Inventar kehrt ein einzelnes Signal um?",
+    chips: ["Ziel: OUT = !IN"],
+    allowed: W1_POOL,
+    hint: "Stecke das NOT-Gatter (1×1) genau zwischen IN und OUT: 5V → IN → NOT → OUT.",
+    reqIn: 1, reqOutType: "OUTPUT", reqOutCount: 1,
+    expect: (ins) => [!ins[0]]
+  },
+  {
+    id: 3, world: 1, code: "1-3", short: "AND", title: "Zweihand-Sicherheitsschaltung",
+    desc: "Eine Maschine (OUT) darf ausschließlich dann anlaufen, wenn beide Taster (2× IN) gleichzeitig auf 1 stehen.",
+    why: "Bei gefährlichen Pressen müssen beide Hände gleichzeitig am Schalter sein. Nur ein bestimmtes 2-Eingangs-Gatter schaltet erst bei 1 UND 1.",
+    chips: ["Ziel: 2× IN → 1× OUT (nur bei 1/1)"],
+    allowed: W1_POOL,
+    hint: "Setze zwei IN-Taster übereinander links vor das AND-Gatter (1×2) und rechts OUT.",
+    reqIn: 2, reqOutType: "OUTPUT", reqOutCount: 1,
+    expect: (ins) => [ins[0] && ins[1]]
+  },
+  {
+    id: 4, world: 1, code: "1-4", short: "OR", title: "Tür- und Fenster-Alarm",
+    desc: "Sobald mindestens einer der beiden Sensoren (2× IN) auslöst, soll der Buzzer (BEEP) einen Warnton abgeben.",
+    why: "Hier reicht es, wenn Sensor A ODER Sensor B (oder beide) aktiv sind. Nur wenn beide 0 sind, bleibt der Alarm stumm.",
+    chips: ["Ziel: 2× IN → 1× BEEP"],
+    allowed: W1_POOL,
+    hint: "Verbinde 2× IN übereinander mit dem OR-Gatter und stecke rechts BEEP an (5V links an einem IN).",
+    reqIn: 2, reqOutType: "BUZZER", reqOutCount: 1,
+    expect: (ins) => [ins[0] || ins[1]]
+  },
+
+  // --- WELT 2: GATTER-WÜSTE (Logik-Meister) ---
+  {
+    id: 5, world: 2, code: "2-1", short: "NOR", title: "Not-Aus-Sicherheitskette",
+    desc: "Die Betriebs-LED (OUT) darf nur leuchten, solange KEINER der beiden Not-Aus-Taster (2× IN) gedrückt ist.",
+    why: "Das ist das exakte Gegenteil von OR: Sobald auch nur ein Not-Aus auf 1 steht, muss die Maschine sofort abschalten (0).",
+    chips: ["Ziel: OUT = 1 nur bei 0/0"],
+    allowed: W2_POOL,
+    hint: "Nutze das NOR-Gatter (!(A+B)) zwischen 2× IN und OUT.",
+    reqIn: 2, reqOutType: "OUTPUT", reqOutCount: 1,
+    expect: (ins) => [!(ins[0] || ins[1])]
+  },
+  {
+    id: 6, world: 2, code: "2-2", short: "NAND", title: "Überlast-Abschaltung",
+    desc: "Die Anlage (OUT) läuft normal (1) – außer BEIDE Überlast-Sensoren (2× IN) schlagen gleichzeitig an (1/1 → OUT = 0).",
+    why: "Ein einzelner kurzer Ausreißer soll die Anlage noch nicht stoppen; erst wenn beide Sensoren gleichzeitig 1 melden, schaltet der Ausgang ab.",
+    chips: ["Ziel: OUT = 0 nur bei 1/1"],
+    allowed: W2_POOL,
+    hint: "Das NAND-Gatter (!(A&B)) ist das Gegenteil von AND und liefert genau dieses Verhalten.",
+    reqIn: 2, reqOutType: "OUTPUT", reqOutCount: 1,
+    expect: (ins) => [!(ins[0] && ins[1])]
+  },
+  {
+    id: 7, world: 2, code: "2-3", short: "XOR", title: "Treppenhaus-Wechselschaltung",
+    desc: "Das Licht (OUT) soll genau dann leuchten, wenn die beiden Schalter (2× IN) unterschiedlich stehen (1/0 oder 0/1).",
+    why: "So funktioniert eine echte Treppenhaus-Schaltung: Egal ob oben oder unten – jeder Schalterwechsel dreht den Zustand des Lichts um.",
+    chips: ["Ziel: OUT = 1 bei A != B"],
+    allowed: W2_POOL,
+    hint: "Nutze das XOR-Gatter (Exklusiv-ODER) zwischen 2× IN und OUT.",
+    reqIn: 2, reqOutType: "OUTPUT", reqOutCount: 1,
+    expect: (ins) => [ins[0] !== ins[1]]
+  },
+  {
+    id: 8, world: 2, code: "2-4", short: "XNOR", title: "Schlüssel-Vergleicher",
+    desc: "Die Freigabe-LED (OUT) soll leuchten, sobald beide Eingänge (2× IN) exakt übereinstimmen (0/0 oder 1/1).",
+    why: "In Computern vergleicht diese Logik zwei Bits auf Gleichheit – das Gegenteil von XOR.",
+    chips: ["Ziel: OUT = 1 bei A = B"],
+    allowed: W2_POOL,
+    hint: "Das XNOR-Gatter (A = B) schaltet genau bei identischen Eingängen auf 1.",
+    reqIn: 2, reqOutType: "OUTPUT", reqOutCount: 1,
+    expect: (ins) => [ins[0] === ins[1]]
+  },
+
+  // --- WELT 3: RECHEN-METROPOLE (Kombinatorik) ---
+  {
+    id: 9, world: 3, code: "3-1", short: "Code", title: "2-Bit-Code-Schloss (1-0)",
+    desc: "Das Schloss (OUT) darf nur öffnen, wenn der obere Taster auf 1 und der untere Taster auf 0 steht.",
+    why: "Kombiniere zwei Gatter: Ein AND braucht zweimal 1 am Eingang. Wenn du den unteren Eingang vorher invertierst, wird aus 0 eine 1.",
+    chips: ["Ziel: OUT = 1 nur bei 1/0"],
+    allowed: W3_POOL,
+    hint: "Setze den unteren IN vor ein NOT-Gatter, das in den unteren Eingang (B) von AND führt. Der obere IN geht direkt in Eingang A von AND.",
+    reqIn: 2, reqOutType: "OUTPUT", reqOutCount: 1,
+    expect: (ins) => [ins[0] && !ins[1]]
+  },
+  {
+    id: 10, world: 3, code: "3-2", short: "SPLIT", title: "Optischer & akustischer Alarm",
+    desc: "Ein einziger Taster (1× IN) soll gleichzeitig eine Warn-LED (1× OUT) UND den Buzzer (1× BEEP) einschalten.",
+    why: "Ein 1×1-Taster hat nur einen Ausgang. Um ein Signal auf zwei getrennte Empfänger aufzuteilen, brauchst du einen Verteiler.",
+    chips: ["Ziel: 1× IN → 1× OUT + 1× BEEP"],
+    allowed: W3_POOL,
+    hint: "Stecke SPLIT (1→2) hinter IN und schließe rechts oben OUT und rechts unten BEEP an.",
+    reqIn: 1, customMode: "dual_alarm"
+  },
+  {
+    id: 11, world: 3, code: "3-3", short: "HA", title: "Binärer Halbaddierer (1 + 1 = 10)",
+    desc: "Addiere zwei Eingangs-Bits (2× IN) binär auf zwei LEDs (2× OUT): Oben die Summe (S), unten der Übertrag (C).",
+    why: "Computer rechnen im Dualsystem: 0+0=00, 1+0=01, 0+1=01 und 1+1=10. Intern stecken dahinter ein XOR- und ein AND-Gatter.",
+    chips: ["Ziel: 2× IN → 2× OUT (S oben, C unten)"],
+    allowed: W3_POOL,
+    hint: "Stecke den HA-Block zwischen 2× IN (links) und 2× OUT (rechts oben & unten).",
+    reqIn: 2, reqOutType: "OUTPUT", reqOutCount: 2,
+    expect: (ins) => [ins[0] !== ins[1], ins[0] && ins[1]]
+  },
+  {
+    id: 12, world: 3, code: "3-4", short: "NAND!", title: "Universalität: NAND als NOT",
+    desc: "Baue einen vollwertigen Inverter (IN=0 → OUT=1, IN=1 → OUT=0), OHNE das NOT-Gatter zu verwenden.",
+    why: "NAND ist ein universelles Gatter – daraus lässt sich jede Schaltung bauen. Bekommen beide Eingänge von NAND dasselbe Signal, arbeitet es exakt wie NOT.",
+    chips: ["Ziel: OUT = !IN"],
+    forbid: ["NOT"],
+    allowed: W3_POOL.filter(t => t !== "NOT"),
+    hint: "Nutze SPLIT (1→2) hinter IN, um das Signal auf beide Eingänge (A und B) des NAND-Gatters zu leiten. Rechts an NAND kommt OUT.",
+    reqIn: 1, reqOutType: "OUTPUT", reqOutCount: 1,
+    expect: (ins) => [!ins[0]]
+  },
+
+  // --- WELT 4: TAKT-GIPFEL (Sequenzielle Logik) ---
+  {
+    id: 13, world: 4, code: "4-1", short: "MEM", title: "Alarmanlage mit 1-Bit-Speicher",
+    desc: "Der obere Taster (S) soll den BEEP-Alarm dauerhaft einschalten (bleibt an, auch wenn S wieder 0 wird!). Der untere Taster (R) löscht den Alarm wieder.",
+    why: "Normale Gatter vergessen ihren Zustand sofort. Ein SR-Flip-Flop (MEM) speichert 1 Bit dauerhaft, bis explizit ein Reset-Signal (R = 1) kommt.",
+    chips: ["Ziel: 2× IN (S/R) → MEM → BEEP"],
+    allowed: W4_POOL,
+    hint: "Setze 2× IN (oben = S, unten = R) links an das MEM-Modul und schließe rechts BEEP an.",
+    customMode: "sr_latch"
+  },
+  {
+    id: 14, world: 4, code: "4-2", short: "Finale", title: "Finale: Automatischer 2-Bit-Binärzähler",
+    desc: "Baue einen selbstlaufenden Binärzähler: Ein Taktgeber (CLK) treibt den Zähler (CNT) an, der auf 2× OUT automatisch 00 → 01 → 10 → 11 hochzählt.",
+    why: "Das Zusammenspiel aus Taktgeber (74HC14) und Binärzähler (74LS90) ist die Grundlage jeder Digitaluhr und jedes Prozessortakts.",
+    chips: ["Ziel: 5V → CLK → CNT → 2× OUT"],
+    allowed: W4_POOL,
+    hint: "Stecke 5V → CLK → CNT (oben links an CLK-Eingang) und rechts an CNT beide OUT-LEDs (Q0 oben, Q1 unten).",
+    customMode: "binary_counter"
+  },
+];
+
+let gameActive = false;
+let missionIdx = 0;
+let solvedIds = new Set();
+try { solvedIds = new Set(JSON.parse(localStorage.getItem("lb_v2_solved_v2") || "[]")); } catch (_) {}
+
+const freeTab = document.getElementById("freeTab");
+const gameBtn = document.getElementById("gameBtn");
+const gameBar = document.getElementById("gameBar");
+const worldTabsEl = document.getElementById("worldTabs");
+const pathTrackEl = document.getElementById("pathTrack");
+const gameBadge = document.getElementById("gameBadge");
+const gameTitle = document.getElementById("gameTitle");
+const gameDesc = document.getElementById("gameDesc");
+const gameWhy = document.getElementById("gameWhy");
+const gameChips = document.getElementById("gameChips");
+const gameStars = document.getElementById("gameStars");
+const gameFeedback = document.getElementById("gameFeedback");
+
+function renderOdysseyMap() {
+  const curM = MISSIONS[missionIdx];
+  const curWorld = curM.world;
+
+  // Welten-Tabs (Mario-Odyssey-Länder)
+  worldTabsEl.innerHTML = "";
+  for (const w of WORLDS) {
+    const wMissions = MISSIONS.filter(m => m.world === w.id);
+    const wSolved = wMissions.filter(m => solvedIds.has(m.id)).length;
+    const btn = document.createElement("button");
+    btn.className = "world-tab" + (w.id === curWorld ? " active" : "") + (wSolved === wMissions.length ? " done" : "");
+    btn.innerHTML = `${w.name} <span class="w-cnt">${wSolved}/${wMissions.length}</span>`;
+    btn.addEventListener("click", () => {
+      const firstUnsolved = wMissions.find(m => !solvedIds.has(m.id)) || wMissions[0];
+      loadMission(MISSIONS.indexOf(firstUnsolved), true);
+    });
+    worldTabsEl.appendChild(btn);
+  }
+
+  // Stationen-Pfad der aktuellen Welt
+  pathTrackEl.innerHTML = "";
+  const list = MISSIONS.filter(m => m.world === curWorld);
+  list.forEach((m, i) => {
+    if (i > 0) {
+      const line = document.createElement("div");
+      line.className = "path-line" + (solvedIds.has(list[i - 1].id) ? " done" : "");
+      pathTrackEl.appendChild(line);
+    }
+    const node = document.createElement("button");
+    const isCur = m.id === curM.id;
+    const isDone = solvedIds.has(m.id);
+    node.className = "path-node" + (isCur ? " current" : "") + (isDone ? " solved" : "");
+    node.innerHTML = `<span class="p-dot">${isDone ? "✓" : i + 1}</span><span>${m.code} ${m.short}</span>`;
+    node.title = m.title;
+    node.addEventListener("click", () => loadMission(MISSIONS.indexOf(m), true));
+    pathTrackEl.appendChild(node);
+  });
+}
+
+function loadMission(idx, clearBoard = true) {
+  missionIdx = (idx + MISSIONS.length) % MISSIONS.length;
+  const m = MISSIONS[missionIdx];
+  const isDone = solvedIds.has(m.id);
+  gameBadge.textContent = m.code;
+  gameTitle.textContent = m.title + (isDone ? " · Gelöst" : "");
+  gameDesc.textContent = m.desc;
+  gameWhy.textContent = m.why;
+  gameChips.innerHTML =
+    (m.chips || []).map(c => `<span class="game-chip">${c}</span>`).join("") +
+    (m.forbid ? m.forbid.map(f => `<span class="game-chip forbid">Ohne ${f}</span>`).join("") : "");
+  gameStars.textContent = `☾ ${solvedIds.size} / ${MISSIONS.length}`;
+  gameBar.classList.toggle("solved", isDone);
+  gameFeedback.textContent = "";
+  gameFeedback.style.color = "var(--muted)";
+  presetInfoEl.style.display = "none";
+  document.getElementById("presetSelect").value = "";
+  renderOdysseyMap();
+  if (clearBoard) {
+    placed = [{ id: nextId++, type: "POWER", col: 1, row: 1, rot: 0, state: false, count: 0, powered: false, inA: false, inB: false, outVal: false, outValB: false }];
+    selectedType = null; setEraseMode(false);
+    syncAll();
+  } else {
+    updateStatsAndPalette();
+  }
+}
+
+function markMissionSolved(m) {
+  solvedIds.add(m.id);
+  try { localStorage.setItem("lb_v2_solved_v2", JSON.stringify([...solvedIds])); } catch (_) {}
+  gameBar.classList.add("solved");
+  gameTitle.textContent = m.title + " · Gelöst";
+  gameStars.textContent = `☾ ${solvedIds.size} / ${MISSIONS.length}`;
+  renderOdysseyMap();
+  gameFeedback.style.color = "#4ade80";
+  gameFeedback.textContent = solvedIds.size === MISSIONS.length
+    ? "Alle 14 Stationen in allen 4 Welten gelöst — bereit für Jugend forscht."
+    : "Korrekt — alle Testfälle der Schaltung stimmen überein.";
+  playVictoryFanfare();
+}
+
+function checkMission() {
+  const m = MISSIONS[missionIdx];
+  if (!placed.some(b => b.type === "POWER")) {
+    gameFeedback.style.color = "#f59e0b";
+    gameFeedback.textContent = "Es fehlt das 5V-POWER-Modul auf dem Board.";
+    return;
+  }
+  if (m.forbid && m.forbid.some(t => placed.some(b => b.type === t))) {
+    gameFeedback.style.color = "#f87171";
+    gameFeedback.textContent = `Nicht erlaubter Baustein verwendet: ${m.forbid.join(", ")}.`;
+    return;
+  }
+
+  // Spezialprüfung 3-2: 1x IN -> 1x OUT + 1x BEEP gleichzeitig
+  if (m.customMode === "dual_alarm") {
+    const ins = placed.filter(b => b.type === "BUTTON" && b.powered);
+    const outs = placed.filter(b => b.type === "OUTPUT" && b.powered);
+    const buzz = placed.filter(b => b.type === "BUZZER" && b.powered);
+    if (ins.length !== 1 || outs.length !== 1 || buzz.length !== 1) {
+      gameFeedback.style.color = "#f59e0b";
+      gameFeedback.textContent = "Benötigt werden genau 1× IN, 1× OUT und 1× BEEP mit 5V-Versorgung.";
+      return;
+    }
+    for (const bit of [false, true]) {
+      const clone = placed.map(b => ({ ...b }));
+      clone.find(b => b.type === "BUTTON" && b.powered).state = bit;
+      runSimulationOn(clone, false);
+      const co = clone.find(b => b.type === "OUTPUT" && b.powered);
+      const cb = clone.find(b => b.type === "BUZZER" && b.powered);
+      if (!!co.inA !== bit || !!cb.inA !== bit) {
+        gameFeedback.style.color = "#f87171";
+        gameFeedback.textContent = `Bei IN = ${bit ? 1 : 0} müssen OUT und BEEP beide ${bit ? 1 : 0} sein.`;
+        return;
+      }
+    }
+    markMissionSolved(m);
+    return;
+  }
+
+  // Spezialprüfung 4-1: Sequenzieller 1-Bit-Speicher (SR-Latch: SET -> HALTEN -> RESET -> HALTEN)
+  if (m.customMode === "sr_latch") {
+    const ins = placed.filter(b => b.type === "BUTTON" && b.powered).sort((a,b) => a.row - b.row || a.col - b.col);
+    const buzz = placed.filter(b => b.type === "BUZZER" && b.powered);
+    if (ins.length !== 2 || buzz.length !== 1) {
+      gameFeedback.style.color = "#f59e0b";
+      gameFeedback.textContent = "Benötigt werden genau 2× IN (oben S, unten R) und 1× BEEP mit 5V-Versorgung.";
+      return;
+    }
+    const clone = placed.map(b => ({ ...b, state: false }));
+    const cIns = clone.filter(b => b.type === "BUTTON" && b.powered).sort((a,b) => a.row - b.row || a.col - b.col);
+    const cb = clone.find(b => b.type === "BUZZER" && b.powered);
+    const seq = [
+      { s: false, r: true,  exp: false, lbl: "Reset (S=0, R=1)" },
+      { s: false, r: false, exp: false, lbl: "Ruhezustand (S=0, R=0)" },
+      { s: true,  r: false, exp: true,  lbl: "Auslösen (S=1, R=0)" },
+      { s: false, r: false, exp: true,  lbl: "Speichern (S=0, R=0 muss AN bleiben!)" },
+      { s: false, r: true,  exp: false, lbl: "Löschen (S=0, R=1)" },
+      { s: false, r: false, exp: false, lbl: "Nach Reset (S=0, R=0 muss AUS bleiben!)" },
+    ];
+    for (const st of seq) {
+      cIns[0].state = st.s; cIns[1].state = st.r;
+      runSimulationOn(clone, false);
+      if (!!cb.inA !== st.exp) {
+        gameFeedback.style.color = "#f87171";
+        gameFeedback.textContent = `Fehlgeschlagen bei ${st.lbl}: BEEP war ${cb.inA ? 1 : 0} statt ${st.exp ? 1 : 0}.`;
+        return;
+      }
+    }
+    markMissionSolved(m);
+    return;
+  }
+
+  // Spezialprüfung 4-2: Automatischer 2-Bit-Binärzähler (CLK -> CNT -> 2x OUT zählt 00->01->10->11)
+  if (m.customMode === "binary_counter") {
+    const hasClk = placed.some(b => b.type === "CLOCK" && b.powered);
+    const hasCnt = placed.some(b => b.type === "COUNT" && b.powered);
+    const outs = placed.filter(b => b.type === "OUTPUT" && b.powered).sort((a,b) => a.row - b.row || a.col - b.col);
+    if (!hasClk || !hasCnt || outs.length !== 2) {
+      gameFeedback.style.color = "#f59e0b";
+      gameFeedback.textContent = "Benötigt werden CLK, CNT und 2× OUT mit 5V-Versorgung.";
+      return;
+    }
+    const savedClk = clkState;
+    const clone = placed.map(b => ({ ...b, count: 0, prevInA: false }));
+    const cOuts = clone.filter(b => b.type === "OUTPUT" && b.powered).sort((a,b) => a.row - b.row || a.col - b.col);
+    const seen = [];
+    for (let step = 0; step < 4; step++) {
+      clkState = false; runSimulationOn(clone, true);
+      clkState = true;  runSimulationOn(clone, true);
+      seen.push((cOuts[0].inA ? 1 : 0) + (cOuts[1].inA ? 2 : 0));
+    }
+    clkState = savedClk;
+    if (seen.join(",") !== "1,2,3,0") {
+      gameFeedback.style.color = "#f87171";
+      gameFeedback.textContent = "Zähler zählt noch nicht korrekt von 00 bis 11 durch (CLK → CNT → 2× OUT prüfen).";
+      return;
+    }
+    markMissionSolved(m);
+    return;
+  }
+
+  // Standard-Kombinatorik-Prüfung (alle 2^N Eingangskombinationen)
+  const ins = placed.filter(b => b.type === "BUTTON" && b.powered).sort((a,b) => a.row - b.row || a.col - b.col);
+  const outs = placed.filter(b => b.type === m.reqOutType && b.powered).sort((a,b) => a.row - b.row || a.col - b.col);
+  if (ins.length !== m.reqIn) {
+    gameFeedback.style.color = "#f59e0b";
+    gameFeedback.textContent = `Benötigt werden genau ${m.reqIn} stromversorgte IN-Taster (aktuell: ${ins.length}).`;
+    return;
+  }
+  if (outs.length !== m.reqOutCount) {
+    const outLabel = m.reqOutType === "BUZZER" ? "BEEP" : "OUT";
+    gameFeedback.style.color = "#f59e0b";
+    gameFeedback.textContent = `Benötigt werden genau ${m.reqOutCount} stromversorgte ${outLabel}-Module (aktuell: ${outs.length}).`;
+    return;
+  }
+
+  const total = 1 << m.reqIn;
+  for (let mask = 0; mask < total; mask++) {
+    const clone = placed.map(b => ({ ...b }));
+    const cIns = clone.filter(b => b.type === "BUTTON" && b.powered).sort((a,b) => a.row - b.row || a.col - b.col);
+    const bits = [];
+    cIns.forEach((ci, i) => {
+      const bit = !!((mask >> (m.reqIn - 1 - i)) & 1);
+      ci.state = bit;
+      bits.push(bit);
+    });
+    runSimulationOn(clone, false);
+    const cOuts = clone.filter(b => b.type === m.reqOutType && b.powered).sort((a,b) => a.row - b.row || a.col - b.col);
+    const expected = m.expect(bits);
+    for (let k = 0; k < expected.length; k++) {
+      if (!!cOuts[k].inA !== !!expected[k]) {
+        gameFeedback.style.color = "#f87171";
+        gameFeedback.textContent = `Abweichung bei IN = [${bits.map(x=>x?1:0).join(", ")}]: Ausgang war ${cOuts.map(o=>o.inA?1:0).join(", ")} statt erwartet ${expected.map(x=>x?1:0).join(", ")}.`;
+        return;
+      }
+    }
+  }
+
+  markMissionSolved(m);
+}
+
+function setMode(learning) {
+  gameActive = learning;
+  freeTab.classList.toggle("active", !learning);
+  gameBtn.classList.toggle("active", learning);
+  gameBar.classList.toggle("active", learning);
+  if (learning) loadMission(missionIdx, true);
+  else updateStatsAndPalette();
+}
+freeTab.addEventListener("click", () => setMode(false));
+gameBtn.addEventListener("click", () => setMode(true));
+
+document.getElementById("gameCheckBtn").addEventListener("click", checkMission);
+document.getElementById("gameHintBtn").addEventListener("click", () => {
+  gameFeedback.style.color = "#93c5fd";
+  gameFeedback.textContent = "Tipp: " + MISSIONS[missionIdx].hint;
+});
+document.getElementById("gameResetBtn").addEventListener("click", () => {
+  pushHistory();
+  loadMission(missionIdx, true);
+  gameFeedback.style.color = "var(--muted)";
+  gameFeedback.textContent = "Aufgabe zurückgesetzt — starte neu ab 5V-POWER.";
+});
+document.getElementById("gameResetAllBtn").addEventListener("click", () => {
+  if (!solvedIds.size) return;
+  if (!confirm("Gesamten Lernfortschritt (alle 14 Stationen) zurücksetzen?")) return;
+  solvedIds.clear();
+  try { localStorage.removeItem("lb_v2_solved_v2"); } catch (_) {}
+  loadMission(missionIdx, true);
+});
+document.getElementById("gamePrevBtn").addEventListener("click", () => loadMission(missionIdx - 1, true));
+document.getElementById("gameNextBtn").addEventListener("click", () => loadMission(missionIdx + 1, true));
+
+// ============================================================================
+// LIVE-OSZILLOSKOP (ZEITDIAGRAMM) + 100ms TIMER-ENGINE + LÖT-GUIDE MODAL
+// ============================================================================
+const scopeBtn = document.getElementById("scopeBtn");
+const scopeCard = document.getElementById("scopeCard");
+const scopeCanvas = document.getElementById("scopeCanvas");
+const scopeCtx = scopeCanvas.getContext("2d");
+let scopeOpen = false;
+const scopeHistory = new Map(); // blockId -> [0/1, ...] (max 70 samples)
+
+scopeBtn.addEventListener("click", () => {
+  scopeOpen = !scopeOpen;
+  scopeCard.classList.toggle("open", scopeOpen);
+  scopeBtn.classList.toggle("active-tool", scopeOpen);
+});
+
+function sampleAndDrawScope() {
+  if (!scopeOpen) return;
+  const targets = placed
+    .filter(b => b.powered && ["CLOCK", "BUTTON", "DELAY", "OUTPUT", "BUZZER"].includes(b.type))
+    .slice(0, 4);
+  const w = scopeCanvas.width, h = scopeCanvas.height;
+  scopeCtx.clearRect(0, 0, w, h);
+
+  // Rasterlinien
+  scopeCtx.strokeStyle = "#1e293b";
+  scopeCtx.lineWidth = 1;
+  for (let x = 60; x < w; x += 30) {
+    scopeCtx.beginPath(); scopeCtx.moveTo(x, 0); scopeCtx.lineTo(x, h); scopeCtx.stroke();
+  }
+  if (!targets.length) {
+    scopeCtx.fillStyle = "#64748b";
+    scopeCtx.font = "11px Segoe UI, sans-serif";
+    scopeCtx.fillText("Platziere CLK, IN, TMR oder OUT um Signale live zu sehen...", 12, 56);
+    return;
+  }
+
+  const colors = { CLOCK: "#4ade80", BUTTON: "#38bdf8", DELAY: "#f97316", OUTPUT: "#ff453a", BUZZER: "#facc15" };
+  const rowH = h / targets.length;
+  targets.forEach((b, idx) => {
+    const val = (b.type === "OUTPUT" || b.type === "BUZZER") ? (b.inA ? 1 : 0) : (b.outVal ? 1 : 0);
+    let hist = scopeHistory.get(b.id);
+    if (!hist) { hist = []; scopeHistory.set(b.id, hist); }
+    hist.push(val);
+    if (hist.length > 75) hist.shift();
+
+    const yBase = (idx + 1) * rowH - 6;
+    const yHi = idx * rowH + 6;
+    scopeCtx.fillStyle = colors[b.type] || "#fff";
+    scopeCtx.font = "bold 10px monospace";
+    scopeCtx.fillText(MODULE_DEFS[b.type].label, 6, (yBase + yHi) / 2 + 3);
+
+    scopeCtx.strokeStyle = colors[b.type] || "#fff";
+    scopeCtx.lineWidth = 2;
+    scopeCtx.beginPath();
+    const dx = (w - 54) / 75;
+    for (let i = 0; i < hist.length; i++) {
+      const x = 48 + i * dx;
+      const y = hist[i] ? yHi : yBase;
+      if (i === 0) scopeCtx.moveTo(x, y);
+      else {
+        const py = hist[i - 1] ? yHi : yBase;
+        if (py !== y) scopeCtx.lineTo(x, py);
+        scopeCtx.lineTo(x, y);
+      }
+    }
+    scopeCtx.stroke();
+  });
+}
+
+// 100ms Tick für echten 2.5s Timer (TMR) + Oszilloskop!
+setInterval(() => {
+  let dirty = false;
+  for (const b of placed) {
+    if (b.type !== "DELAY") continue;
+    if (!b.powered) { if (b.timerLevel) { b.timerLevel = 0; dirty = true; } continue; }
+    if (b.delayMode === "on") {
+      // Einschaltverzögerung: lädt bei IN=1 auf 25 hoch, bei IN=0 sofort 0
+      const next = b.inA ? Math.min(25, (b.timerLevel || 0) + 1) : 0;
+      if (next !== b.timerLevel) { b.timerLevel = next; dirty = true; }
+    } else {
+      // Nachlauf-Timer (Treppenhaus): bei IN=1 voll (25), bei IN=0 zählt auf 0 runter
+      const next = b.inA ? 25 : Math.max(0, (b.timerLevel || 0) - 1);
+      if (next !== b.timerLevel) { b.timerLevel = next; dirty = true; }
+    }
+  }
+  if (dirty) syncSimulation();
+  sampleAndDrawScope();
+}, 100);
+
+// Versteckte Löt- & Schematik-Seite (nur via #loetplan, ?loetplan=1, Strg+Shift+L oder 3× Klick auf V2.0)
+const hiddenBuildPage = document.getElementById("hiddenBuildPage");
+const guideContent = document.getElementById("guideContent");
+function renderHiddenBuildPage() {
+  const counts = {};
+  for (const b of placed) counts[b.type] = (counts[b.type] || 0) + 1;
+  const rows = Object.entries(counts).map(([t, n]) => {
+    const d = MODULE_DEFS[t];
+    return `<tr><td><strong>${n}× ${d.label}</strong> (${d.h===2?'1×2':'1×1'})</td><td>${d.ic}</td><td>${d.f}F / ${d.m}M</td><td>${d.formula}</td></tr>`;
+  }).join("");
+  guideContent.innerHTML = rows
+    ? `<table><tr><th>Modul</th><th>Bauteil / IC</th><th>Pogo-Pins</th><th>Funktion</th></tr>${rows}</table>`
+    : `<p style="color:var(--muted);margin-top:8px;">Aktuell keine Module auf dem Board platziert.</p>`;
+}
+function openHiddenBuildPage() {
+  renderHiddenBuildPage();
+  hiddenBuildPage.classList.add("open");
+}
+function closeHiddenBuildPage() {
+  hiddenBuildPage.classList.remove("open");
+  if (location.hash === "#loetplan") history.replaceState(null, "", location.pathname + location.search);
+}
+function toggleHiddenBuildPage() {
+  if (hiddenBuildPage.classList.contains("open")) closeHiddenBuildPage();
+  else openHiddenBuildPage();
+}
+document.getElementById("closeGuideBtn").addEventListener("click", closeHiddenBuildPage);
+
+let verClicks = 0, verClickTimer = null;
+document.getElementById("brandVer").addEventListener("click", () => {
+  verClicks++;
+  clearTimeout(verClickTimer);
+  if (verClicks >= 3) { verClicks = 0; openHiddenBuildPage(); return; }
+  verClickTimer = setTimeout(() => { verClicks = 0; }, 500);
+});
+function checkHiddenRoute() {
+  if (location.hash === "#loetplan" || new URLSearchParams(location.search).get("loetplan") === "1") {
+    openHiddenBuildPage();
+  } else if (location.hash === "#lernpfad") {
+    setMode(true);
+  }
+}
+window.addEventListener("hashchange", checkHiddenRoute);
+
+initGrid();
+initPalette();
+startClockLoop();
+document.getElementById("presetSelect").value = "half_adder";
+document.getElementById("presetSelect").dispatchEvent(new Event("change"));
+checkHiddenRoute();
+</script>
+</body>
+</html>

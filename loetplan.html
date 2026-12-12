@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Logic-Blocks V2.0 — Schaltpläne &amp; Lötplan</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #15181e;
+    --surface: #1b1f27;
+    --surface-hover: #232833;
+    --border: #262b35;
+    --text: #edf0f5;
+    --muted: #8b94a5;
+    --accent: #ea580c;
+    --ok: #22c55e;
+    --warn: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.48;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .brand { display: flex; align-items: baseline; gap: 8px; }
+  h1 { margin: 0; font-size: 14.5px; font-weight: 650; letter-spacing: -0.01em; }
+  .brand-sub { font-size: 11.5px; color: var(--muted); }
+
+  .filter-tabs {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .filter-tab {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 550;
+    border-radius: 5px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .filter-tab:hover { color: var(--text); }
+  .filter-tab.active { background: var(--surface-hover); color: var(--text); }
+
+  .hdr-actions { display: flex; gap: 8px; align-items: center; }
+  .progress-pill {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ok);
+    font-variant-numeric: tabular-nums;
+  }
+  button {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 550;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  button:hover { background: var(--surface-hover); border-color: #3f4859; }
+  button.active { border-color: var(--accent); color: #fff; background: rgba(234,88,12,0.14); }
+
+  main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 18px 20px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .info-strip {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 12px;
+  }
+  .info-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-size: 12px;
+    color: #cfd6e3;
+  }
+  .info-box-title {
+    font-size: 10.5px;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+  .swatch { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 11.5px; }
+  .dot { width: 12px; height: 3.5px; border-radius: 2px; display: inline-block; }
+
+  .sec-title {
+    font-size: 11px;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+    margin: 6px 0 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(560px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    break-inside: avoid;
+    transition: border-color 0.15s;
+  }
+  .card.done { border-color: rgba(34,197,94,0.45); background: #121c17; }
+  .card.hidden { display: none; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-title { font-size: 14px; font-weight: 650; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .qty-badge {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 650;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .tag {
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-weight: 600;
+    font-family: ui-monospace, Consolas, monospace;
+  }
+  .tag.warn { border-color: rgba(239,68,68,0.5); color: #fca5a5; background: rgba(239,68,68,0.1); }
+  .check-lbl { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .card.done .check-lbl { color: var(--ok); }
+  .check-lbl input { width: 15px; height: 15px; accent-color: var(--ok); cursor: pointer; }
+
+  .schem {
+    background: #0a0d13;
+    border: 1px solid #202632;
+    border-radius: 7px;
+    padding: 6px;
+    cursor: zoom-in;
+    position: relative;
+  }
+  .schem:hover { border-color: #3a4457; }
+  .schem svg { width: 100%; height: auto; display: block; }
+  .zoom-hint {
+    position: absolute;
+    right: 8px;
+    bottom: 6px;
+    font-size: 10px;
+    color: #64748b;
+    pointer-events: none;
+  }
+
+  .bom-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .bom-chip {
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: #cbd5e1;
+    font-family: ui-monospace, Consolas, monospace;
+  }
+  .note {
+    font-size: 11.8px;
+    color: #c2cbd9;
+    background: var(--bg);
+    border-left: 2.5px solid #475569;
+    padding: 6px 10px;
+    border-radius: 4px;
+  }
+  .note.warn { border-left-color: var(--warn); color: #fecaca; background: rgba(239,68,68,0.08); }
+  code { background: var(--surface); border: 1px solid var(--border); padding: 1px 4px; border-radius: 4px; font-size: 11px; color: #fde047; }
+
+  /* Lightbox Zoom */
+  .zoom-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 10, 14, 0.88);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .zoom-bg.open { display: flex; }
+  .zoom-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    max-width: 1080px;
+    width: 100%;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .zoom-head { display: flex; justify-content: space-between; align-items: center; }
+  .zoom-svg { background: #0a0d13; border: 1px solid #202632; border-radius: 8px; padding: 10px; }
+  .zoom-svg svg { width: 100%; height: auto; display: block; }
+
+  @media (max-width: 860px) { .info-strip { grid-template-columns: 1fr; } }
+  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } header { height: auto; padding: 10px 14px; flex-wrap: wrap; } }
+  @page {
+    size: A4 portrait;
+    margin: 10mm 12mm;
+  }
+  @media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { background: #fff !important; color: #0f172a !important; font-size: 11px; }
+    header {
+      position: static;
+      background: #fff !important;
+      border-bottom: 1.5px solid #0f172a;
+      height: auto;
+      padding: 0 0 8px 0;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 16px; color: #0f172a; }
+    .brand-sub { color: #475569; }
+    .filter-tabs, button, .zoom-hint, .zoom-bg { display: none !important; }
+    .progress-pill { background: #fff; border: 1px solid #94a3b8; color: #0f172a; }
+
+    main { max-width: none; padding: 0; gap: 10px; }
+    .info-strip { grid-template-columns: 1fr 1fr; gap: 8px; break-inside: avoid; }
+    .info-box { background: #f8fafc !important; border: 1px solid #cbd5e1; color: #1e293b !important; padding: 8px 10px; font-size: 10.5px; }
+    .info-box-title { color: #334155; }
+    .swatch { font-size: 10.5px; }
+
+    .sec-title {
+      color: #0f172a;
+      border-bottom: 1.5px solid #334155;
+      font-size: 11px;
+      margin-top: 8px;
+      padding-bottom: 3px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr !important;
+      gap: 10px;
+    }
+    .card {
+      background: #fff !important;
+      border: 1.2px solid #94a3b8 !important;
+      color: #0f172a !important;
+      padding: 9px 12px;
+      gap: 6px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .card.done { background: #f0fdf4 !important; border-color: #16a34a !important; }
+    .card-title { font-size: 12.5px; color: #0f172a; }
+    .qty-badge { background: #f1f5f9; border-color: #94a3b8; color: #0f172a; }
+    .tag { background: #f8fafc; border-color: #cbd5e1; color: #334155; }
+    .tag.warn { background: #fef2f2; border-color: #dc2626; color: #b91c1c; }
+    .check-lbl { color: #334155 !important; font-size: 11px; }
+    .bom-chip { background: #f8fafc; border-color: #cbd5e1; color: #1e293b; font-size: 10px; }
+    .note { background: #f8fafc !important; border-left: 3px solid #475569; color: #1e293b !important; font-size: 10.8px; padding: 5px 8px; }
+    .note.warn { background: #fef2f2 !important; border-left-color: #dc2626; color: #991b1b !important; }
+    code { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
+
+    /* Druckfreundliche SVG-Schaltpläne: weißer Hintergrund + dunkle, kontraststarke Linien & Texte! */
+    .schem {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      padding: 4px 6px;
+    }
+    .schem svg { max-height: 76mm; width: 100%; }
+    .schem svg rect[fill="#171e2b"],
+    .schem svg rect[fill="#131822"],
+    .schem svg rect[fill="#171d27"],
+    .schem svg rect[fill="#2c1416"],
+    .schem svg rect[fill="#2a1625"],
+    .schem svg circle[fill="#171e2b"] {
+      fill: #f8fafc !important;
+    }
+    .schem svg path[fill="#0a0d13"] { fill: #ffffff !important; }
+    .schem svg text[fill="#fff"],
+    .schem svg text[fill="#cbd5e1"],
+    .schem svg text[fill="#fde047"],
+    .schem svg text[fill="#fbcfe8"] { fill: #0f172a !important; }
+    .schem svg text[fill="#94a3b8"] { fill: #475569 !important; }
+    .schem svg text[fill="#fca5a5"] { fill: #b91c1c !important; }
+    .schem svg text[fill="#7dd3fc"] { fill: #0369a1 !important; }
+    .schem svg text[fill="#4ade80"] { fill: #15803d !important; }
+    .schem svg text[fill="#fb923c"] { fill: #c2410c !important; }
+    .schem svg tspan[fill="#94a3b8"] { fill: #475569 !important; }
+    .schem svg line[stroke="#fff"] { stroke: #0f172a !important; }
+    .schem svg polyline[stroke="#facc15"] { stroke: #d97706 !important; }
+    .schem svg circle[fill="#facc15"] { fill: #d97706 !important; }
+    .schem svg polyline[stroke="#38bdf8"] { stroke: #0284c7 !important; }
+    .schem svg circle[fill="#38bdf8"] { fill: #0284c7 !important; }
+    .schem svg polyline[stroke="#4ade80"] { stroke: #16a34a !important; }
+    .schem svg circle[fill="#4ade80"] { fill: #16a34a !important; }
+    .schem svg polyline[stroke="#c084fc"] { stroke: #7e22ce !important; }
+    .schem svg circle[fill="#c084fc"] { fill: #7e22ce !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Logic-Blocks V2.0</h1>
+    <span class="brand-sub">Schaltpläne &amp; Lötplan (18 Module · 25/25 Pogo-Pins)</span>
+  </div>
+
+  <div class="filter-tabs" id="filterTabs">
+    <button class="filter-tab active" data-filter="all">Alle (18)</button>
+    <button class="filter-tab" data-filter="secBasis">Basis (7)</button>
+    <button class="filter-tab" data-filter="secGates">Gatter (7)</button>
+    <button class="filter-tab" data-filter="secSpec">Spezial (4)</button>
+  </div>
+
+  <div class="hdr-actions">
+    <button id="openOnlyBtn" title="Nur noch nicht gelötete Module zeigen">Nur offene</button>
+    <span class="progress-pill" id="progPill">Gelötet: 0 / 18</span>
+    <button onclick="window.print()">PDF drucken</button>
+  </div>
+</header>
+
+<main>
+  <div class="info-strip">
+    <div class="info-box">
+      <div class="info-box-title">Kabelfarben in allen Schaltplänen</div>
+      <div class="legend-row">
+        <span class="swatch" style="color:#ef4444"><span class="dot" style="background:#ef4444"></span> +5V (Pin 1)</span>
+        <span class="swatch" style="color:#38bdf8"><span class="dot" style="background:#38bdf8"></span> GND (Pin 3)</span>
+        <span class="swatch" style="color:#facc15"><span class="dot" style="background:#facc15"></span> Eingang A / S / CLK</span>
+        <span class="swatch" style="color:#fb923c"><span class="dot" style="background:#fb923c"></span> Eingang B / R</span>
+        <span class="swatch" style="color:#4ade80"><span class="dot" style="background:#4ade80"></span> Ausgang Q / S / Q0</span>
+        <span class="swatch" style="color:#c084fc"><span class="dot" style="background:#c084fc"></span> Intern / C / Q1</span>
+      </div>
+    </div>
+    <div class="info-box">
+      <div class="info-box-title">Wichtige Praxis-Hinweise (THT-Elkos &amp; Schutz)</div>
+      Schwarze THT-Elkos immer <strong>flach liegend</strong> neben die DIP-14-Halterung löten — <strong>weißer Minus-Streifen (−) zwingend an GND</strong>, längeres Bein (+) an +5V. Optional <code>100 Ω</code> in Reihe an IC-Ausgängen schützt gegen Kurzschlüsse. Klick auf jeden Plan = Zoom.
+    </div>
+  </div>
+
+  <div class="sec-wrap" data-sec="secBasis">
+    <div class="sec-title">1. Strom, Eingänge &amp; Ausgänge (7 Module)</div>
+    <div class="grid" id="secBasis" style="margin-top:10px;"></div>
+  </div>
+
+  <div class="sec-wrap" data-sec="secGates">
+    <div class="sec-title">2. Alle 7 Grundgatter (7 Module)</div>
+    <div class="grid" id="secGates" style="margin-top:10px;"></div>
+  </div>
+
+  <div class="sec-wrap" data-sec="secSpec">
+    <div class="sec-title">3. Computer- &amp; Spezial-Module (4 Module: HA, CNT, MEM, SPLIT)</div>
+    <div class="grid" id="secSpec" style="margin-top:10px;"></div>
+  </div>
+</main>
+
+<div class="zoom-bg" id="zoomBg">
+  <div class="zoom-box">
+    <div class="zoom-head">
+      <strong id="zoomTitle" style="font-size:14px;"></strong>
+      <button id="zoomCloseBtn">Schließen (Esc)</button>
+    </div>
+    <div class="zoom-svg" id="zoomSvg"></div>
+    <div id="zoomNote" class="note"></div>
+  </div>
+</div>
+
+<script>
+const C = {
+  vcc: "#ef4444", gnd: "#38bdf8", inA: "#facc15", inB: "#fb923c",
+  out: "#4ade80", int1: "#c084fc", int2: "#f472b6", int3: "#2dd4bf"
+};
+
+function wire(pts, col, w = 2.3, dash = "") {
+  const s = pts.map(p => p.join(",")).join(" ");
+  return `<polyline points="${s}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${dash ? `stroke-dasharray="${dash}"` : ""}/>`;
+}
+function dot(x, y, col) {
+  return `<circle cx="${x}" cy="${y}" r="3.4" fill="${col}"/>`;
+}
+function resistorV(x, y, val, col = "#94a3b8") {
+  return `
+    <rect x="${x-5.5}" y="${y-12}" width="11" height="24" rx="2" fill="#171d27" stroke="${col}" stroke-width="1.5"/>
+    <text x="${x+9}" y="${y+3.5}" fill="#fde047" font-size="9" font-weight="700" font-family="ui-monospace,Consolas,monospace">${val}</text>
+  `;
+}
+function resistorH(x, y, val, col = "#94a3b8") {
+  return `
+    <rect x="${x-15}" y="${y-5.5}" width="30" height="11" rx="2" fill="#171d27" stroke="${col}" stroke-width="1.5"/>
+    <text x="${x}" y="${y-9}" fill="#fde047" font-size="9" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">${val}</text>
+  `;
+}
+// Schwarzer THT-Elko (gepolt: + oben rot, weißer Minus-Streifen unten blau!)
+function elkoV(x, y, val = "Elko") {
+  return `
+    <rect x="${x-8}" y="${y-11}" width="16" height="22" rx="3" fill="#12161f" stroke="#94a3b8" stroke-width="1.5"/>
+    <rect x="${x-7.5}" y="${y+5}" width="15" height="5" rx="1" fill="#e2e8f0"/>
+    <text x="${x}" y="${y-2}" fill="#f87171" font-size="9" font-weight="800" text-anchor="middle">+</text>
+    <text x="${x}" y="${y+9.5}" fill="#0f172a" font-size="8" font-weight="900" text-anchor="middle">−</text>
+    <text x="${x+12}" y="${y+3}" fill="#7dd3fc" font-size="9" font-weight="700" font-family="ui-monospace,Consolas,monospace">${val}</text>
+  `;
+}
+function ledSymbol(x, y, col, label) {
+  return `
+    <circle cx="${x}" cy="${y}" r="16" fill="${col}22" stroke="${col}" stroke-width="2"/>
+    <polygon points="${x-6},${y-7} ${x+7},${y} ${x-6},${y+7}" fill="${col}"/>
+    <line x1="${x+8}" y1="${y-7}" x2="${x+8}" y2="${y+7}" stroke="#fff" stroke-width="2.2"/>
+    <text x="${x}" y="${y+27}" fill="${col}" font-size="9.5" font-weight="700" text-anchor="middle">${label}</text>
+  `;
+}
+
+function makePogo(x, y, label, side) {
+  const px = side === "F" ? x + 56 : x;
+  const svg = `
+    <g>
+      <rect x="${x}" y="${y}" width="56" height="58" rx="6" fill="#131822" stroke="${side==='F'?'#38bdf8':'#eab308'}" stroke-width="1.6"/>
+      <text x="${x+28}" y="${y-5}" fill="${side==='F'?'#7dd3fc':'#fde047'}" font-size="9" font-weight="700" text-anchor="middle">${label}</text>
+      <circle cx="${px}" cy="${y+13}" r="3.8" fill="${C.vcc}"/>
+      <circle cx="${px}" cy="${y+29}" r="3.8" fill="${C.inA}"/>
+      <circle cx="${px}" cy="${y+45}" r="3.8" fill="${C.gnd}"/>
+      <text x="${side==='F'?x+23:x+33}" y="${y+16}" fill="#fca5a5" font-size="8.5" font-weight="700" text-anchor="middle">+5V</text>
+      <text x="${side==='F'?x+23:x+33}" y="${y+32}" fill="#fde047" font-size="8.5" font-weight="700" text-anchor="middle">SIG</text>
+      <text x="${side==='F'?x+23:x+33}" y="${y+48}" fill="#7dd3fc" font-size="8.5" font-weight="700" text-anchor="middle">GND</text>
+    </g>
+  `;
+  return { svg, vcc: [px, y+13], sig: [px, y+29], gnd: [px, y+45] };
+}
+
+// DIP-14 IC mit optionalen Pin-Funktionsnamen (z. B. {1:"A", 2:"B", 3:"Q", 7:"GND", 14:"VCC"})
+function makeDIP14(x, y, name, sub, pinLabels = {}) {
+  const w = 104, h = 154;
+  const p = {};
+  let pinsSvg = "";
+  for (let i = 0; i < 7; i++) {
+    const py = y + 17 + i * 20;
+    const pL = i + 1, pR = 14 - i;
+    p[pL] = [x - 10, py];
+    p[pR] = [x + w + 10, py];
+    const lblL = pinLabels[pL] ? ` ${pinLabels[pL]}` : "";
+    const lblR = pinLabels[pR] ? `${pinLabels[pR]} ` : "";
+    pinsSvg += `
+      <rect x="${x-10}" y="${py-3}" width="10" height="6" rx="1" fill="#94a3b8"/>
+      <text x="${x+5}" y="${py+3.5}" fill="#cbd5e1" font-size="8.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">${pL}<tspan fill="#94a3b8" font-weight="500">${lblL}</tspan></text>
+      <rect x="${x+w}" y="${py-3}" width="10" height="6" rx="1" fill="#94a3b8"/>
+      <text x="${x+w-5}" y="${py+3.5}" fill="#cbd5e1" font-size="8.5" font-weight="700" text-anchor="end" font-family="ui-monospace,Consolas,monospace"><tspan fill="#94a3b8" font-weight="500">${lblR}</tspan>${pR}</text>
+    `;
+  }
+  const svg = `
+    <g>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#171e2b" stroke="#64748b" stroke-width="1.8"/>
+      <path d="M ${x+w/2-9} ${y} A 9 9 0 0 0 ${x+w/2+9} ${y}" fill="#0a0d13" stroke="#64748b" stroke-width="1.8"/>
+      <text x="${x+w/2}" y="${y+74}" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">${name}</text>
+      <text x="${x+w/2}" y="${y+89}" fill="#94a3b8" font-size="9" font-weight="600" text-anchor="middle">${sub}</text>
+      ${pinsSvg}
+    </g>
+  `;
+  return { svg, p };
+}
+
+// ============================================================================
+// VERBESSERTE SCHEMATIK-BUILDER (ALLE 18 MODULE, INKL. THT-ELKOS, ON-LED, RESET)
+// ============================================================================
+function schemPower() {
+  const m = makePogo(524, 68, "MALE (+X)", "M");
+  return `<svg viewBox="0 0 600 190">
+    <rect x="20" y="54" width="124" height="86" rx="8" fill="#171e2b" stroke="#eab308" stroke-width="1.8"/>
+    <text x="82" y="90" fill="#fff" font-size="12.5" font-weight="700" text-anchor="middle">USB-C Breakout</text>
+    <text x="82" y="108" fill="#94a3b8" font-size="9.5" text-anchor="middle">5 V Powerbank / Netzteil</text>
+    <!-- +5V & GND Bus -->
+    ${wire([[144, 81], m.vcc], C.vcc, 3)}
+    ${wire([[144, 113], m.gnd], C.gnd, 3)}
+    <!-- Schwarzer THT-Elko (10-100uF) -->
+    ${wire([[222, 81], [222, 113]], C.vcc, 2)} ${dot(222, 81, C.vcc)} ${dot(222, 113, C.gnd)}
+    ${elkoV(222, 97, "10–100µF")}
+    <!-- Grüne Power-ON-LED (optional, oben rechts 3.2mm Lichtloch) -->
+    ${wire([[332, 81], [332, 36], [362, 36]], C.vcc, 2)} ${dot(332, 81, C.vcc)}
+    ${resistorH(378, 36, "270–330Ω")}
+    ${wire([[394, 36], [420, 36]], C.vcc, 2)}
+    ${ledSymbol(436, 36, "#22c55e", "ON-LED (grün)")}
+    ${wire([[452, 36], [472, 36], [472, 113]], C.gnd, 2)} ${dot(472, 113, C.gnd)}
+    <!-- SIG Pull-Down 10kΩ auf GND -->
+    ${wire([[352, 97], m.sig], C.inA, 2.2)}
+    ${wire([[352, 97], [352, 113]], C.gnd, 2)} ${dot(352, 113, C.gnd)}
+    ${resistorH(408, 97, "10kΩ")}
+    ${m.svg}
+  </svg>`;
+}
+
+function schemButton() {
+  const f = makePogo(18, 62, "FEMALE (-X)", "F");
+  const m = makePogo(526, 62, "MALE (+X)", "M");
+  return `<svg viewBox="0 0 600 185">
+    ${wire([f.vcc, [136, 75], [136, 30], [464, 30], [464, 75], m.vcc], C.vcc, 2.6)}
+    ${wire([f.gnd, [136, 107], [136, 156], [464, 156], [464, 107], m.gnd], C.gnd, 2.6)}
+    ${wire([[250, 30], [250, 56]], C.vcc, 2.2)} ${dot(250, 30, C.vcc)}
+    ${wire([[250, 156], [250, 130]], C.gnd, 2.2)} ${dot(250, 156, C.gnd)}
+    <rect x="200" y="56" width="184" height="74" rx="8" fill="#2c1416" stroke="#ef4444" stroke-width="1.8"/>
+    <text x="292" y="79" fill="#fff" font-size="12.5" font-weight="700" text-anchor="middle">TTP223 (umgedreht)</text>
+    <text x="292" y="97" fill="#fde047" font-size="10" font-weight="700" text-anchor="middle">Lötbrücke B = ZU (Toggle)</text>
+    <text x="292" y="114" fill="#fca5a5" font-size="9.5" text-anchor="middle">Lackdraht-Spirale hinter Deckel</text>
+    ${wire([[384, 91], m.sig], C.out, 2.8)}
+    <text x="434" y="84" fill="#4ade80" font-size="9.5" font-weight="700" text-anchor="middle">I/O → SIG</text>
+    ${f.svg}${m.svg}
+  </svg>`;
+}
+
+function schemOutput() {
+  const f = makePogo(20, 58, "FEMALE (-X)", "F");
+  return `<svg viewBox="0 0 600 172">
+    ${wire([f.sig, [185, 87]], C.inA, 2.8)}
+    ${resistorH(202, 87, "220–330Ω")}
+    ${wire([[218, 87], [344, 87]], C.inA, 2.8)}
+    ${ledSymbol(360, 87, "#ef4444", "5mm Flat-LED (+ lang | − kurz)")}
+    ${wire([[376, 87], [460, 87], [460, 146], [116, 146], [116, 103], f.gnd], C.gnd, 2.8)}
+    ${f.svg}
+  </svg>`;
+}
+
+function schemBuzzer() {
+  const f = makePogo(20, 58, "FEMALE (-X)", "F");
+  return `<svg viewBox="0 0 600 172">
+    ${wire([f.sig, [185, 87]], C.inA, 2.8)}
+    ${resistorH(202, 87, "220Ω–1kΩ")}
+    <text x="202" y="109" fill="#94a3b8" font-size="8.5" text-anchor="middle">Dämpfung (Ton)</text>
+    ${wire([[218, 87], [330, 87]], C.inA, 2.8)}
+    <circle cx="366" cy="87" r="34" fill="#171e2b" stroke="#ea580c" stroke-width="2.2"/>
+    <text x="366" y="84" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">PIEZO</text>
+    <text x="366" y="99" fill="#fb923c" font-size="9.5" font-weight="600" text-anchor="middle">aktiv (+ / −)</text>
+    <text x="318" y="81" fill="#fde047" font-size="12" font-weight="800">+</text>
+    <text x="410" y="81" fill="#7dd3fc" font-size="13" font-weight="800">−</text>
+    ${wire([[400, 87], [460, 87], [460, 146], [116, 146], [116, 103], f.gnd], C.gnd, 2.8)}
+    ${f.svg}
+  </svg>`;
+}
+
+function schemClock() {
+  const f = makePogo(14, 96, "FEMALE (-X)", "F");
+  const m = makePogo(530, 96, "MALE (+X)", "M");
+  const ic = makeDIP14(250, 58, "74HC14", "1 Hz Takt", {1:"IN", 2:"OUT", 3:"IN", 4:"CLK", 7:"GND", 14:"VCC"});
+  const p = ic.p;
+  return `<svg viewBox="0 0 600 264">
+    ${wire([f.vcc, [96, 109], [96, 20], [504, 20], [504, 109], m.vcc], C.vcc, 2.5)}
+    ${wire([[388, 20], [388, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(388, 20, C.vcc)}
+    ${wire([[436, 20], [436, 36]], C.vcc, 2)} ${wire([[436, 58], [436, 238]], C.gnd, 1.8, "3 3")} ${dot(436, 20, C.vcc)} ${dot(436, 238, C.gnd)} ${elkoV(436, 47, "Elko")}
+    ${wire([f.gnd, [96, 141], [96, 238], [504, 238], [504, 141], m.gnd], C.gnd, 2.5)}
+    ${wire([p[7], [220, p[7][1]], [220, 238]], C.gnd, 2.3)} ${dot(220, 238, C.gnd)}
+    ${wire([p[5], [220, p[5][1]]], C.gnd, 1.6)} ${dot(220, p[5][1], C.gnd)}
+    ${wire([p[13], [404, p[13][1]], [404, 238]], C.gnd, 1.6)} ${dot(404, 238, C.gnd)}
+    ${wire([p[11], [404, p[11][1]]], C.gnd, 1.6)} ${wire([p[9], [404, p[9][1]]], C.gnd, 1.6)}
+    <!-- 100kΩ zwischen Pin 1 & Pin 2 -->
+    ${wire([p[1], [178, p[1][1]], [178, p[2][1]], p[2]], C.int1, 2.4)}
+    ${resistorV(178, (p[1][1]+p[2][1])/2, "100kΩ", C.int1)}
+    <!-- 10µF THT-Elko zwischen Pin 1 (+ oben) und GND (- unten) -->
+    ${wire([[134, p[1][1]], [178, p[1][1]]], C.int1, 2.3)} ${dot(178, p[1][1], C.int1)}
+    ${wire([[134, p[1][1]], [134, 150]], C.int1, 2.3)}
+    ${wire([[134, 172], [134, 238]], C.gnd, 2.3)} ${dot(134, 238, C.gnd)}
+    ${elkoV(134, 161, "10µF")}
+    <!-- Brücke Pin 2 -> Pin 3 -->
+    ${wire([p[2], [226, p[2][1]], [226, p[3][1]], p[3]], C.int2, 2.4)} ${dot(226, p[2][1], C.int2)}
+    <!-- Ausgang Pin 4 -> Male SIG -->
+    ${wire([p[4], [202, p[4][1]], [202, 220], [476, 220], [476, 125], m.sig], C.out, 2.8)}
+    ${ic.svg}${f.svg}${m.svg}
+  </svg>`;
+}
+
+function schemNot() {
+  const f = makePogo(14, 96, "FEMALE (-X)", "F");
+  const m = makePogo(530, 96, "MALE (+X)", "M");
+  const ic = makeDIP14(250, 58, "74HC04", "NOT (!A)", {1:"A", 2:"Q", 7:"GND", 14:"VCC"});
+  const p = ic.p;
+  return `<svg viewBox="0 0 600 264">
+    ${wire([f.vcc, [96, 109], [96, 20], [504, 20], [504, 109], m.vcc], C.vcc, 2.5)}
+    ${wire([[388, 20], [388, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(388, 20, C.vcc)}
+    ${wire([f.gnd, [96, 141], [96, 238], [504, 238], [504, 141], m.gnd], C.gnd, 2.5)}
+    ${wire([p[7], [220, p[7][1]], [220, 238]], C.gnd, 2.3)} ${dot(220, 238, C.gnd)}
+    ${wire([[436, 20], [436, 36]], C.vcc, 2)} ${wire([[436, 58], [436, 238]], C.gnd, 1.8, "3 3")} ${dot(436, 20, C.vcc)} ${dot(436, 238, C.gnd)} ${elkoV(436, 47, "Elko")}
+    ${wire([f.sig, [152, 125], [152, p[1][1]], p[1]], C.inA, 2.8)}
+    ${wire([[152, 125], [152, 175]], C.inA, 2)} ${wire([[152, 201], [152, 238]], C.gnd, 2)} ${dot(152, 125, C.inA)} ${dot(152, 238, C.gnd)}
+    ${resistorV(152, 188, "10kΩ")}
+    ${wire([p[2], [202, p[2][1]], [202, 220], [476, 220], [476, 125], m.sig], C.out, 2.8)}
+    ${wire([p[3], [220, p[3][1]]], C.gnd, 1.5)} ${wire([p[5], [220, p[5][1]]], C.gnd, 1.5)}
+    ${wire([p[13], [404, p[13][1]], [404, 238]], C.gnd, 1.5)} ${dot(404, 238, C.gnd)}
+    ${wire([p[11], [404, p[11][1]]], C.gnd, 1.5)} ${wire([p[9], [404, p[9][1]]], C.gnd, 1.5)}
+    ${ic.svg}${f.svg}${m.svg}
+  </svg>`;
+}
+
+function schemStdGate(name, sub, isNor = false) {
+  const f1 = makePogo(14, 34, "FEM OBEN (A)", "F");
+  const f2 = makePogo(14, 164, "FEM UNTEN (B)", "F");
+  const m1 = makePogo(530, 34, "MALE OBEN (Q)", "M");
+  const m2 = makePogo(530, 164, "MALE UNTEN (Q)", "M");
+  const lbls = isNor ? {1:"Q", 2:"A", 3:"B", 7:"GND", 14:"VCC"} : {1:"A", 2:"B", 3:"Q", 7:"GND", 14:"VCC"};
+  const ic = makeDIP14(250, 58, name, sub, lbls);
+  const p = ic.p;
+
+  const pinA = isNor ? p[2] : p[1];
+  const pinB = isNor ? p[3] : p[2];
+  const pinQ = isNor ? p[1] : p[3];
+  const unusedL = isNor ? [5, 6] : [4, 5];
+  const unusedR = isNor ? [12, 11, 9, 8] : [13, 12, 10, 9];
+
+  let unSvg = "";
+  unusedL.forEach(n => { unSvg += wire([p[n], [222, p[n][1]]], C.gnd, 1.5) + dot(222, p[n][1], C.gnd); });
+  unusedR.forEach(n => { unSvg += wire([p[n], [398, p[n][1]]], C.gnd, 1.5) + dot(398, p[n][1], C.gnd); });
+
+  return `<svg viewBox="0 0 600 268">
+    ${wire([f1.vcc, [96, 47], [96, 16], [504, 16], [504, 47], m1.vcc], C.vcc, 2.4)}
+    ${wire([f2.vcc, [96, 177], [96, 47]], C.vcc, 2.1)} ${dot(96, 47, C.vcc)}
+    ${wire([m2.vcc, [504, 177], [504, 47]], C.vcc, 2.1)} ${dot(504, 47, C.vcc)}
+    ${wire([[382, 16], [382, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(382, 16, C.vcc)}
+    ${wire([f2.gnd, [110, 209], [110, 248], [490, 248], [490, 209], m2.gnd], C.gnd, 2.4)}
+    ${wire([f1.gnd, [110, 79], [110, 209]], C.gnd, 2.1)} ${dot(110, 209, C.gnd)}
+    ${wire([m1.gnd, [490, 79], [490, 209]], C.gnd, 2.1)} ${dot(490, 209, C.gnd)}
+    ${wire([p[7], [222, p[7][1]], [222, 248]], C.gnd, 2.3)} ${dot(222, 248, C.gnd)}
+    ${wire([[398, p[unusedR[0]][1]], [398, 248]], C.gnd, 1.6)} ${dot(398, 248, C.gnd)}
+    ${wire([[436, 16], [436, 32]], C.vcc, 1.8)} ${wire([[436, 54], [436, 248]], C.gnd, 1.6, "3 3")} ${dot(436, 16, C.vcc)} ${dot(436, 248, C.gnd)} ${elkoV(436, 43, "Elko")}
+    ${wire([f1.sig, [146, 63], [146, pinA[1]], pinA], C.inA, 2.8)}
+    ${wire([[146, pinA[1]], [146, 128]], C.inA, 2)} ${wire([[146, 154], [146, 248]], C.gnd, 2)} ${dot(146, pinA[1], C.inA)} ${dot(146, 248, C.gnd)}
+    ${resistorV(146, 141, "10kΩ")}
+    ${wire([f2.sig, [184, 193], [184, pinB[1]], pinB], C.inB, 2.8)}
+    ${wire([[184, 193], [184, 206]], C.inB, 2)} ${wire([[184, 232], [184, 248]], C.gnd, 2)} ${dot(184, 193, C.inB)} ${dot(184, 248, C.gnd)}
+    ${resistorV(184, 219, "10kΩ")}
+    ${wire([pinQ, [208, pinQ[1]], [208, 230], [470, 230], [470, 63], m1.sig], C.out, 2.8)}
+    ${wire([[470, 193], m2.sig], C.out, 2.8)} ${dot(470, 193, C.out)}
+    ${unSvg}${ic.svg}${f1.svg}${f2.svg}${m1.svg}${m2.svg}
+  </svg>`;
+}
+
+function schemXor() {
+  const f1 = makePogo(14, 34, "FEM OBEN (A)", "F");
+  const f2 = makePogo(14, 164, "FEM UNTEN (B)", "F");
+  const m1 = makePogo(530, 34, "MALE OBEN (Q)", "M");
+  const m2 = makePogo(530, 164, "MALE UNTEN (Q)", "M");
+  const ic = makeDIP14(248, 58, "74HC00", "4× NAND = XOR", {1:"A", 2:"B", 4:"A", 7:"GND", 10:"B", 11:"Q", 14:"VCC"});
+  const p = ic.p;
+  return `<svg viewBox="0 0 600 268">
+    ${wire([f1.vcc, [92, 47], [92, 16], [508, 16], [508, 47], m1.vcc], C.vcc, 2.3)}
+    ${wire([f2.vcc, [92, 177], [92, 47]], C.vcc, 2)} ${wire([m2.vcc, [508, 177], [508, 47]], C.vcc, 2)}
+    ${wire([[382, 16], [382, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(382, 16, C.vcc)}
+    ${wire([f2.gnd, [106, 209], [106, 250], [494, 250], [494, 209], m2.gnd], C.gnd, 2.3)}
+    ${wire([f1.gnd, [106, 79], [106, 209]], C.gnd, 2)} ${wire([m1.gnd, [494, 79], [494, 209]], C.gnd, 2)}
+    ${wire([p[7], [220, p[7][1]], [220, 250]], C.gnd, 2.3)} ${dot(220, 250, C.gnd)}
+    ${wire([f1.sig, [142, 63], [142, p[1][1]], p[1]], C.inA, 2.6)}
+    ${wire([[142, p[1][1]], [142, p[4][1]], p[4]], C.inA, 2.4)} ${dot(142, p[1][1], C.inA)}
+    ${wire([[142, p[4][1]], [142, 166]], C.inA, 1.8)} ${wire([[142, 192], [142, 250]], C.gnd, 1.8)} ${dot(142, p[4][1], C.inA)} ${dot(142, 250, C.gnd)} ${resistorV(142, 179, "10k")}
+    ${wire([f2.sig, [182, 193], [182, p[2][1]], p[2]], C.inB, 2.6)}
+    ${wire([[182, 193], [182, 232], [412, 232], [412, p[10][1]], p[10]], C.inB, 2.2)} ${dot(182, 193, C.inB)}
+    ${wire([[182, 232], [182, 250]], C.gnd, 1.8)} ${resistorV(182, 212, "10k")}
+    ${wire([p[3], [216, p[3][1]], [216, p[5][1]], p[5]], C.int1, 2.3)}
+    ${wire([[216, p[5][1]], [216, 220], [394, 220], [394, p[9][1]], p[9]], C.int1, 2.2)} ${dot(216, p[5][1], C.int1)}
+    ${wire([p[6], [230, p[6][1]], [230, 42], [386, 42], [386, p[12][1]], p[12]], C.int2, 2.2)}
+    ${wire([p[8], [430, p[8][1]], [430, p[13][1]], p[13]], C.int3, 2.3)}
+    ${wire([p[11], [468, p[11][1]], [468, 63], m1.sig], C.out, 2.8)}
+    ${wire([[468, p[11][1]], [468, 193], m2.sig], C.out, 2.8)} ${dot(468, p[11][1], C.out)}
+    ${ic.svg}${f1.svg}${f2.svg}${m1.svg}${m2.svg}
+  </svg>`;
+}
+
+function schemDualIC(ic1Name, ic1Sub, ic2Name, ic2Sub, isHA) {
+  const f1 = makePogo(10, 34, "FEM OBEN (A)", "F");
+  const f2 = makePogo(10, 164, "FEM UNTEN (B)", "F");
+  const m1 = makePogo(534, 34, isHA ? "MALE OBEN (S)" : "MALE OBEN (Q)", "M");
+  const m2 = makePogo(534, 164, isHA ? "MALE UNTEN (C)" : "MALE UNTEN (Q)", "M");
+  const l1 = isHA ? {1:"A", 2:"B", 3:"S", 7:"GND", 14:"VCC"} : {1:"A", 2:"B", 3:"XOR", 7:"GND", 14:"VCC"};
+  const l2 = isHA ? {1:"A", 2:"B", 3:"C", 7:"GND", 14:"VCC"} : {1:"IN", 2:"Q", 7:"GND", 14:"VCC"};
+  const ic1 = makeDIP14(154, 56, ic1Name, ic1Sub, l1);
+  const ic2 = makeDIP14(352, 56, ic2Name, ic2Sub, l2);
+  const p1 = ic1.p, p2 = ic2.p;
+
+  let midWires = "";
+  if (isHA) {
+    midWires = `
+      ${wire([f1.sig, [114, 63], [114, p1[1][1]], p1[1]], C.inA, 2.6)}
+      ${wire([[114, p1[1][1]], [114, 38], [322, 38], [322, p2[1][1]], p2[1]], C.inA, 2.2)} ${dot(114, p1[1][1], C.inA)}
+      ${wire([f2.sig, [128, 193], [128, p1[2][1]], p1[2]], C.inB, 2.6)}
+      ${wire([[128, p1[2][1]], [128, 46], [312, 46], [312, p2[2][1]], p2[2]], C.inB, 2.2)} ${dot(128, p1[2][1], C.inB)}
+      ${wire([p1[3], [138, p1[3][1]], [138, 224], [486, 224], [486, 63], m1.sig], C.out, 2.8)}
+      ${wire([p2[3], [330, p2[3][1]], [330, 193], m2.sig], C.int1, 2.8)}
+    `;
+  } else {
+    midWires = `
+      ${wire([f1.sig, [114, 63], [114, p1[1][1]], p1[1]], C.inA, 2.6)}
+      ${wire([f2.sig, [128, 193], [128, p1[2][1]], p1[2]], C.inB, 2.6)}
+      ${wire([p1[3], [138, p1[3][1]], [138, 224], [322, 224], [322, p2[1][1]], p2[1]], C.int1, 2.6)}
+      ${wire([p2[2], [332, p2[2][1]], [332, 236], [486, 236], [486, 63], m1.sig], C.out, 2.8)}
+      ${wire([[486, 193], m2.sig], C.out, 2.8)} ${dot(486, 193, C.out)}
+    `;
+  }
+
+  return `<svg viewBox="0 0 600 272">
+    ${wire([f1.vcc, [82, 47], [82, 16], [516, 16], [516, 47], m1.vcc], C.vcc, 2.3)}
+    ${wire([f2.vcc, [82, 177], [82, 47]], C.vcc, 2)} ${wire([m2.vcc, [516, 177], [516, 47]], C.vcc, 2)}
+    ${wire([[280, 16], [280, p1[14][1]], p1[14]], C.vcc, 2.1)} ${dot(280, 16, C.vcc)}
+    ${wire([[478, 16], [478, p2[14][1]], p2[14]], C.vcc, 2.1)} ${dot(478, 16, C.vcc)}
+    ${wire([f2.gnd, [96, 209], [96, 254], [502, 254], [502, 209], m2.gnd], C.gnd, 2.3)}
+    ${wire([f1.gnd, [96, 79], [96, 209]], C.gnd, 2)} ${wire([m1.gnd, [502, 79], [502, 209]], C.gnd, 2)}
+    ${wire([p1[7], [136, p1[7][1]], [136, 254]], C.gnd, 2.1)} ${dot(136, 254, C.gnd)}
+    ${wire([p2[7], [336, p2[7][1]], [336, 254]], C.gnd, 2.1)} ${dot(336, 254, C.gnd)}
+    ${wire([[114, 125], [114, 254]], C.gnd, 1.5)} ${resistorV(114, 145, "1kΩ")}
+    ${wire([[128, 193], [128, 254]], C.gnd, 1.5)} ${resistorV(128, 218, "1kΩ")}
+    ${midWires}${ic1.svg}${ic2.svg}${f1.svg}${f2.svg}${m1.svg}${m2.svg}
+  </svg>`;
+}
+
+function schemCount() {
+  const f1 = makePogo(14, 34, "FEM OBEN (CLK)", "F");
+  const m1 = makePogo(530, 34, "MALE OBEN (Q0)", "M");
+  const m2 = makePogo(530, 164, "MALE UNTEN (Q1)", "M");
+  const ic = makeDIP14(248, 58, "74LS90", "Pin5=+5V, Pin10=GND", {1:"CKB", 2:"R01", 3:"R02", 5:"VCC", 9:"Q1", 10:"GND", 12:"Q0", 14:"CLK"});
+  const p = ic.p;
+  return `<svg viewBox="0 0 600 272">
+    <!-- +5V Bus -> PIN 5! -->
+    ${wire([f1.vcc, [94, 47], [94, 16], [506, 16], [506, 47], m1.vcc], C.vcc, 2.5)}
+    ${wire([m2.vcc, [506, 177], [506, 47]], C.vcc, 2.1)} ${dot(506, 47, C.vcc)}
+    ${wire([[178, 16], [178, p[5][1]], p[5]], C.vcc, 2.6)} ${dot(178, 16, C.vcc)}
+    <!-- GND Bus -> PIN 10 -->
+    ${wire([f1.gnd, [108, 79], [108, 252], [492, 252], [492, 79], m1.gnd], C.gnd, 2.5)}
+    ${wire([m2.gnd, [492, 209]], C.gnd, 2.1)} ${dot(492, 209, C.gnd)}
+    ${wire([p[10], [394, p[10][1]], [394, 252]], C.gnd, 2.6)} ${dot(394, 252, C.gnd)}
+    <!-- Pin 6 & 7 fest an GND -->
+    ${wire([p[6], [218, p[6][1]], [218, 252]], C.gnd, 2)} ${dot(218, 252, C.gnd)}
+    ${wire([p[7], [218, p[7][1]]], C.gnd, 2)} ${dot(218, p[7][1], C.gnd)}
+    <!-- Reset-Option: Pin 2 & 3 über 10kΩ an GND + optionaler RST-Taster an +5V -->
+    ${wire([p[2], [198, p[2][1]], [198, p[3][1]], p[3]], C.int2, 2.2)}
+    ${wire([[198, p[3][1]], [198, 146]], C.int2, 1.8)} ${wire([[198, 170], [198, 252]], C.gnd, 1.8)} ${dot(198, 252, C.gnd)}
+    ${resistorV(198, 158, "10k", C.int2)}
+    ${wire([[198, p[2][1]], [178, p[2][1]]], C.int2, 1.6, "3 2")}
+    <rect x="150" y="84" width="38" height="16" rx="3" fill="#2a1625" stroke="#f472b6" stroke-width="1.3"/>
+    <text x="169" y="95" fill="#fbcfe8" font-size="8" font-weight="700" text-anchor="middle">RST→5V</text>
+    <!-- THT-Elko -->
+    ${wire([[436, 16], [436, 32]], C.vcc, 1.8)} ${wire([[436, 54], [436, 252]], C.gnd, 1.6, "3 3")} ${dot(436, 16, C.vcc)} ${dot(436, 252, C.gnd)} ${elkoV(436, 43, "Elko")}
+    <!-- CLK (Female oben) -> Pin 14 (+ 1kΩ Pull-Down!) -->
+    ${wire([f1.sig, [132, 63], [132, 34], [386, 34], [386, p[14][1]], p[14]], C.inA, 2.8)}
+    ${wire([[132, 63], [132, 140]], C.inA, 1.8)} ${wire([[132, 166], [132, 252]], C.gnd, 1.8)} ${dot(132, 63, C.inA)} ${dot(132, 252, C.gnd)}
+    ${resistorV(132, 153, "1kΩ")}
+    <!-- Q0 (Pin 12) -> Male OBEN & Brücke zu Pin 1 (CKB)! -->
+    ${wire([p[12], [470, p[12][1]], [470, 63], m1.sig], C.out, 2.8)}
+    ${wire([[396, p[12][1]], [396, 46], [224, 46], [224, p[1][1]], p[1]], C.out, 2.2)} ${dot(396, p[12][1], C.out)}
+    <!-- Q1 (Pin 9) -> Male UNTEN -->
+    ${wire([p[9], [470, p[9][1]], [470, 193], m2.sig], C.int1, 2.8)}
+    ${ic.svg}${f1.svg}${m1.svg}${m2.svg}
+  </svg>`;
+}
+
+function schemMem() {
+  const f1 = makePogo(14, 34, "FEM OBEN (S)", "F");
+  const f2 = makePogo(14, 164, "FEM UNTEN (R)", "F");
+  const m1 = makePogo(530, 34, "MALE OBEN (Q)", "M");
+  const m2 = makePogo(530, 164, "MALE UNTEN (Q)", "M");
+  const ic = makeDIP14(248, 58, "74HC00", "SR-Latch (MEM)", {1:"S", 2:"S", 4:"R", 5:"R", 7:"GND", 8:"Q", 14:"VCC"});
+  const p = ic.p;
+  return `<svg viewBox="0 0 600 268">
+    ${wire([f1.vcc, [92, 47], [92, 16], [508, 16], [508, 47], m1.vcc], C.vcc, 2.3)}
+    ${wire([f2.vcc, [92, 177], [92, 47]], C.vcc, 2)} ${wire([m2.vcc, [508, 177], [508, 47]], C.vcc, 2)}
+    ${wire([[382, 16], [382, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(382, 16, C.vcc)}
+    ${wire([f2.gnd, [106, 209], [106, 250], [494, 250], [494, 209], m2.gnd], C.gnd, 2.3)}
+    ${wire([f1.gnd, [106, 79], [106, 209]], C.gnd, 2)} ${wire([m1.gnd, [494, 79], [494, 209]], C.gnd, 2)}
+    ${wire([p[7], [220, p[7][1]], [220, 250]], C.gnd, 2.3)} ${dot(220, 250, C.gnd)}
+    ${wire([f1.sig, [142, 63], [142, p[1][1]], p[1]], C.inA, 2.6)}
+    ${wire([[142, p[1][1]], [142, p[2][1]], p[2]], C.inA, 2.4)} ${dot(142, p[1][1], C.inA)}
+    ${wire([[142, p[2][1]], [142, 128]], C.inA, 1.8)} ${wire([[142, 154], [142, 250]], C.gnd, 1.8)} ${resistorV(142, 141, "10k")}
+    ${wire([f2.sig, [184, 193], [184, p[4][1]], p[4]], C.inB, 2.6)}
+    ${wire([[184, p[5][1]], p[5]], C.inB, 2.4)} ${dot(184, p[5][1], C.inB)}
+    ${wire([[184, 193], [184, 250]], C.gnd, 1.6)} ${resistorV(184, 219, "10k")}
+    ${wire([p[3], [218, p[3][1]], [218, 224], [392, 224], [392, p[9][1]], p[9]], C.int1, 2.2)}
+    ${wire([p[6], [232, p[6][1]], [232, 42], [396, 42], [396, p[13][1]], p[13]], C.int2, 2.2)}
+    ${wire([p[11], [412, p[11][1]], [412, p[10][1]], p[10]], C.int3, 2.4)}
+    ${wire([p[8], [434, p[8][1]], [434, p[12][1]], p[12]], C.out, 2.4)}
+    ${wire([[434, p[8][1]], [470, p[8][1]], [470, 63], m1.sig], C.out, 2.8)} ${dot(434, p[8][1], C.out)}
+    ${wire([[470, 193], m2.sig], C.out, 2.8)} ${dot(470, 193, C.out)}
+    ${ic.svg}${f1.svg}${f2.svg}${m1.svg}${m2.svg}
+  </svg>`;
+}
+
+function schemSplit() {
+  const f1 = makePogo(20, 34, "FEM OBEN (IN)", "F");
+  const m1 = makePogo(524, 34, "MALE OBEN (1)", "M");
+  const m2 = makePogo(524, 152, "MALE UNTEN (2)", "M");
+  return `<svg viewBox="0 0 600 230">
+    ${wire([f1.vcc, m1.vcc], C.vcc, 2.8)} ${wire([[255, 47], [255, 165], m2.vcc], C.vcc, 2.8)} ${dot(255, 47, C.vcc)}
+    ${wire([f1.sig, m1.sig], C.out, 3.0)} ${wire([[300, 63], [300, 181], m2.sig], C.out, 3.0)} ${dot(300, 63, C.out)}
+    ${wire([f1.gnd, m1.gnd], C.gnd, 2.8)} ${wire([[345, 79], [345, 197], m2.gnd], C.gnd, 2.8)} ${dot(345, 79, C.gnd)}
+    ${f1.svg}${m1.svg}${m2.svg}
+  </svg>`;
+}
+
+const CARDS = [
+  { sec: "secBasis", id: "POWER", qty: "1×", title: "POWER — 5V USB-C + grüne ON-LED", pins: "0F / 1M",
+    bom: ["USB-C Breakout", "THT-Elko 10–100 µF", "10 kΩ", "Grüne LED + 270–330 Ω"],
+    svg: schemPower(),
+    note: "USB-C +5V an Male Pin 1, GND an Male Pin 3. Schwarzer THT-Elko liegend (weißer Minus-Streifen an GND!). Grüne ON-LED optional unter dem 3,2-mm-Lichtloch oben rechts." },
+  { sec: "secBasis", id: "BUTTON", qty: "2×", title: "BUTTON (IN) — TTP223 Touch", pins: "1F / 1M je",
+    bom: ["TTP223 (Jumper B zu)", "Isolierter Lackdraht"],
+    svg: schemButton(),
+    note: "Lötbrücke B auf TTP223 schließen (= Toggle-Modus). +5V & GND von Female nach Male durchschleifen; I/O an Male SIG. Isolierten Lackdraht als 1-Windungs-Spirale hinter den weißen Ring legen." },
+  { sec: "secBasis", id: "OUTPUT", qty: "2×", title: "OUTPUT (OUT) — 5mm Flat-LED", pins: "1F / 0M je",
+    bom: ["5mm Flat-LED (rot)", "220–330 Ω"],
+    svg: schemOutput(),
+    note: "Female SIG → 220–330 Ω → LED Anode (+, langes Bein) → LED Kathode (−, kurz) → Female GND." },
+  { sec: "secBasis", id: "BUZZER", qty: "1×", title: "BUZZER (BEEP) — Piezo gedämpft", pins: "1F / 0M",
+    bom: ["Aktiver Piezo", "220 Ω – 1 kΩ (Dämpfung)"],
+    svg: schemBuzzer(),
+    note: "Aktiver Piezo über Vorwiderstand (220 Ω – 1 kΩ je nach gewünschter Lautstärke) zwischen Female SIG (+) und Female GND (−), damit der Ton angenehm und nicht zu schrill ist." },
+  { sec: "secBasis", id: "CLOCK", qty: "1×", title: "CLOCK (CLK) — 1 Hz Taktgeber", pins: "1F / 1M",
+    bom: ["74HC14", "100 kΩ (oder Poti)", "10 µF THT-Elko", "THT-Elko (VCC/GND)"],
+    svg: schemClock(),
+    note: "100 kΩ zwischen Pin 1 & 2, 10 µF THT-Elko (+ an Pin 1, − Streifen an GND) → ca. 1 Hz. Pin 2 → Pin 3 puffert, Pin 4 = sauberer Ausgang." },
+
+  { sec: "secGates", id: "NOT", qty: "1×", title: "NOT-Gatter — Inverter", pins: "1F / 1M",
+    bom: ["74HC04", "10 kΩ", "THT-Elko"],
+    svg: schemNot(),
+    note: "Press-Fit DIP-14 mittig (Kerbe oben). Pin 1 = A (+10 kΩ→GND), Pin 2 = Q. Unbenutzte Eingänge (3, 5, 9, 11, 13) an GND." },
+  { sec: "secGates", id: "AND_NAND_OR", qty: "3×", title: "AND (74HC08) · NAND (74HC00) · OR (74HC32)", pins: "2F / 2M je",
+    bom: ["74HC08 / 00 / 32", "2× 10 kΩ", "THT-Elko"],
+    svg: schemStdGate("74HC08 / 00 / 32", "A=P1, B=P2, Q=P3", false),
+    note: "Alle 3 Module sind identisch verdrahtet: Pin 1 = A, Pin 2 = B (je 10 kΩ→GND), Pin 3 = Q an beide Male-Ausgänge." },
+  { sec: "secGates", id: "NOR", qty: "1×", title: "NOR-Gatter — 74HC02", pins: "2F / 2M", warn: "Pin 1 = Ausgang",
+    bom: ["74HC02", "2× 10 kΩ", "THT-Elko"],
+    svg: schemStdGate("74HC02", "Q=P1, A=P2, B=P3", true),
+    note: "Achtung Sonder-Pinout: Beim 74HC02 ist Pin 1 der Ausgang Q, Pin 2 = A und Pin 3 = B! Unbenutzte Eingänge (5, 6, 8, 9, 11, 12) an GND.", isWarn: true },
+  { sec: "secGates", id: "XOR", qty: "1×", title: "XOR-Gatter — 4× NAND (74HC00)", pins: "2F / 2M",
+    bom: ["74HC00", "2× 10 kΩ", "THT-Elko"],
+    svg: schemXor(),
+    note: "Alle 4 NAND-Gatter im 74HC00 werden genutzt (keine offenen Eingänge) → volle 20 mA CMOS-Ausgangsleistung an Pin 11 für helle LEDs." },
+  { sec: "secGates", id: "XNOR", qty: "1×", title: "XNOR-Gatter — 74LS86 + 74HC04", pins: "2F / 2M",
+    bom: ["74LS86", "74HC04", "2× 1 kΩ"],
+    svg: schemDualIC("74LS86", "XOR", "74HC04", "NOT", false),
+    note: "Doppel-Press-Fit-Halterung. Wichtig: 1 kΩ Pull-Downs für 74LS86 (TTL). 74LS86 Pin 3 → 74HC04 Pin 1 → Pin 2 = Q." },
+
+  { sec: "secSpec", id: "HA", qty: "1×", title: "HA — Binärer Halbaddierer", pins: "2F / 2M",
+    bom: ["74LS86 (S)", "74HC08 (C)", "2× 1 kΩ"],
+    svg: schemDualIC("74LS86", "Summe S", "74HC08", "Übertrag C", true),
+    note: "Doppel-Press-Fit-Halterung. A & B gehen an beide ICs (+ 1 kΩ Pull-Downs). 74LS86 Pin 3 = Summe S (Male OBEN), 74HC08 Pin 3 = Übertrag C (Male UNTEN)." },
+  { sec: "secSpec", id: "COUNT", qty: "1×", title: "CNT — 2-Bit-Binärzähler (74LS90)", pins: "1F / 2M", warn: "Pin 5=+5V, Pin 10=GND",
+    bom: ["74LS90", "1 kΩ (CLK)", "10 kΩ + Mini-Taster (RST)", "THT-Elko"],
+    svg: schemCount(),
+    note: "Sonder-Pinout: Pin 5 = +5V, Pin 10 = GND (schwarzer THT-Elko liegend, Minus-Streifen an GND!). Reset-Option: Pin 2 & 3 über 10 kΩ an GND + Mini-Taster nach +5V (Tastendruck setzt sofort auf 00). Pin 6 & 7 fest an GND. Pin 12 (Q0) → Male OBEN + Brücke zu Pin 1 (CKB); Pin 9 (Q1) → Male UNTEN.", isWarn: true },
+  { sec: "secSpec", id: "SR_FF", qty: "1×", title: "MEM — 1-Bit-Speicher (SR-Latch)", pins: "2F / 2M",
+    bom: ["74HC00", "2× 10 kΩ", "THT-Elko"],
+    svg: schemMem(),
+    note: "Active-HIGH SR-Latch aus 4× NAND: S=1 setzt Q (Pin 8) dauerhaft auf 1, R=1 löscht Q auf 0. Alle 4 Gatter belegt." },
+  { sec: "secSpec", id: "SPLIT", qty: "1×", title: "SPLIT — 1→2 Signal-Verteiler", pins: "1F / 2M",
+    bom: ["Passiv (nur Litze)"],
+    svg: schemSplit(),
+    note: "Alle 3 Leitungen (+5V, SIG, GND) von Female OBEN direkt durch den T-Kabelkanal parallel an Male OBEN und Male UNTEN." },
+];
+
+let doneSet = new Set();
+try { doneSet = new Set(JSON.parse(localStorage.getItem("lb_v2_solder_done") || "[]")); } catch (_) {}
+let activeFilter = "all";
+let openOnly = false;
+
+const zoomBg = document.getElementById("zoomBg");
+const zoomTitle = document.getElementById("zoomTitle");
+const zoomSvg = document.getElementById("zoomSvg");
+const zoomNote = document.getElementById("zoomNote");
+
+function openZoom(c) {
+  zoomTitle.textContent = `${c.qty} ${c.title} (${c.pins})`;
+  zoomSvg.innerHTML = c.svg;
+  zoomNote.textContent = c.note;
+  zoomNote.className = "note" + (c.isWarn ? " warn" : "");
+  zoomBg.classList.add("open");
+}
+function closeZoom() { zoomBg.classList.remove("open"); }
+document.getElementById("zoomCloseBtn").addEventListener("click", closeZoom);
+zoomBg.addEventListener("click", (e) => { if (e.target === zoomBg) closeZoom(); });
+window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeZoom(); });
+
+function updateProgressAndFilter() {
+  let cnt = 0;
+  for (const c of CARDS) if (doneSet.has(c.id)) cnt += parseInt(c.qty, 10) || 1;
+  document.getElementById("progPill").textContent = `Gelötet: ${cnt} / 18`;
+
+  document.querySelectorAll(".sec-wrap").forEach(sw => {
+    const sec = sw.dataset.sec;
+    const matchSec = activeFilter === "all" || activeFilter === sec;
+    let visCount = 0;
+    sw.querySelectorAll(".card").forEach(cardEl => {
+      const hideDone = openOnly && cardEl.classList.contains("done");
+      const show = matchSec && !hideDone;
+      cardEl.classList.toggle("hidden", !show);
+      if (show) visCount++;
+    });
+    sw.style.display = visCount > 0 ? "" : "none";
+  });
+}
+
+for (const c of CARDS) {
+  const el = document.createElement("div");
+  el.className = "card" + (doneSet.has(c.id) ? " done" : "");
+  el.innerHTML = `
+    <div class="card-head">
+      <div class="card-title">
+        <span class="qty-badge">${c.qty}</span>
+        <span>${c.title}</span>
+        <span class="tag">${c.pins}</span>
+        ${c.warn ? `<span class="tag warn">${c.warn}</span>` : ""}
+      </div>
+      <label class="check-lbl"><input type="checkbox" ${doneSet.has(c.id) ? "checked" : ""}/> Gelötet</label>
+    </div>
+    <div class="schem" title="Klicken zum Vergrößern">${c.svg}<span class="zoom-hint">Zoom ↗</span></div>
+    <div class="bom-row">${c.bom.map(b => `<span class="bom-chip">${b}</span>`).join("")}</div>
+    <div class="note ${c.isWarn ? 'warn' : ''}">${c.note}</div>
+  `;
+  el.querySelector(".schem").addEventListener("click", () => openZoom(c));
+  const cb = el.querySelector("input");
+  cb.addEventListener("change", () => {
+    if (cb.checked) doneSet.add(c.id); else doneSet.delete(c.id);
+    el.classList.toggle("done", cb.checked);
+    try { localStorage.setItem("lb_v2_solder_done", JSON.stringify([...doneSet])); } catch (_) {}
+    updateProgressAndFilter();
+  });
+  document.getElementById(c.sec).appendChild(el);
+}
+
+document.querySelectorAll(".filter-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeFilter = btn.dataset.filter;
+    document.querySelectorAll(".filter-tab").forEach(b => b.classList.toggle("active", b === btn));
+    updateProgressAndFilter();
+  });
+});
+const openOnlyBtn = document.getElementById("openOnlyBtn");
+openOnlyBtn.addEventListener("click", () => {
+  openOnly = !openOnly;
+  openOnlyBtn.classList.toggle("active", openOnly);
+  updateProgressAndFilter();
+});
+
+updateProgressAndFilter();
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Datenschutzerklärung — Logic-Blocks</title>
+<style>
+  :root { --bg:#0f1115; --panel:#15181e; --border:#262b35; --text:#edf0f5; --muted:#8b94a5; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Inter","Segoe UI",system-ui,sans-serif; line-height:1.6; padding:32px 20px 60px; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:720px; margin:0 auto; display:flex; flex-direction:column; gap:20px; }
+  header { display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid var(--border); }
+  h1 { margin:0; font-size:18px; font-weight:650; }
+  h2 { margin:0 0 8px; font-size:13.5px; font-weight:650; color:var(--text); }
+  p { margin:0 0 8px; font-size:13px; color:#cbd5e1; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:16px 18px; }
+  .back { color:var(--muted); text-decoration:none; font-size:12.5px; padding:5px 10px; border:1px solid var(--border); border-radius:6px; background:#1b1f27; }
+  .back:hover { color:var(--text); border-color:#4b5568; }
+  footer { font-size:12px; color:var(--muted); display:flex; gap:14px; padding-top:8px; }
+  footer a { color:var(--muted); text-decoration:none; }
+  footer a:hover { color:var(--text); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Datenschutzerklärung</h1>
+    <a class="back" href="logic-blocks.html">← Zurück zu Logic-Blocks</a>
+  </header>
+
+  <div class="card">
+    <h2>1. Überblick — Datenschutz auf einen Blick</h2>
+    <p>
+      Diese Webseite (<strong>Logic-Blocks V2.0</strong>) ist eine rein statische, nicht-kommerzielle Projektseite. Sie verwendet <strong>keine Tracking-Tools</strong>, <strong>keine Werbung</strong>, <strong>keine Cookies</strong> und <strong>keine externen Schriftarten oder Drittanbieter-Skripte</strong>. Die gesamte Logik-Simulation läuft ausschließlich lokal in deinem Browser.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>2. Lokale Speicherung im Browser (LocalStorage)</h2>
+    <p>
+      Damit dein eigener Lernfortschritt im Lernpfad sowie die zuletzt aufgebaute Schaltung beim Neuladen erhalten bleiben, speichert der Simulator diese Daten ausschließlich lokal im <code>localStorage</code> deines eigenen Browsers. Diese Daten werden niemals an einen Server übertragen und können jederzeit über die Browser-Einstellungen oder den Button „Fortschritt zurücksetzen“ gelöscht werden.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>3. Hosting und Server-Logfiles</h2>
+    <p>
+      Beim Aufruf dieser Webseite erhebt der jeweilige Hosting-Anbieter (z. B. GitHub Pages, Netlify oder Cloudflare Pages) technisch notwendige Verbindungsdaten (z. B. IP-Adresse, Zeitpunkt des Abrufs, Browsertyp) in sogenannten Server-Logfiles, um die sichere Auslieferung der Webseite zu gewährleisten (Art. 6 Abs. 1 lit. f DSGVO). Der Betreiber dieser Projektseite hat keinen Zugriff auf personenbezogene Auswertungen dieser Logfiles.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>4. Deine Rechte</h2>
+    <p>
+      Du hast jederzeit das Recht auf Auskunft, Berichtigung, Löschung oder Einschränkung der Verarbeitung personenbezogener Daten gemäß DSGVO. Anfragen können an die im <a href="impressum.html" style="color:#ea580c;text-decoration:none;">Impressum</a> genannte Kontaktadresse gerichtet werden.
+    </p>
+  </div>
+
+  <footer>
+    <a href="logic-blocks.html">Simulator</a>
+    <a href="impressum.html">Impressum</a>
+  </footer>
+</div>
+</body>
+</html>
