@@ -16,8 +16,8 @@
     --accent: #ea580c;
     --accent-soft: rgba(234, 88, 12, 0.14);
     --ok: #22c55e;
-    --cell: clamp(46px, 5.0vw, 64px);
-    --gap: 4px;
+    --cell: clamp(54px, 5.5vw, 72px);
+    --gap: 5px;
   }
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   body {
@@ -132,11 +132,11 @@
 
   .main { display: flex; flex: 1; min-height: 0; overflow: hidden; }
   .sidebar {
-    width: 282px;
+    width: 294px;
     flex-shrink: 0;
     background: var(--panel);
     border-right: 1px solid var(--panel-border);
-    padding: 12px 10px;
+    padding: 12px 11px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -190,8 +190,8 @@
   }
   .pal-item.empty { opacity: 0.34; cursor: not-allowed; }
   .pal-preview {
-    width: 34px;
-    height: 42px;
+    width: 38px;
+    height: 46px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -202,7 +202,7 @@
     padding: 2px;
     overflow: hidden;
   }
-  .pal-preview.is-1x1 { height: 34px; }
+  .pal-preview.is-1x1 { height: 38px; }
   .pal-preview svg { width: 100%; height: 100%; display: block; }
   .pal-info {
     flex: 1;
@@ -739,6 +739,245 @@
     font-weight: 550;
   }
   .hidden-link-btn:hover { background: var(--surface-hover); border-color: #4b5568; }
+  .board-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px;
+  }
+  .place-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    width: 100%;
+    max-width: 840px;
+  }
+  .place-banner.active { display: flex; }
+  .block.touch-selected .del-btn,
+  .block.touch-selected .rot-btn { opacity: 1; }
+
+  .mobile-bar { display: none; }
+  .pal-drawer-head { display: none; }
+
+  /* Responsive: Echte Mobile-App-Ansicht (<= 960px) — 0 Scroll-Chaos, alles sofort im Blick! */
+  @media (max-width: 960px) {
+    :root { --cell: 46px; --gap: 4px; }
+    html, body {
+      height: 100dvh;
+      max-width: 100vw;
+      overflow: hidden;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      height: 46px;
+      padding: 0 10px;
+      flex-wrap: nowrap;
+      gap: 6px;
+      justify-content: space-between;
+    }
+    h1 { font-size: 13.5px; }
+    .brand-ver { display: none; }
+    .mode-tabs { padding: 2px; }
+    .mode-tab { padding: 4px 9px; font-size: 11.5px; }
+
+    /* Auf Handy wandern die vielen Toolbar-Buttons sauber ins Werkzeuge-Menü! */
+    .toolbar { gap: 4px; }
+    .toolbar #presetSelect,
+    .toolbar #moveBtn,
+    .toolbar #eraseBtn,
+    .toolbar #undoBtn,
+    .toolbar #redoBtn,
+    .toolbar #clearBtn,
+    .toolbar .tb-sep { display: none; }
+    .toolbar #toolsMenuBtn {
+      padding: 5px 9px;
+      font-size: 12px;
+      background: var(--surface);
+      border: 1px solid var(--panel-border);
+      color: var(--text);
+    }
+    .tools-menu {
+      position: fixed;
+      top: 50px;
+      right: 10px;
+      width: min(260px, calc(100vw - 20px));
+      max-height: 75dvh;
+      overflow-y: auto;
+      z-index: 400;
+    }
+
+    .main {
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 100vw;
+      padding: 8px 8px 124px;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 8px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Kompakte Mobile-Aktionsleiste direkt unter dem Header */
+    .mobile-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+    .mobile-bar select {
+      flex: 1;
+      min-width: 0;
+      max-width: none;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .mobile-bar button {
+      padding: 6px 9px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .preset-banner {
+      width: 100%;
+      max-width: 100%;
+      font-size: 11.5px;
+      padding: 6px 10px;
+      text-align: left;
+    }
+    .place-banner {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .board-scroll {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 2px 0;
+    }
+    .steel-board { width: max-content; padding: 13px 8px 8px; border-width: 2px; }
+    .board-label { font-size: 8.5px; left: 9px; top: 2px; }
+    .gridfinity-frame { padding: 5px; }
+    .del-btn, .rot-btn { width: 24px; height: 24px; font-size: 13px; top: -9px; }
+    .del-btn { right: -9px; }
+    .rot-btn { left: -9px; }
+
+    /* Lernpfad auf Handy super kompakt */
+    .game-bar { padding: 8px 10px; gap: 6px; }
+    .odyssey-map { gap: 5px; padding-bottom: 6px; }
+    .world-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .world-tab { flex-shrink: 0; padding: 4px 8px; font-size: 11px; }
+    .path-track { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .path-node { padding: 3px 8px 3px 5px; font-size: 11px; }
+    .game-title-text { font-size: 12.5px; }
+    .game-explain { font-size: 12px; line-height: 1.4; }
+    .game-explain .g-why { font-size: 11px; }
+    .game-actions button { min-height: 34px; padding: 5px 11px; font-size: 12px; }
+
+    /* Inspektor & Wahrheitstabelle auf Handy super schlank */
+    .bottom-panels { width: 100%; gap: 6px; }
+    .card, .inspector, .scope-card {
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+      padding: 7px 10px;
+      font-size: 11.5px;
+    }
+    .scope-card canvas { width: 100%; height: auto; }
+
+    /* FESTES BOTTOM-DOCK für Bausteine (kein Hoch- und Runterscrollen mehr!) */
+    .sidebar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 112px;
+      z-index: 250;
+      background: #13161c;
+      border-right: none;
+      border-top: 1px solid #303746;
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.55);
+      padding: 6px 10px 8px;
+      gap: 6px;
+      overflow: hidden;
+      transition: height 0.2s ease;
+    }
+    .sidebar.expanded {
+      height: 62dvh;
+      overflow-y: auto;
+    }
+    .budget-strip { display: none; }
+    .pal-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .pal-drawer-head strong { color: var(--text); font-weight: 600; }
+    .pal-drawer-head button {
+      padding: 2px 8px;
+      font-size: 11px;
+    }
+
+    /* Kompakt-Modus: 1 horizontale, flüssig wischbare Baustein-Leiste! */
+    .sidebar:not(.expanded) .palette {
+      flex-direction: row;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 4px;
+    }
+    .sidebar:not(.expanded) .pal-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .sidebar:not(.expanded) .pal-cat-title { display: none; }
+    .sidebar:not(.expanded) .pal-grid {
+      display: flex;
+      flex-direction: row;
+      gap: 6px;
+    }
+    .sidebar:not(.expanded) .pal-item {
+      width: 112px;
+      flex-shrink: 0;
+      padding: 5px 6px;
+      min-height: 58px;
+    }
+    .sidebar:not(.expanded) .pal-preview { width: 32px; height: 40px; }
+    .sidebar:not(.expanded) .pal-preview.is-1x1 { height: 32px; }
+
+    /* Ausgeklappter Modus: Großes übersichtliches 2-Spalten-Raster mit Kategorien */
+    .sidebar.expanded .pal-grid {
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 7px;
+    }
+  }
   .legal-footer {
     margin-top: auto;
     padding-top: 6px;
@@ -819,7 +1058,11 @@
 </header>
 
 <div class="main">
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
+    <div class="pal-drawer-head">
+      <span><strong>Bausteine</strong> · tippen zum Platzieren</span>
+      <button id="drawerToggleBtn" class="ghost-btn">Alle ▲</button>
+    </div>
     <div class="budget-strip" title="Reales Hardware-Inventar (18 Module, 25 Pogo-Pin-Paare)">
       <span>Module <strong id="statBlocks">0/18</strong></span>
       <span>Pins <strong id="statF" class="ok">0/25</strong> · <strong id="statM" class="ok">0/25</strong></span>
@@ -828,6 +1071,12 @@
   </aside>
 
   <main class="workspace" id="workspace">
+    <div class="mobile-bar">
+      <select id="mobilePresetSelect" title="Beispielschaltung laden"></select>
+      <button id="mobileEraseBtn" title="Bausteine löschen">Löschen</button>
+      <button id="mobileUndoBtn" title="Rückgängig">↩</button>
+      <button id="mobileClearBtn" class="danger" title="Leeren">Leeren</button>
+    </div>
     <div class="game-bar" id="gameBar">
       <div class="odyssey-map">
         <div class="game-top">
@@ -864,13 +1113,19 @@
       </div>
     </div>
     <div class="preset-banner" id="presetInfo" style="display:none;"></div>
+    <div class="place-banner" id="placeBanner">
+      <span id="placeBannerText">Tippe auf einen Kasten zum Platzieren</span>
+      <button id="cancelPlaceBtn" class="ghost-btn" style="padding:3px 8px;">Abbrechen</button>
+    </div>
 
-    <div class="steel-board">
-      <div class="board-label">503 × 250 mm · 11 × 5 Gridfinity</div>
-      <div class="gridfinity-frame">
-        <div class="grid" id="grid">
-          <div class="links-layer" id="linksLayer"></div>
-          <div class="ghost" id="ghost"></div>
+    <div class="board-scroll">
+      <div class="steel-board">
+        <div class="board-label">503 × 250 mm · 11 × 5 Gridfinity</div>
+        <div class="gridfinity-frame">
+          <div class="grid" id="grid">
+            <div class="links-layer" id="linksLayer"></div>
+            <div class="ghost" id="ghost"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -1007,8 +1262,21 @@ const inspectorBody = document.getElementById("inspectorBody");
 const truthCard = document.getElementById("truthCard");
 const truthWrap = document.getElementById("truthWrap");
 const presetInfoEl = document.getElementById("presetInfo");
+const placeBannerEl = document.getElementById("placeBanner");
+const placeBannerText = document.getElementById("placeBannerText");
 const moveBtn = document.getElementById("moveBtn");
 const eraseBtn = document.getElementById("eraseBtn");
+let touchSelectedId = null;
+
+function setTouchSelected(id) {
+  touchSelectedId = id;
+  for (const [bid, entry] of blockNodes.entries()) {
+    entry.el.classList.toggle("touch-selected", bid === id);
+  }
+}
+document.getElementById("cancelPlaceBtn").addEventListener("click", () => {
+  selectedType = null; hideGhost(); updateStatsAndPalette();
+});
 
 const paletteNodes = new Map();
 const blockNodes = new Map();
@@ -1016,7 +1284,7 @@ const blockNodes = new Map();
 function getMetrics() {
   const firstCell = gridEl.querySelector(".cell");
   const cell = firstCell ? firstCell.getBoundingClientRect().width : 58;
-  const gap = 4;
+  const gap = parseFloat(getComputedStyle(gridEl).gap) || 4;
   return { cell, gap, step: cell + gap };
 }
 
@@ -1752,6 +2020,12 @@ function updateStatsAndPalette() {
 
   moveBtn.classList.toggle("active-tool", !eraseMode && !selectedType);
   gridEl.classList.toggle("placing-mode", !eraseMode && !!selectedType);
+  if (!eraseMode && selectedType && MODULE_DEFS[selectedType]) {
+    placeBannerText.textContent = `Tippe auf einen Kasten zum Platzieren: ${MODULE_DEFS[selectedType].label} (${MODULE_DEFS[selectedType].desc})`;
+    placeBannerEl.classList.add("active");
+  } else {
+    placeBannerEl.classList.remove("active");
+  }
 
   for (const [type, def] of Object.entries(MODULE_DEFS)) {
     const rem = def.max - countUsed(type);
@@ -1893,6 +2167,7 @@ window.addEventListener("pointerup", (e) => {
 
   if (!cur.active) {
     if (cur.kind === "move") {
+      setTouchSelected(cur.block.id);
       if (cur.block.type === "BUTTON") { cur.block.state = !cur.block.state; syncSimulation(); showInspector(cur.block); }
       else if (cur.block.type === "COUNT") { cur.block.count = 0; syncSimulation(); showInspector(cur.block); }
       else if (cur.block.type === "DELAY") {
@@ -1903,8 +2178,16 @@ window.addEventListener("pointerup", (e) => {
     } else if (cur.kind === "new") {
       if (countUsed(cur.type) < MODULE_DEFS[cur.type].max) {
         setEraseMode(false);
-        selectedType = (selectedType === cur.type) ? null : cur.type; // Erneuter Klick -> zurück in ✋ Bewegen!
+        selectedType = (selectedType === cur.type) ? null : cur.type;
         updateStatsAndPalette();
+        if (selectedType && window.innerWidth <= 960) {
+          const sb = document.getElementById("sidebar");
+          const dt = document.getElementById("drawerToggleBtn");
+          if (sb && sb.classList.contains("expanded")) {
+            sb.classList.remove("expanded");
+            if (dt) dt.textContent = "Alle ▲";
+          }
+        }
       }
     }
     return;
@@ -2017,6 +2300,8 @@ function setEraseMode(on) {
   eraseMode = on;
   if (on) selectedType = null;
   eraseBtn.classList.toggle("active-mode", on);
+  const mErase = document.getElementById("mobileEraseBtn");
+  if (mErase) mErase.classList.toggle("active-mode", on);
   workspaceEl.classList.toggle("erase-cursor", on);
   if (on) hideGhost();
   updateStatsAndPalette();
@@ -2826,6 +3111,29 @@ window.addEventListener("hashchange", checkHiddenRoute);
 
 initGrid();
 initPalette();
+// Mobile-Aktionsleiste & Bottom-Dock synchronisieren
+const sidebarEl = document.getElementById("sidebar");
+const drawerToggleBtn = document.getElementById("drawerToggleBtn");
+if (drawerToggleBtn && sidebarEl) {
+  drawerToggleBtn.addEventListener("click", () => {
+    const exp = sidebarEl.classList.toggle("expanded");
+    drawerToggleBtn.textContent = exp ? "Kleiner ▼" : "Alle ▲";
+  });
+}
+const desktopPreset = document.getElementById("presetSelect");
+const mobilePreset = document.getElementById("mobilePresetSelect");
+if (mobilePreset && desktopPreset) {
+  mobilePreset.innerHTML = desktopPreset.innerHTML;
+  mobilePreset.addEventListener("change", () => {
+    desktopPreset.value = mobilePreset.value;
+    desktopPreset.dispatchEvent(new Event("change"));
+  });
+  desktopPreset.addEventListener("change", () => { mobilePreset.value = desktopPreset.value; });
+}
+document.getElementById("mobileEraseBtn")?.addEventListener("click", () => setEraseMode(!eraseMode));
+document.getElementById("mobileUndoBtn")?.addEventListener("click", () => document.getElementById("undoBtn").click());
+document.getElementById("mobileClearBtn")?.addEventListener("click", () => document.getElementById("clearBtn").click());
+
 startClockLoop();
 document.getElementById("presetSelect").value = "half_adder";
 document.getElementById("presetSelect").dispatchEvent(new Event("change"));
