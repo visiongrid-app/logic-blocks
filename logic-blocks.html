@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Logic-Blocks — Modulares Logik-Stecksystem</title>
+<title>Logic-Blocks V2.0 – Gridfinity Simulator (11×5)</title>
 <style>
   :root {
     --bg: #0f1115;
@@ -978,16 +978,107 @@
       gap: 7px;
     }
   }
+
+  /* ========================================================================
+     BARRIEREFREIHEIT (Farbenblind/Kontrast, Große Schrift, Wenig Bewegung, ARIA)
+     ======================================================================== */
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+  .a11y-state-badge {
+    display: none;
+    position: absolute;
+    bottom: -7px;
+    right: -7px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 800;
+    font-family: ui-monospace, Consolas, monospace;
+    align-items: center;
+    justify-content: center;
+    background: #0f172a;
+    color: #94a3b8;
+    border: 1.5px solid #64748b;
+    pointer-events: none;
+    z-index: 22;
+  }
+  .a11y-state-badge.on {
+    background: #fbbf24;
+    color: #0b0e14;
+    border-color: #ffffff;
+  }
+  body.a11y-hc .a11y-state-badge { display: flex; }
+  body.a11y-hc .link-bridge.high {
+    background: #38bdf8;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.95);
+  }
+  body.a11y-hc .pogo-dot.active { background: #38bdf8; }
+  body.a11y-hc .block { border-color: #64748b; }
+  body.a11y-hc .block.powered { border-color: #fbbf24; box-shadow: 0 0 0 1.5px #fbbf24; }
+  body.a11y-hc .truth-table td.hi { color: #38bdf8; }
+  body.a11y-hc :focus-visible, :focus-visible {
+    outline: 2.5px solid #fbbf24;
+    outline-offset: 2px;
+  }
+  body.a11y-lg { font-size: 16px; }
+  body.a11y-lg button, body.a11y-lg select { font-size: 14px; padding: 7px 12px; }
+  body.a11y-lg .pal-item { padding: 8px 10px; }
+  body.a11y-lg .pal-name { font-size: 14px; }
+  body.a11y-lg .pal-desc { font-size: 12px; }
+  body.a11y-lg .card, body.a11y-lg .inspector, body.a11y-lg .preset-banner { font-size: 14.5px; }
+  body.a11y-lg .truth-table { font-size: 13.5px; }
+  body.a11y-reduce-motion *, body.a11y-reduce-motion *::before, body.a11y-reduce-motion *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .a11y-toggle-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    gap: 8px;
+  }
+  .a11y-toggle-btn.on {
+    border-color: #fbbf24;
+    background: rgba(251, 191, 36, 0.14);
+    color: #fde68a;
+  }
+  .a11y-caption {
+    display: none;
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    max-width: min(92vw, 640px);
+    background: #0b0e14;
+    color: #f8fafc;
+    border: 1.5px solid #fbbf24;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    z-index: 9500;
+    text-align: center;
+  }
+  .a11y-caption.show { display: block; }
   .legal-footer {
-    margin-top: auto;
-    padding-top: 6px;
+    margin-top: 14px;
+    padding: 8px 4px 2px;
+    font-size: 11.5px;
+    color: var(--muted);
     display: flex;
     gap: 14px;
-    font-size: 11px;
-    color: var(--muted);
+    justify-content: center;
+    align-items: center;
   }
   .legal-footer a { color: var(--muted); text-decoration: none; }
-  .legal-footer a:hover { color: var(--text); }
+  .legal-footer a:hover { color: var(--text); text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -1029,7 +1120,20 @@
     <button id="redoBtn" class="ghost-btn" title="Wiederholen (Strg+Y)" disabled>↪</button>
     <button id="clearBtn" class="danger" title="Board leeren">Leeren</button>
     <div class="tb-sep"></div>
+    <button id="a11yMenuBtn" class="ghost-btn" aria-haspopup="true" aria-expanded="false" title="Barrierefreiheit (Farbenblind-Modus, Schriftgröße, Vorlesen)">Barrierefrei ▾</button>
     <button id="toolsMenuBtn" class="ghost-btn" title="Weitere Werkzeuge">Werkzeuge ▾</button>
+
+    <div class="tools-menu" id="a11yMenu" role="dialog" aria-label="Barrierefreiheit-Einstellungen" style="min-width:248px;">
+      <button id="a11yHcBtn" class="a11y-toggle-btn" aria-pressed="false"><span>Farbenblind / Kontrast</span><strong data-st>Aus</strong></button>
+      <button id="a11yLgBtn" class="a11y-toggle-btn" aria-pressed="false"><span>Große Schrift (A+)</span><strong data-st>Aus</strong></button>
+      <button id="a11ySpeechBtn" class="a11y-toggle-btn" aria-pressed="false"><span>Vorlesen (Sprache)</span><strong data-st>Aus</strong></button>
+      <button id="a11yMotionBtn" class="a11y-toggle-btn" aria-pressed="false"><span>Wenig Bewegung</span><strong data-st>Aus</strong></button>
+      <div class="tools-row" style="margin-top:2px;">
+        <span style="font-size:12px;color:var(--muted);">Stimme</span>
+        <select id="a11yVoiceSel" aria-label="Vorlesestimme wählen" style="max-width:158px;padding:3px 6px;font-size:11.5px;"></select>
+      </div>
+      <button id="a11yReadAllBtn" class="a11y-toggle-btn" style="margin-top:4px;border-color:#38bdf8;"><span>Schaltung vorlesen</span><strong style="color:#7dd3fc;">Taste V</strong></button>
+    </div>
 
     <div class="tools-menu" id="toolsMenu">
       <div class="tools-row">
@@ -1094,6 +1198,7 @@
           <span class="game-title-text" id="gameTitle"></span>
         </div>
         <div class="game-progress">
+          <button id="gameSpeakBtn" class="ghost-btn" title="Aktuelle Aufgabe vorlesen">Vorlesen</button>
           <button id="gamePrevBtn" class="ghost-btn" title="Vorherige Station">‹</button>
           <button id="gameNextBtn" class="ghost-btn" title="Nächste Station">›</button>
         </div>
@@ -1177,6 +1282,8 @@
 </div>
 
 <div class="drag-float" id="dragFloat"></div>
+<div id="a11yLive" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<div id="a11yCaption" class="a11y-caption" aria-hidden="true"></div>
 <input type="file" id="fileInput" accept=".json" style="display:none" />
 
 <script>
@@ -1828,11 +1935,20 @@ function createBlockDOM(b) {
   const def = MODULE_DEFS[b.type];
   const el = document.createElement("div");
   el.className = "block snap-anim";
+  el.tabIndex = 0;
+  el.setAttribute("role", "button");
+  el.setAttribute("aria-label", `${def.label} (${def.desc})`);
 
   const inner = document.createElement("div");
   inner.className = "block-inner";
   inner.innerHTML = buildBlockSVG(b.type);
   el.appendChild(inner);
+
+  const stateBadge = document.createElement("span");
+  stateBadge.className = "a11y-state-badge";
+  stateBadge.setAttribute("aria-hidden", "true");
+  stateBadge.textContent = "0";
+  el.appendChild(stateBadge);
 
   const rotBtn = document.createElement("button");
   rotBtn.className = "rot-btn";
@@ -1878,9 +1994,26 @@ function createBlockDOM(b) {
     e.preventDefault(); e.stopPropagation();
     removeBlock(b.id);
   });
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      showInspector(b);
+      if (b.type === "BUTTON" && b.powered) {
+        b.state = !b.state;
+        syncSimulation();
+        announceA11y(b.state ? "Eingang eingeschaltet, Wert 1" : "Eingang ausgeschaltet, Wert 0");
+      } else {
+        announceA11y(describeBlockState(b));
+      }
+    } else if (e.key === "r" || e.key === "R") {
+      e.preventDefault(); rotateBlock(b);
+    } else if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault(); removeBlock(b.id);
+    }
+  });
 
   gridEl.appendChild(el);
-  const entry = { el, inner, dotsL, dotsR, refs };
+  const entry = { el, inner, dotsL, dotsR, refs, stateBadge };
   blockNodes.set(b.id, entry);
   positionBlockDOM(b, entry);
   return entry;
@@ -1928,7 +2061,10 @@ function updateBlockVisuals(b) {
   el.classList.toggle("powered", b.powered);
   el.classList.toggle("unpowered", !b.powered);
 
-  const col = "#f4f6fa", red = "#ff6b6b", glowRed = "#ff3b30";
+  const col = "#f4f6fa";
+  const hc = typeof a11yState !== "undefined" && a11yState.hc;
+  const red = hc ? "#38bdf8" : "#ff6b6b";
+  const glowRed = hc ? "#fbbf24" : "#ff3b30";
   if (b.type === "BUTTON") {
     const on = b.powered && b.state;
     refs.ring.setAttribute("stroke", on ? glowRed : col);
@@ -1993,6 +2129,22 @@ function updateBlockVisuals(b) {
     const v = (i === 1 && b.hasDualOut) ? b.outValB : b.outVal;
     dotsR[i].classList.toggle("active", !!(b.powered && v));
   }
+
+  // Barrierefreiheit: explizites 0/1-Badge & aktuelles ARIA-Label
+  if (entry.stateBadge) {
+    let valTxt = "0", isHi = false;
+    if (!b.powered) { valTxt = "–"; }
+    else if (b.type === "POWER") { valTxt = "5V"; isHi = true; }
+    else if (b.type === "BUTTON") { valTxt = b.state ? "1" : "0"; isHi = !!b.state; }
+    else if (b.type === "OUTPUT" || b.type === "BUZZER") { valTxt = b.inA ? "1" : "0"; isHi = !!b.inA; }
+    else if (b.type === "CLOCK") { valTxt = clkState ? "1" : "0"; isHi = !!clkState; }
+    else if (b.type === "COUNT") { valTxt = String(b.count || 0); isHi = (b.count || 0) > 0; }
+    else if (b.type === "HA") { valTxt = `${b.outVal?1:0}/${b.outValB?1:0}`; isHi = !!(b.outVal || b.outValB); }
+    else { valTxt = b.outVal ? "1" : "0"; isHi = !!b.outVal; }
+    entry.stateBadge.textContent = valTxt;
+    entry.stateBadge.classList.toggle("on", isHi);
+  }
+  el.setAttribute("aria-label", describeBlockState(b));
 }
 
 function updateStatsAndPalette() {
@@ -2786,6 +2938,9 @@ function loadMission(idx, clearBoard = true) {
   } else {
     updateStatsAndPalette();
   }
+  if (typeof readCurrentMission === "function" && typeof a11yState !== "undefined" && a11yState.speech) {
+    readCurrentMission(false);
+  }
 }
 
 function markMissionSolved(m) {
@@ -2800,6 +2955,9 @@ function markMissionSolved(m) {
     ? "Alle 14 Stationen in allen 4 Welten gelöst — bereit für Jugend forscht."
     : "Korrekt — alle Testfälle der Schaltung stimmen überein.";
   playVictoryFanfare();
+  if (typeof announceA11y === "function") {
+    announceA11y("Aufgabe gelöst. " + gameFeedback.textContent);
+  }
 }
 
 function checkMission() {
@@ -3134,10 +3292,400 @@ document.getElementById("mobileEraseBtn")?.addEventListener("click", () => setEr
 document.getElementById("mobileUndoBtn")?.addEventListener("click", () => document.getElementById("undoBtn").click());
 document.getElementById("mobileClearBtn")?.addEventListener("click", () => document.getElementById("clearBtn").click());
 
+// ============================================================================
+// BARRIEREFREIHEIT-STEUERUNG (100% lokal, localStorage + Web Speech API)
+// ============================================================================
+const a11yLiveEl = document.getElementById("a11yLive");
+const a11yState = (() => {
+  try {
+    const s = JSON.parse(localStorage.getItem("lb_v2_a11y") || "{}");
+    return { hc: !!s.hc, lg: !!s.lg, speech: !!s.speech, motion: !!s.motion };
+  } catch (_) {
+    return { hc: false, lg: false, speech: false, motion: false };
+  }
+})();
+
 startClockLoop();
 document.getElementById("presetSelect").value = "half_adder";
 document.getElementById("presetSelect").dispatchEvent(new Event("change"));
 checkHiddenRoute();
+
+const DE_GATE_NAMES = {
+  POWER: "Strommodul", BUTTON: "Knopf", CLOCK: "Taktgeber",
+  OUTPUT: "Lampe", BUZZER: "Summer", NOT: "Nicht-Gatter",
+  AND: "Und-Gatter", NAND: "Nicht-Und-Gatter", OR: "Oder-Gatter",
+  NOR: "Nicht-Oder-Gatter", XOR: "Exklusiv-Oder-Gatter", XNOR: "Gleichheits-Gatter",
+  HA: "Halbaddierer", COUNT: "Binärzähler", SR_FF: "Speicher", SPLIT: "Verteiler"
+};
+
+const DE_PALETTE_EXPLAIN = {
+  POWER: "5 Volt Stromversorgung.",
+  BUTTON: "Schaltet Signal an oder aus.",
+  CLOCK: "Pulsiert angeschlossene Bausteine im Takt.",
+  OUTPUT: "Zeigt Ausgang an oder aus.",
+  BUZZER: "Ton an oder aus.",
+  NOT: "Kehrt Signal um.",
+  AND: "Ausgang an, wenn Eingang 1 und Eingang 2 an sind.",
+  NAND: "Ausgang aus, wenn Eingang 1 und Eingang 2 an sind.",
+  OR: "Ausgang an, wenn Eingang 1 oder Eingang 2 an ist.",
+  NOR: "Ausgang an, wenn Eingang 1 und Eingang 2 aus sind.",
+  XOR: "Ausgang an, wenn Eingang 1 und Eingang 2 verschieden sind.",
+  XNOR: "Ausgang an, wenn Eingang 1 und Eingang 2 gleich sind.",
+  HA: "Addiert Eingang 1 und Eingang 2 zu Summe und Übertrag.",
+  COUNT: "Zählt Impulse binär von 0 bis 3.",
+  SR_FF: "Speichert ein Bit: Eingang 1 an, Eingang 2 aus.",
+  SPLIT: "Teilt ein Signal auf zwei Ausgänge."
+};
+
+function anAus(v) { return v ? "an" : "aus"; }
+
+// Berechnet per Doppel-Simulation (Takt=0 & Takt=1) Zustand UND Phase (+1 = mit Takt, -1 = gegen Takt)!
+function computePulseMap() {
+  const hasActiveClk = clkMs > 0 && placed.some(b => b.type === "CLOCK" && b.powered);
+  if (!hasActiveClk) return null;
+  const savedClk = clkState;
+  const clone0 = placed.map(b => ({ ...b }));
+  const clone1 = placed.map(b => ({ ...b }));
+  try {
+    clkState = false; runSimulationOn(clone0, false);
+    clkState = true;  runSimulationOn(clone1, false);
+  } finally {
+    clkState = savedClk;
+  }
+  const classify = (v0, v1) => {
+    if (v0 === v1) return { word: anAus(v0), phase: 0 };
+    return { word: "pulsiert", phase: (!v0 && v1) ? 1 : -1 };
+  };
+  const map = new Map();
+  for (let i = 0; i < placed.length; i++) {
+    const a = clone0[i], c = clone1[i];
+    map.set(placed[i].id, {
+      inA:     classify(a.inA, c.inA),
+      inB:     classify(a.inB, c.inB),
+      outVal:  classify(a.outVal, c.outVal),
+      outValB: classify(a.outValB, c.outValB),
+    });
+  }
+  return map;
+}
+
+function sigInfo(b, field, pmap) {
+  if (pmap && pmap.has(b.id)) return pmap.get(b.id)[field];
+  return { word: anAus(b[field]), phase: 0 };
+}
+
+function sigWord(b, field, pmap) {
+  return sigInfo(b, field, pmap).word;
+}
+
+function getBlockNumberLabel(b) {
+  const base = DE_GATE_NAMES[b.type] || MODULE_DEFS[b.type].label;
+  const same = placed.filter(x => x.type === b.type).sort((a, c) => (a.row - c.row) || (a.col - c.col));
+  if (same.length <= 1) return base;
+  const idx = same.findIndex(x => x.id === b.id);
+  return `${base} ${idx + 1}`;
+}
+
+function describeOutputsSummary(pmap = null) {
+  const outs = placed.filter(x => x.type === "OUTPUT" || x.type === "BUZZER").sort((a, c) => (a.row - c.row) || (a.col - c.col));
+  if (!outs.length) return "";
+  const infos = outs.map(o => ({ o, lbl: getBlockNumberLabel(o), st: o.powered ? sigInfo(o, "inA", pmap) : { word: "ohne Strom", phase: 0 } }));
+  const pulsing = infos.filter(x => x.st.phase !== 0);
+  const rest = infos.filter(x => x.st.phase === 0);
+  const parts = [];
+  if (pulsing.length >= 2) {
+    const phases = new Set(pulsing.map(x => x.st.phase));
+    const names = pulsing.map(x => x.lbl).join(" und ");
+    parts.push(phases.size > 1 ? `${names} pulsieren abwechselnd` : `${names} pulsieren gleichzeitig`);
+  } else if (pulsing.length === 1) {
+    parts.push(`${pulsing[0].lbl} pulsiert`);
+  }
+  for (const r of rest) parts.push(`${r.lbl} ${r.st.word}`);
+  return parts.join(", ");
+}
+
+function describeClockTarget(b) {
+  if (clkMs === 0) return "Taktgeber pausiert";
+  const ports = getPortsFor(b.type, b.col, b.row, b.rot);
+  const targets = [];
+  for (const m of ports.males) {
+    const nb = cellOccupant(m.col + m.dx, m.row + m.dy);
+    if (nb) targets.push(getBlockNumberLabel(nb));
+  }
+  if (targets.length) return `Taktgeber pulsiert ${targets.join(" und ")}`;
+  return "Taktgeber pulsiert frei";
+}
+
+function describeGateOnly(b, pmap = null) {
+  const name = getBlockNumberLabel(b);
+  if (!b.powered) return `${name} ohne Strom`;
+  if (b.type === "CLOCK") return describeClockTarget(b);
+  if (b.type === "SPLIT") {
+    const out = sigInfo(b, "outVal", pmap);
+    return out.phase !== 0
+      ? `${name}: beide Ausgänge pulsieren gleich`
+      : `${name}: beide Ausgänge ${out.word}`;
+  }
+  if (b.type === "NOT") {
+    const i1 = sigInfo(b, "inA", pmap), o1 = sigInfo(b, "outVal", pmap);
+    if (i1.phase !== 0 && o1.phase === -i1.phase) {
+      return `${name}: Ausgang pulsiert umgekehrt zum Eingang`;
+    }
+    return `${name}: Eingang ${i1.word}, Ausgang ${o1.word}`;
+  }
+  if (b.type === "COUNT") {
+    const isClkPulsing = sigInfo(b, "inA", pmap).phase !== 0;
+    return isClkPulsing
+      ? `${name} zählt im Takt von 0 bis 3, aktuell ${b.count || 0}`
+      : `${name}: Stand ${b.count || 0}, Stelle 1 ${sigWord(b, "outVal", pmap)}, Stelle 2 ${sigWord(b, "outValB", pmap)}`;
+  }
+  if (b.type === "HA") return `${name}: Eingang 1 ${sigWord(b, "inA", pmap)}, Eingang 2 ${sigWord(b, "inB", pmap)}, Summe ${sigWord(b, "outVal", pmap)}, Übertrag ${sigWord(b, "outValB", pmap)}`;
+  if (b.type === "SR_FF") return `${name}: Eingang 1 ${sigWord(b, "inA", pmap)}, Eingang 2 ${sigWord(b, "inB", pmap)}, Ausgang ${sigWord(b, "outVal", pmap)}`;
+  return `${name}: Eingang 1 ${sigWord(b, "inA", pmap)}, Eingang 2 ${sigWord(b, "inB", pmap)}, Ausgang ${sigWord(b, "outVal", pmap)}`;
+}
+
+function describeWholeCircuit() {
+  if (!placed.length) return "Board leer.";
+  const pmap = computePulseMap();
+  const hasPower = placed.some(x => x.type === "POWER");
+  const parts = [hasPower ? "Strom an." : "Kein Strommodul."];
+
+  const btns = placed.filter(x => x.type === "BUTTON").sort((a, c) => (a.row - c.row) || (a.col - c.col));
+  if (btns.length) {
+    parts.push(btns.map(b => {
+      const lbl = getBlockNumberLabel(b);
+      return !b.powered ? `${lbl} ohne Strom` : `${lbl} ${anAus(b.state)}`;
+    }).join(", ") + ".");
+  }
+
+  const gates = placed
+    .filter(x => !["POWER", "BUTTON", "OUTPUT", "BUZZER"].includes(x.type))
+    .sort((a, c) => (a.col - c.col) || (a.row - c.row));
+  for (const g of gates) {
+    parts.push(describeGateOnly(g, pmap) + ".");
+  }
+
+  const outSum = describeOutputsSummary(pmap);
+  if (outSum) parts.push(outSum + ".");
+  return parts.join(" ");
+}
+
+function describeBlockState(b) {
+  const pmap = computePulseMap();
+  const name = getBlockNumberLabel(b);
+  if (!b.powered) return `${name} ohne Strom.`;
+  if (b.type === "POWER") return "Strommodul an.";
+  if (b.type === "BUTTON") {
+    const outSum = describeOutputsSummary(pmap);
+    return `${name} ${anAus(b.state)}.${outSum ? " " + outSum + "." : ""}`;
+  }
+  if (b.type === "OUTPUT" || b.type === "BUZZER") return `${name} ${sigWord(b, "inA", pmap)}.`;
+  return describeGateOnly(b, pmap) + ".";
+}
+
+let bestDeVoice = null;
+const a11yVoiceSel = document.getElementById("a11yVoiceSel");
+function pickBestGermanVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const de = voices.filter(v => (v.lang || "").toLowerCase().startsWith("de"));
+  if (!de.length) return null;
+  const score = (v) => {
+    const n = (v.name || "").toLowerCase();
+    let s = 0;
+    if (n.includes("natural") || n.includes("online") || n.includes("neural")) s += 60;
+    if (n.includes("google")) s += 45;
+    if (n.includes("katja") || n.includes("conrad") || n.includes("amala") || n.includes("florian") || n.includes("seraphina") || n.includes("anna")) s += 30;
+    if (n.includes("hedda") || n.includes("stefan")) s -= 10;
+    if ((v.lang || "").toLowerCase() === "de-de") s += 10;
+    return s;
+  };
+  de.sort((a, b) => score(b) - score(a));
+  const savedName = (() => { try { return localStorage.getItem("lb_v2_voice") || ""; } catch (_) { return ""; } })();
+  bestDeVoice = de.find(v => v.name === savedName) || de[0];
+  if (a11yVoiceSel) {
+    a11yVoiceSel.innerHTML = de.map(v =>
+      `<option value="${v.name.replace(/"/g, "&quot;")}" ${v.name === bestDeVoice.name ? "selected" : ""}>${v.name.replace(/Microsoft |Google |Online \(Natural\) /g, "").trim()}</option>`
+    ).join("");
+  }
+  return bestDeVoice;
+}
+if (a11yVoiceSel) {
+  a11yVoiceSel.addEventListener("change", () => {
+    const voices = window.speechSynthesis?.getVoices() || [];
+    const chosen = voices.find(v => v.name === a11yVoiceSel.value);
+    if (chosen) {
+      bestDeVoice = chosen;
+      try { localStorage.setItem("lb_v2_voice", chosen.name); } catch (_) {}
+      announceA11y("Stimme geändert.", true);
+    }
+  });
+}
+if ("speechSynthesis" in window) {
+  pickBestGermanVoice();
+  window.speechSynthesis.onvoiceschanged = pickBestGermanVoice;
+  setTimeout(pickBestGermanVoice, 350);
+}
+
+const a11yCaptionEl = document.getElementById("a11yCaption");
+let a11yCapTimer = null;
+function announceA11y(text, forceSpeak = false) {
+  if (!text) return;
+  if (a11yLiveEl) a11yLiveEl.textContent = text;
+  if (a11yCaptionEl && (a11yState.speech || a11yState.hc)) {
+    a11yCaptionEl.textContent = text;
+    a11yCaptionEl.classList.add("show");
+    clearTimeout(a11yCapTimer);
+    a11yCapTimer = setTimeout(() => a11yCaptionEl.classList.remove("show"), 4200);
+  }
+  if ((a11yState.speech || forceSpeak) && "speechSynthesis" in window) {
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "de-DE";
+      u.rate = 0.98;
+      u.pitch = 1.0;
+      const v = bestDeVoice || pickBestGermanVoice();
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+}
+
+function applyA11y() {
+  document.body.classList.toggle("a11y-hc", a11yState.hc);
+  document.body.classList.toggle("a11y-lg", a11yState.lg);
+  document.body.classList.toggle("a11y-reduce-motion", a11yState.motion);
+  const map = [
+    ["a11yHcBtn", a11yState.hc],
+    ["a11yLgBtn", a11yState.lg],
+    ["a11ySpeechBtn", a11yState.speech],
+    ["a11yMotionBtn", a11yState.motion],
+  ];
+  for (const [id, val] of map) {
+    const btn = document.getElementById(id);
+    if (!btn) continue;
+    btn.classList.toggle("on", val);
+    btn.setAttribute("aria-pressed", val ? "true" : "false");
+    const st = btn.querySelector("[data-st]");
+    if (st) st.textContent = val ? "An" : "Aus";
+  }
+  try { localStorage.setItem("lb_v2_a11y", JSON.stringify(a11yState)); } catch (_) {}
+  if (typeof placed !== "undefined") {
+    for (const b of placed) updateBlockVisuals(b);
+  }
+}
+
+const a11yMenuBtn = document.getElementById("a11yMenuBtn");
+const a11yMenu = document.getElementById("a11yMenu");
+if (a11yMenuBtn && a11yMenu) {
+  a11yMenuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    document.getElementById("toolsMenu")?.classList.remove("open");
+    const open = a11yMenu.classList.toggle("open");
+    a11yMenuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.addEventListener("click", (e) => {
+    if (!a11yMenu.contains(e.target) && e.target !== a11yMenuBtn) {
+      a11yMenu.classList.remove("open");
+      a11yMenuBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+}
+
+document.getElementById("a11yHcBtn")?.addEventListener("click", () => {
+  a11yState.hc = !a11yState.hc; applyA11y();
+  announceA11y(a11yState.hc ? "Farbenblind- und Hochkontrast-Modus aktiviert" : "Hochkontrast-Modus deaktiviert");
+});
+document.getElementById("a11yLgBtn")?.addEventListener("click", () => {
+  a11yState.lg = !a11yState.lg; applyA11y();
+  announceA11y(a11yState.lg ? "Große Schrift aktiviert" : "Normale Schriftgröße");
+});
+document.getElementById("a11ySpeechBtn")?.addEventListener("click", () => {
+  a11yState.speech = !a11yState.speech; applyA11y();
+  if (a11yState.speech) announceA11y("Sprachausgabe aktiviert. Klicke auf einen Baustein, um seinen Zustand vorlesen zu lassen.", true);
+  else if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+});
+document.getElementById("a11yMotionBtn")?.addEventListener("click", () => {
+  a11yState.motion = !a11yState.motion; applyA11y();
+  announceA11y(a11yState.motion ? "Reduzierte Bewegung aktiviert" : "Animationen aktiviert");
+});
+function cleanTextForGermanSpeech(txt) {
+  return String(txt || "")
+    .replace(/\bXNOR\b/g, "Gleichheits-Gatter")
+    .replace(/\bXOR\b/g, "Exklusiv-Oder")
+    .replace(/\bNAND\b/g, "Nicht-Und")
+    .replace(/\bNOR\b/g, "Nicht-Oder")
+    .replace(/\bAND\b/g, "Und")
+    .replace(/\bOR\b/g, "Oder")
+    .replace(/\bNOT\b/g, "Nicht")
+    .replace(/\bPOWER\b/g, "Strommodul")
+    .replace(/\bBEEP\b/g, "Summer")
+    .replace(/\bOUT\b/g, "Ausgangs-Lampe")
+    .replace(/\bIN\b/g, "Knopf")
+    .replace(/\bCLK\b/g, "Taktgeber")
+    .replace(/\bCNT\b/g, "Binärzähler")
+    .replace(/\bMEM\b/g, "Speicher")
+    .replace(/\bSPLIT\b/g, "Verteiler")
+    .replace(/\bHA\b/g, "Halbaddierer")
+    .replace(/→/g, " zu ")
+    .replace(/×/g, " mal ");
+}
+
+function readCurrentMission(force = true) {
+  const m = MISSIONS[missionIdx];
+  if (!m) return;
+  const txt = cleanTextForGermanSpeech(`Aufgabe: ${m.title}. ${m.desc} ${m.why || ""}`);
+  announceA11y(txt, force);
+}
+document.getElementById("gameSpeakBtn")?.addEventListener("click", () => readCurrentMission(true));
+
+document.getElementById("a11yReadAllBtn")?.addEventListener("click", () => {
+  a11yMenu?.classList.remove("open");
+  announceA11y(describeWholeCircuit(), true);
+});
+window.addEventListener("keydown", (e) => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA")) return;
+  if ((e.key === "v" || e.key === "V") && !e.ctrlKey && !e.altKey && !e.metaKey) {
+    announceA11y(describeWholeCircuit(), true);
+  }
+});
+
+// Beim Anklicken eines Bausteins im Inventar (Palette) im Vorlesemodus sofort vorlesen
+paletteEl.addEventListener("pointerdown", (e) => {
+  if (!a11yState.speech) return;
+  const item = e.target.closest(".pal-item");
+  if (!item) return;
+  for (const [type, node] of paletteNodes.entries()) {
+    if (node.item === item) {
+      const def = MODULE_DEFS[type];
+      const rem = def.max - countUsed(type);
+      const name = DE_GATE_NAMES[type] || def.label;
+      const expl = DE_PALETTE_EXPLAIN[type] || def.formula;
+      const msg = rem > 0
+        ? `${name}: ${expl} ${rem} frei.`
+        : `${name}: alle verbaut.`;
+      announceA11y(msg);
+      break;
+    }
+  }
+});
+
+// Beim Anklicken eines Bausteins auf dem Board im Vorlesemodus automatisch vorlesen
+gridEl.addEventListener("click", (e) => {
+  if (!a11yState.speech) return;
+  const blkEl = e.target.closest(".block");
+  if (!blkEl) return;
+  for (const b of placed) {
+    const entry = blockNodes.get(b.id);
+    if (entry && entry.el === blkEl) {
+      setTimeout(() => announceA11y(describeBlockState(b)), 40);
+      break;
+    }
+  }
+});
+
+applyA11y();
 </script>
 </body>
 </html>
