@@ -30,12 +30,13 @@
   header {
     background: var(--panel);
     border-bottom: 1px solid var(--border);
-    padding: 0 20px;
-    height: 54px;
+    padding: 8px 18px;
+    min-height: 54px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
     position: sticky;
     top: 0;
     z-index: 100;
@@ -66,7 +67,21 @@
   .filter-tab:hover { color: var(--text); }
   .filter-tab.active { background: var(--surface-hover); color: var(--text); }
 
-  .hdr-actions { display: flex; gap: 8px; align-items: center; }
+  .hdr-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+  .search-input {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 9px;
+    font-size: 12px;
+    width: 155px;
+    font-family: inherit;
+    outline: none;
+  }
+  .search-input:focus { border-color: #4b5563; }
+  .search-input::placeholder { color: #64748b; }
+
   .progress-pill {
     background: var(--bg);
     border: 1px solid var(--border);
@@ -89,20 +104,22 @@
     font-family: inherit;
   }
   button:hover { background: var(--surface-hover); border-color: #3f4859; }
-  button.active { border-color: var(--accent); color: #fff; background: rgba(234,88,12,0.14); }
+  button.active { border-color: var(--accent); color: #fff; background: rgba(234,88,12,0.16); }
+  button.ghost-sm { padding: 3px 7px; font-size: 11px; color: var(--muted); }
+  button.ghost-sm:hover { color: var(--text); }
 
   main {
-    max-width: 1280px;
+    max-width: 1300px;
     margin: 0 auto;
-    padding: 18px 20px 40px;
+    padding: 16px 18px 42px;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 14px;
   }
 
   .info-strip {
     display: grid;
-    grid-template-columns: 1.3fr 1fr;
+    grid-template-columns: 1.25fr 1fr;
     gap: 12px;
   }
   .info-box {
@@ -120,10 +137,115 @@
     letter-spacing: 0.06em;
     color: var(--muted);
     margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
   }
-  .legend-row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
-  .swatch { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 11.5px; }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+  .swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 11.5px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .swatch:hover { border-color: #475569; background: var(--surface); }
+  .swatch.active { border-color: currentColor; background: rgba(255,255,255,0.08); box-shadow: 0 0 0 1px currentColor inset; }
   .dot { width: 12px; height: 3.5px; border-radius: 2px; display: inline-block; }
+
+  /* Aufklappbare Werkbank-Leisten (Rest-Stückliste & Widerstands-Farbcode) */
+  .tools-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tools-left { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .drawer {
+    display: none;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12px;
+  }
+  .drawer.open { display: block; }
+  .bom-summary-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .bom-sum-chip {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-size: 11.5px;
+    font-family: ui-monospace, Consolas, monospace;
+    color: #e2e8f0;
+  }
+  .bom-sum-chip strong { color: #fde047; }
+
+  .res-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .res-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .res-val { font-weight: 700; font-size: 12px; color: #fde047; font-family: ui-monospace, Consolas, monospace; }
+  .res-use { font-size: 10.5px; color: var(--muted); }
+  .res-body {
+    width: 68px;
+    height: 18px;
+    border-radius: 4px;
+    background: #d6b68a;
+    border: 1px solid #9c7c52;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    padding: 0 5px;
+    flex-shrink: 0;
+  }
+  .res-body.metal { background: #60a5fa; border-color: #3b82f6; }
+  .band { width: 5px; height: 100%; }
+
+  /* Net-Highlight: beim Klick auf eine Kabelfarbe in der Legende */
+  body[data-hl-net] .schem svg polyline,
+  body[data-hl-net] .schem svg circle[data-net],
+  body[data-hl-net] .zoom-svg svg polyline,
+  body[data-hl-net] .zoom-svg svg circle[data-net] {
+    opacity: 0.14;
+    transition: opacity 0.15s;
+  }
+  body[data-hl-net="vcc"]  svg [data-net="vcc"],
+  body[data-hl-net="gnd"]  svg [data-net="gnd"],
+  body[data-hl-net="inA"]  svg [data-net="inA"],
+  body[data-hl-net="inB"]  svg [data-net="inB"],
+  body[data-hl-net="out"]  svg [data-net="out"],
+  body[data-hl-net="int"]  svg [data-net="int"] {
+    opacity: 1 !important;
+    filter: drop-shadow(0 0 3px currentColor);
+  }
 
   .sec-title {
     font-size: 11px;
@@ -133,7 +255,7 @@
     color: var(--muted);
     border-bottom: 1px solid var(--border);
     padding-bottom: 6px;
-    margin: 6px 0 0;
+    margin: 4px 0 0;
   }
   .grid {
     display: grid;
@@ -154,7 +276,14 @@
   .card.done { border-color: rgba(34,197,94,0.45); background: #121c17; }
   .card.hidden { display: none; }
   .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .card-title { font-size: 14px; font-weight: 650; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .card-title { font-size: 14px; font-weight: 650; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .card-controls { display: flex; align-items: center; gap: 8px; }
+  .order-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #94a3b8;
+    font-family: ui-monospace, Consolas, monospace;
+  }
   .qty-badge {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -176,6 +305,10 @@
     font-family: ui-monospace, Consolas, monospace;
   }
   .tag.warn { border-color: rgba(239,68,68,0.5); color: #fca5a5; background: rgba(239,68,68,0.1); }
+  .tag.diff-easy { border-color: rgba(34,197,94,0.35); color: #86efac; }
+  .tag.diff-med  { border-color: rgba(234,179,8,0.35); color: #fde047; }
+  .tag.diff-pro  { border-color: rgba(249,115,22,0.45); color: #fdba74; }
+
   .check-lbl { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
   .card.done .check-lbl { color: var(--ok); }
   .check-lbl input { width: 15px; height: 15px; accent-color: var(--ok); cursor: pointer; }
@@ -197,6 +330,25 @@
     font-size: 10px;
     color: #64748b;
     pointer-events: none;
+  }
+  .ic-mode-badge {
+    position: absolute;
+    left: 8px;
+    top: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 2;
+    color: #fdba74;
+    background: rgba(234, 88, 12, 0.16);
+    border: 1px solid rgba(249, 115, 22, 0.45);
+  }
+  .ic-mode-badge.normal {
+    color: #94a3b8;
+    background: rgba(148, 163, 184, 0.08);
+    border-color: rgba(148, 163, 184, 0.25);
   }
 
   .bom-row {
@@ -223,6 +375,32 @@
     border-radius: 4px;
   }
   .note.warn { border-left-color: var(--warn); color: #fecaca; background: rgba(239,68,68,0.08); }
+  .test-tip {
+    font-size: 11.2px;
+    color: #a7f3d0;
+    background: rgba(16, 185, 129, 0.07);
+    border: 1px solid rgba(16, 185, 129, 0.22);
+    border-radius: 5px;
+    padding: 5px 9px;
+  }
+  .test-tip strong { color: #34d399; }
+
+  .user-note-row {
+    display: none;
+    gap: 6px;
+    align-items: center;
+  }
+  .user-note-row.open { display: flex; }
+  .user-note-input {
+    flex: 1;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-size: 11.5px;
+    font-family: inherit;
+  }
   code { background: var(--surface); border: 1px solid var(--border); padding: 1px 4px; border-radius: 4px; font-size: 11px; color: #fde047; }
 
   /* Lightbox Zoom */
@@ -234,26 +412,29 @@
     z-index: 9999;
     align-items: center;
     justify-content: center;
-    padding: 24px;
+    padding: 20px;
   }
   .zoom-bg.open { display: flex; }
   .zoom-box {
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 10px;
-    max-width: 1080px;
+    max-width: 1100px;
     width: 100%;
-    padding: 16px 18px;
+    max-height: 94vh;
+    overflow-y: auto;
+    padding: 15px 18px;
     display: flex;
     flex-direction: column;
     gap: 10px;
   }
-  .zoom-head { display: flex; justify-content: space-between; align-items: center; }
-  .zoom-svg { background: #0a0d13; border: 1px solid #202632; border-radius: 8px; padding: 10px; }
+  .zoom-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .zoom-head-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .zoom-svg { background: #0a0d13; border: 1px solid #202632; border-radius: 8px; padding: 10px; position: relative; }
   .zoom-svg svg { width: 100%; height: auto; display: block; }
 
   @media (max-width: 860px) { .info-strip { grid-template-columns: 1fr; } }
-  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } header { height: auto; padding: 10px 14px; flex-wrap: wrap; } }
+  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } header { height: auto; padding: 10px 14px; } }
   @page {
     size: A4 portrait;
     margin: 10mm 12mm;
@@ -261,82 +442,47 @@
   @media print {
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     body { background: #fff !important; color: #0f172a !important; font-size: 11px; }
-    header {
-      position: static;
-      background: #fff !important;
-      border-bottom: 1.5px solid #0f172a;
-      height: auto;
-      padding: 0 0 8px 0;
-      margin-bottom: 8px;
-    }
-    h1 { font-size: 16px; color: #0f172a; }
-    .brand-sub { color: #475569; }
-    .filter-tabs, button, .zoom-hint, .zoom-bg { display: none !important; }
-    .progress-pill { background: #fff; border: 1px solid #94a3b8; color: #0f172a; }
-
-    main { max-width: none; padding: 0; gap: 10px; }
-    .info-strip { grid-template-columns: 1fr 1fr; gap: 8px; break-inside: avoid; }
-    .info-box { background: #f8fafc !important; border: 1px solid #cbd5e1; color: #1e293b !important; padding: 8px 10px; font-size: 10.5px; }
-    .info-box-title { color: #334155; }
-    .swatch { font-size: 10.5px; }
-
-    .sec-title {
-      color: #0f172a;
-      border-bottom: 1.5px solid #334155;
-      font-size: 11px;
-      margin-top: 8px;
-      padding-bottom: 3px;
-      break-after: avoid;
-      page-break-after: avoid;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr !important;
-      gap: 10px;
-    }
+    header, .zoom-bg, .zoom-hint, .tools-bar, .drawer, .user-note-row, .card-controls button { display: none !important; }
+    main { padding: 0 !important; max-width: none !important; gap: 10px !important; }
+    .info-strip { grid-template-columns: 1.2fr 1fr !important; gap: 8px !important; }
+    .info-box { background: #f8fafc !important; border: 1px solid #cbd5e1 !important; color: #1e293b !important; padding: 7px 10px !important; font-size: 10px !important; }
+    .info-box-title { color: #334155 !important; }
+    .swatch { background: #fff !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+    .sec-title { color: #0f172a !important; border-bottom: 1.5px solid #94a3b8 !important; font-size: 11px !important; break-after: avoid; }
+    .grid { grid-template-columns: 1fr !important; gap: 10px !important; }
     .card {
       background: #fff !important;
-      border: 1.2px solid #94a3b8 !important;
-      color: #0f172a !important;
-      padding: 9px 12px;
-      gap: 6px;
-      break-inside: avoid;
-      page-break-inside: avoid;
+      border: 1px solid #94a3b8 !important;
+      padding: 9px 11px !important;
+      gap: 6px !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
     }
     .card.done { background: #f0fdf4 !important; border-color: #16a34a !important; }
-    .card-title { font-size: 12.5px; color: #0f172a; }
-    .qty-badge { background: #f1f5f9; border-color: #94a3b8; color: #0f172a; }
-    .tag { background: #f8fafc; border-color: #cbd5e1; color: #334155; }
-    .tag.warn { background: #fef2f2; border-color: #dc2626; color: #b91c1c; }
-    .check-lbl { color: #334155 !important; font-size: 11px; }
-    .bom-chip { background: #f8fafc; border-color: #cbd5e1; color: #1e293b; font-size: 10px; }
-    .note { background: #f8fafc !important; border-left: 3px solid #475569; color: #1e293b !important; font-size: 10.8px; padding: 5px 8px; }
-    .note.warn { background: #fef2f2 !important; border-left-color: #dc2626; color: #991b1b !important; }
-    code { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
-
-    /* Druckfreundliche SVG-Schaltpläne: weißer Hintergrund + dunkle, kontraststarke Linien & Texte! */
-    .schem {
-      background: #ffffff !important;
-      border: 1px solid #cbd5e1 !important;
-      padding: 4px 6px;
-    }
-    .schem svg { max-height: 76mm; width: 100%; }
-    .schem svg rect[fill="#171e2b"],
+    .card-title { color: #0f172a !important; font-size: 12.5px !important; }
+    .qty-badge, .tag, .bom-chip { background: #f1f5f9 !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+    .tag.warn { background: #fee2e2 !important; border-color: #dc2626 !important; color: #991b1b !important; }
+    .note { background: #f8fafc !important; color: #1e293b !important; border-left: 3px solid #64748b !important; font-size: 10.5px !important; }
+    .note.warn { background: #fef2f2 !important; color: #991b1b !important; border-left-color: #dc2626 !important; }
+    .test-tip { background: #ecfdf5 !important; color: #065f46 !important; border-color: #6ee7b7 !important; font-size: 10px !important; }
+    .test-tip strong { color: #047857 !important; }
+    .check-lbl { color: #334155 !important; }
+    .ic-mode-badge { background: #fff7ed !important; color: #c2410c !important; border-color: #fb923c !important; }
+    .schem { background: #fff !important; border: 1px solid #cbd5e1 !important; padding: 4px !important; }
     .schem svg rect[fill="#131822"],
+    .schem svg rect[fill="#171e2b"],
     .schem svg rect[fill="#171d27"],
     .schem svg rect[fill="#2c1416"],
     .schem svg rect[fill="#2a1625"],
-    .schem svg circle[fill="#171e2b"] {
-      fill: #f8fafc !important;
-    }
-    .schem svg path[fill="#0a0d13"] { fill: #ffffff !important; }
+    .schem svg rect[fill="#12161f"] { fill: #f8fafc !important; stroke: #334155 !important; }
+    .schem svg path[fill="#0a0d13"] { fill: #fff !important; stroke: #334155 !important; }
     .schem svg text[fill="#fff"],
-    .schem svg text[fill="#cbd5e1"],
-    .schem svg text[fill="#fde047"],
-    .schem svg text[fill="#fbcfe8"] { fill: #0f172a !important; }
+    .schem svg text[fill="#cbd5e1"] { fill: #0f172a !important; }
     .schem svg text[fill="#94a3b8"] { fill: #475569 !important; }
-    .schem svg text[fill="#fca5a5"] { fill: #b91c1c !important; }
+    .schem svg text[fill="#fde047"] { fill: #a16207 !important; }
     .schem svg text[fill="#7dd3fc"] { fill: #0369a1 !important; }
+    .schem svg text[fill="#fca5a5"],
+    .schem svg text[fill="#f87171"] { fill: #b91c1c !important; }
     .schem svg text[fill="#4ade80"] { fill: #15803d !important; }
     .schem svg text[fill="#fb923c"] { fill: #c2410c !important; }
     .schem svg tspan[fill="#94a3b8"] { fill: #475569 !important; }
@@ -356,7 +502,7 @@
 <header>
   <div class="brand">
     <h1>Logic-Blocks V2.0</h1>
-    <span class="brand-sub">Schaltpläne &amp; Lötplan (18 Module · 25/25 Pogo-Pins)</span>
+    <span class="brand-sub">Schaltpläne &amp; Lötplan (18 Module)</span>
   </div>
 
   <div class="filter-tabs" id="filterTabs">
@@ -367,6 +513,8 @@
   </div>
 
   <div class="hdr-actions">
+    <input type="search" id="searchInput" class="search-input" placeholder="Suchen (z. B. 74HC00, 1k)…" />
+    <button id="icFlipBtn" title="Nur das IC horizontal spiegeln (Dead-Bug: Pin 1 rechts ↔ Normal: Pin 1 links). Female bleibt immer links, Male rechts! Taste: M">⇄ IC: Dead-Bug (Pin 1 rechts)</button>
     <button id="openOnlyBtn" title="Nur noch nicht gelötete Module zeigen">Nur offene</button>
     <span class="progress-pill" id="progPill">Gelötet: 0 / 18</span>
     <button onclick="window.print()">PDF drucken</button>
@@ -376,20 +524,69 @@
 <main>
   <div class="info-strip">
     <div class="info-box">
-      <div class="info-box-title">Kabelfarben in allen Schaltplänen</div>
-      <div class="legend-row">
-        <span class="swatch" style="color:#ef4444"><span class="dot" style="background:#ef4444"></span> +5V (Pin 1)</span>
-        <span class="swatch" style="color:#38bdf8"><span class="dot" style="background:#38bdf8"></span> GND (Pin 3)</span>
-        <span class="swatch" style="color:#facc15"><span class="dot" style="background:#facc15"></span> Eingang A / S / CLK</span>
-        <span class="swatch" style="color:#fb923c"><span class="dot" style="background:#fb923c"></span> Eingang B / R</span>
-        <span class="swatch" style="color:#4ade80"><span class="dot" style="background:#4ade80"></span> Ausgang Q / S / Q0</span>
-        <span class="swatch" style="color:#c084fc"><span class="dot" style="background:#c084fc"></span> Intern / C / Q1</span>
+      <div class="info-box-title">
+        <span>Kabelfarben (Klick = Netz hervorheben)</span>
+        <button id="clearNetBtn" class="ghost-sm" style="display:none;">Alle zeigen</button>
+      </div>
+      <div class="legend-row" id="legendRow">
+        <span class="swatch" data-net="vcc" style="color:#ef4444"><span class="dot" style="background:#ef4444"></span> +5V (Pin 1)</span>
+        <span class="swatch" data-net="gnd" style="color:#38bdf8"><span class="dot" style="background:#38bdf8"></span> GND (Pin 3)</span>
+        <span class="swatch" data-net="inA" style="color:#facc15"><span class="dot" style="background:#facc15"></span> Eingang A / S / CLK</span>
+        <span class="swatch" data-net="inB" style="color:#fb923c"><span class="dot" style="background:#fb923c"></span> Eingang B / R</span>
+        <span class="swatch" data-net="out" style="color:#4ade80"><span class="dot" style="background:#4ade80"></span> Ausgang Q / S / Q0</span>
+        <span class="swatch" data-net="int" style="color:#c084fc"><span class="dot" style="background:#c084fc"></span> Intern / C / Q1</span>
       </div>
     </div>
     <div class="info-box">
-      <div class="info-box-title">Wichtige Praxis-Hinweise (Dead-Bug DIP-14 &amp; THT-Elkos)</div>
-      <strong>Achtung Dead-Bug (IC umgedreht im Halter, Kerbe oben beim L-Bügel, Pins zeigen zu dir):</strong> Links &amp; rechts sind gespiegelt → <strong>Pin 1 = oben RECHTS</strong> (1→7 rechts runter, Pin 7 GND = unten RECHTS) · <strong>Pin 14 (+5V) = oben LINKS</strong> (8→14 links hoch). Immer nach den Pin-Nummern löten!<br/>
-      Schwarze THT-Elkos immer <strong>flach liegend</strong> neben die Halterung (<strong>weißer Minus-Streifen − an GND</strong>, längeres Bein + an +5V). Klick auf jeden Plan = Zoom.
+      <div class="info-box-title">Praxis-Hinweise (Dead-Bug DIP-14 &amp; THT-Elkos)</div>
+      <strong>Female ist immer LINKS (−X), Male immer RECHTS (+X).</strong> Mit <strong>⇄ IC-Ansicht (Taste M)</strong> spiegelst du <em>nur</em> die DIP-14-ICs: im <strong>Dead-Bug-Modus</strong> (Beine zeigen zu dir, Kerbe oben) ist <strong>Pin 1 oben RECHTS</strong> und <strong>Pin 14 oben LINKS</strong>.<br/>
+      Schwarze THT-Elkos immer <strong>flach liegend</strong> (<strong>10 µF</strong> pro IC an VCC/GND, <strong>10–100 µF</strong> bei POWER; weißer Minus-Streifen − an GND).
+    </div>
+  </div>
+
+  <div class="tools-bar">
+    <div class="tools-left">
+      <button id="bomDrawerBtn">Rest-Stückliste (noch offen)</button>
+      <button id="resDrawerBtn">Widerstands-Farbcodes</button>
+      <button id="sortOrderBtn" title="Nach empfohlener Löt-Reihenfolge (leicht → komplex) sortieren">Sortierung: Kategorien</button>
+    </div>
+    <button id="resetProgressBtn" class="ghost-sm" title="Alle Häkchen zurücksetzen">Fortschritt zurücksetzen</button>
+  </div>
+
+  <div class="drawer" id="bomDrawer">
+    <div class="info-box-title" style="margin-bottom:2px;">
+      <span id="bomDrawerTitle">Noch benötigte Bauteile für offene Module</span>
+      <span style="font-weight:500;text-transform:none;letter-spacing:0;">Aktualisiert sich automatisch beim Abhaken</span>
+    </div>
+    <div class="bom-summary-grid" id="bomSummaryGrid"></div>
+  </div>
+
+  <div class="drawer" id="resDrawer">
+    <div class="info-box-title" style="margin-bottom:2px;">
+      <span>Widerstands-Farbcode Spickzettel (4-Ring Kohle / 5-Ring Metall)</span>
+      <span style="font-weight:500;text-transform:none;letter-spacing:0;">Alle Werte der 18 Module</span>
+    </div>
+    <div class="res-grid">
+      <div class="res-card">
+        <div><div class="res-val">270 / 330 Ω</div><div class="res-use">POWER ON-LED (grün) · 4-Ring: Rot-Viol-Br / Or-Or-Br</div></div>
+        <div class="res-body"><span class="band" style="background:#f97316"></span><span class="band" style="background:#f97316"></span><span class="band" style="background:#92400e"></span><span class="band" style="background:#eab308"></span></div>
+      </div>
+      <div class="res-card">
+        <div><div class="res-val">510 Ω</div><div class="res-use">OUTPUT Flat-LED · 4-Ring: Grün-Braun-Braun</div></div>
+        <div class="res-body"><span class="band" style="background:#16a34a"></span><span class="band" style="background:#92400e"></span><span class="band" style="background:#92400e"></span><span class="band" style="background:#eab308"></span></div>
+      </div>
+      <div class="res-card">
+        <div><div class="res-val">1 kΩ</div><div class="res-use">74LS86 / 74LS90 Pull-Down &amp; Buzzer · Br-Schw-Rot</div></div>
+        <div class="res-body"><span class="band" style="background:#92400e"></span><span class="band" style="background:#111827"></span><span class="band" style="background:#dc2626"></span><span class="band" style="background:#eab308"></span></div>
+      </div>
+      <div class="res-card">
+        <div><div class="res-val">10 kΩ</div><div class="res-use">74HC Pull-Down &amp; POWER SIG · Br-Schw-Orange</div></div>
+        <div class="res-body"><span class="band" style="background:#92400e"></span><span class="band" style="background:#111827"></span><span class="band" style="background:#f97316"></span><span class="band" style="background:#eab308"></span></div>
+      </div>
+      <div class="res-card">
+        <div><div class="res-val">100 kΩ</div><div class="res-use">CLOCK 1 Hz Taktgeber · Br-Schw-Gelb</div></div>
+        <div class="res-body"><span class="band" style="background:#92400e"></span><span class="band" style="background:#111827"></span><span class="band" style="background:#facc15"></span><span class="band" style="background:#eab308"></span></div>
+      </div>
     </div>
   </div>
 
@@ -407,16 +604,27 @@
     <div class="sec-title">3. Computer- &amp; Spezial-Module (4 Module: HA, CNT, MEM, SPLIT)</div>
     <div class="grid" id="secSpec" style="margin-top:10px;"></div>
   </div>
+
+  <div class="sec-wrap" data-sec="secFlat" style="display:none;">
+    <div class="sec-title">Empfohlene Löt-Reihenfolge (von einfach #1 bis komplex #14)</div>
+    <div class="grid" id="secFlat" style="margin-top:10px;"></div>
+  </div>
 </main>
 
 <div class="zoom-bg" id="zoomBg">
   <div class="zoom-box">
     <div class="zoom-head">
       <strong id="zoomTitle" style="font-size:14px;"></strong>
-      <button id="zoomCloseBtn">Schließen (Esc)</button>
+      <div class="zoom-head-actions">
+        <button id="zoomPrevBtn" title="Vorheriges Modul (←)">←</button>
+        <button id="zoomNextBtn" title="Nächstes Modul (→)">→</button>
+        <button id="zoomFlipBtn" title="Nur das IC spiegeln (Taste M)">⇄ IC: Dead-Bug</button>
+        <button id="zoomCloseBtn">Schließen (Esc)</button>
+      </div>
     </div>
     <div class="zoom-svg" id="zoomSvg"></div>
     <div id="zoomNote" class="note"></div>
+    <div id="zoomTest" class="test-tip"></div>
   </div>
 </div>
 
@@ -426,17 +634,28 @@ const C = {
   out: "#4ade80", int1: "#c084fc", int2: "#f472b6", int3: "#2dd4bf"
 };
 
+function netOf(col) {
+  if (col === C.vcc) return "vcc";
+  if (col === C.gnd) return "gnd";
+  if (col === C.inA) return "inA";
+  if (col === C.inB) return "inB";
+  if (col === C.out) return "out";
+  return "int";
+}
+
 function wire(pts, col, w = 2.3, dash = "") {
   const s = pts.map(p => p.join(",")).join(" ");
-  return `<polyline points="${s}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${dash ? `stroke-dasharray="${dash}"` : ""}/>`;
+  return `<polyline data-net="${netOf(col)}" points="${s}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${dash ? `stroke-dasharray="${dash}"` : ""}/>`;
 }
 function dot(x, y, col) {
-  return `<circle cx="${x}" cy="${y}" r="3.4" fill="${col}"/>`;
+  return `<circle data-net="${netOf(col)}" cx="${x}" cy="${y}" r="3.4" fill="${col}"/>`;
 }
-function resistorV(x, y, val, col = "#94a3b8") {
+function resistorV(x, y, val, col = "#94a3b8", labelLeft = false) {
+  const tx = labelLeft ? x - 9 : x + 9;
+  const anchor = labelLeft ? ' text-anchor="end"' : "";
   return `
     <rect x="${x-5.5}" y="${y-12}" width="11" height="24" rx="2" fill="#171d27" stroke="${col}" stroke-width="1.5"/>
-    <text x="${x+9}" y="${y+3.5}" fill="#fde047" font-size="9" font-weight="700" font-family="ui-monospace,Consolas,monospace">${val}</text>
+    <text x="${tx}" y="${y+3.5}" fill="#fde047" font-size="9" font-weight="700"${anchor} font-family="ui-monospace,Consolas,monospace">${val}</text>
   `;
 }
 function resistorH(x, y, val, col = "#94a3b8") {
@@ -446,13 +665,15 @@ function resistorH(x, y, val, col = "#94a3b8") {
   `;
 }
 // Schwarzer THT-Elko (gepolt: + oben rot, weißer Minus-Streifen unten blau!)
-function elkoV(x, y, val = "Elko") {
+function elkoV(x, y, val = "10µF", labelLeft = false) {
+  const tx = labelLeft ? x - 11 : x + 11;
+  const anchor = labelLeft ? ' text-anchor="end"' : "";
   return `
     <rect x="${x-8}" y="${y-11}" width="16" height="22" rx="3" fill="#12161f" stroke="#94a3b8" stroke-width="1.5"/>
     <rect x="${x-7.5}" y="${y+5}" width="15" height="5" rx="1" fill="#e2e8f0"/>
     <text x="${x}" y="${y-2}" fill="#f87171" font-size="9" font-weight="800" text-anchor="middle">+</text>
     <text x="${x}" y="${y+9.5}" fill="#0f172a" font-size="8" font-weight="900" text-anchor="middle">−</text>
-    <text x="${x+12}" y="${y+3}" fill="#7dd3fc" font-size="9" font-weight="700" font-family="ui-monospace,Consolas,monospace">${val}</text>
+    <text x="${tx}" y="${y+3}" fill="#7dd3fc" font-size="9" font-weight="700"${anchor} font-family="ui-monospace,Consolas,monospace">${val}</text>
   `;
 }
 function ledSymbol(x, y, col, label) {
@@ -464,6 +685,7 @@ function ledSymbol(x, y, col, label) {
   `;
 }
 
+// Female ist IMMER links (-X), Male IMMER rechts (+X)!
 function makePogo(x, y, label, side) {
   const px = side === "F" ? x + 56 : x;
   const svg = `
@@ -481,14 +703,17 @@ function makePogo(x, y, label, side) {
   return { svg, vcc: [px, y+13], sig: [px, y+29], gnd: [px, y+45] };
 }
 
-// DIP-14 IC mit optionalen Pin-Funktionsnamen (z. B. {1:"A", 2:"B", 3:"Q", 7:"GND", 14:"VCC"})
-function makeDIP14(x, y, name, sub, pinLabels = {}) {
+// DIP-14 IC:
+// deadBug=false (Normal/Draufsicht): Pin 1..7 LINKS, Pin 14..8 RECHTS, Pin-1-Punkt oben LINKS
+// deadBug=true  (Dead-Bug im Halter): Pin 1..7 RECHTS, Pin 14..8 LINKS, Pin-1-Punkt oben RECHTS
+function makeDIP14(x, y, name, sub, pinLabels = {}, deadBug = false) {
   const w = 104, h = 154;
   const p = {};
   let pinsSvg = "";
   for (let i = 0; i < 7; i++) {
     const py = y + 17 + i * 20;
-    const pL = i + 1, pR = 14 - i;
+    const pL = deadBug ? (14 - i) : (i + 1);
+    const pR = deadBug ? (i + 1)  : (14 - i);
     p[pL] = [x - 10, py];
     p[pR] = [x + w + 10, py];
     const lblL = pinLabels[pL] ? ` ${pinLabels[pL]}` : "";
@@ -500,13 +725,18 @@ function makeDIP14(x, y, name, sub, pinLabels = {}) {
       <text x="${x+w-5}" y="${py+3.5}" fill="#cbd5e1" font-size="8.5" font-weight="700" text-anchor="end" font-family="ui-monospace,Consolas,monospace"><tspan fill="#94a3b8" font-weight="500">${lblR}</tspan>${pR}</text>
     `;
   }
+  const pin1DotX = deadBug ? (x + w - 12) : (x + 12);
+  const modeTag = deadBug
+    ? `<text x="${x+w/2}" y="${y+106}" fill="#f59e0b" font-size="7.5" font-weight="700" text-anchor="middle" letter-spacing="0.06em">DEAD-BUG ↑</text>`
+    : "";
   const svg = `
     <g>
-      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#171e2b" stroke="#64748b" stroke-width="1.8"/>
-      <path d="M ${x+w/2-9} ${y} A 9 9 0 0 0 ${x+w/2+9} ${y}" fill="#0a0d13" stroke="#64748b" stroke-width="1.8"/>
-      <circle cx="${x+12}" cy="${y+10}" r="2.8" fill="#f59e0b"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#171e2b" stroke="${deadBug ? '#ea580c' : '#64748b'}" stroke-width="1.8"/>
+      <path d="M ${x+w/2-9} ${y} A 9 9 0 0 0 ${x+w/2+9} ${y}" fill="#0a0d13" stroke="${deadBug ? '#ea580c' : '#64748b'}" stroke-width="1.8"/>
+      <circle cx="${pin1DotX}" cy="${y+10}" r="2.8" fill="#f59e0b"/>
       <text x="${x+w/2}" y="${y+74}" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">${name}</text>
       <text x="${x+w/2}" y="${y+89}" fill="#94a3b8" font-size="9" font-weight="600" text-anchor="middle">${sub}</text>
+      ${modeTag}
       ${pinsSvg}
     </g>
   `;
@@ -514,7 +744,7 @@ function makeDIP14(x, y, name, sub, pinLabels = {}) {
 }
 
 // ============================================================================
-// VERBESSERTE SCHEMATIK-BUILDER (ALLE 18 MODULE, INKL. THT-ELKOS, ON-LED, RESET)
+// SCHEMATIK-BUILDER (ALLE 18 MODULE · NUR-IC-SPIEGELUNG + 10µF ELKOS ÜBERALL)
 // ============================================================================
 function schemPower() {
   const m = makePogo(524, 68, "MALE (+X)", "M");
@@ -522,19 +752,15 @@ function schemPower() {
     <rect x="20" y="54" width="124" height="86" rx="8" fill="#171e2b" stroke="#eab308" stroke-width="1.8"/>
     <text x="82" y="90" fill="#fff" font-size="12.5" font-weight="700" text-anchor="middle">USB-C Breakout</text>
     <text x="82" y="108" fill="#94a3b8" font-size="9.5" text-anchor="middle">5 V Powerbank / Netzteil</text>
-    <!-- +5V & GND Bus -->
     ${wire([[144, 81], m.vcc], C.vcc, 3)}
     ${wire([[144, 113], m.gnd], C.gnd, 3)}
-    <!-- Schwarzer THT-Elko (10-100uF) -->
     ${wire([[222, 81], [222, 113]], C.vcc, 2)} ${dot(222, 81, C.vcc)} ${dot(222, 113, C.gnd)}
     ${elkoV(222, 97, "10–100µF")}
-    <!-- Grüne Power-ON-LED (optional, oben rechts 3.2mm Lichtloch) -->
     ${wire([[332, 81], [332, 36], [362, 36]], C.vcc, 2)} ${dot(332, 81, C.vcc)}
     ${resistorH(378, 36, "270–330Ω")}
     ${wire([[394, 36], [420, 36]], C.vcc, 2)}
     ${ledSymbol(436, 36, "#22c55e", "ON-LED (grün)")}
     ${wire([[452, 36], [472, 36], [472, 113]], C.gnd, 2)} ${dot(472, 113, C.gnd)}
-    <!-- SIG Pull-Down 10kΩ auf GND -->
     ${wire([[352, 97], m.sig], C.inA, 2.2)}
     ${wire([[352, 97], [352, 113]], C.gnd, 2)} ${dot(352, 113, C.gnd)}
     ${resistorH(408, 97, "10kΩ")}
@@ -562,11 +788,13 @@ function schemButton() {
 
 function schemOutput() {
   const f = makePogo(20, 58, "FEMALE (-X)", "F");
-  return `<svg viewBox="0 0 600 172">
-    ${wire([f.sig, [185, 87]], C.inA, 2.8)}
-    ${resistorH(202, 87, "510 Ω")}
-    ${wire([[218, 87], [344, 87]], C.inA, 2.8)}
-    ${ledSymbol(360, 87, "#ef4444", "5mm Flat-LED (+ lang | − kurz)")}
+  return `<svg viewBox="0 0 600 175">
+    ${wire([f.sig, [202, 87]], C.out, 2.8)}
+    ${resistorH(217, 87, "510Ω")}
+    ${wire([[232, 87], [344, 87]], C.out, 2.8)}
+    ${ledSymbol(360, 87, "#ef4444", "5-mm Flat-LED (rot)")}
+    <text x="318" y="81" fill="#fde047" font-size="11" font-weight="700">+ (lang)</text>
+    <text x="394" y="81" fill="#7dd3fc" font-size="11" font-weight="700">− (kurz)</text>
     ${wire([[376, 87], [460, 87], [460, 146], [116, 146], [116, 103], f.gnd], C.gnd, 2.8)}
     ${f.svg}
   </svg>`;
@@ -574,14 +802,13 @@ function schemOutput() {
 
 function schemBuzzer() {
   const f = makePogo(20, 58, "FEMALE (-X)", "F");
-  return `<svg viewBox="0 0 600 172">
-    ${wire([f.sig, [185, 87]], C.inA, 2.8)}
-    ${resistorH(202, 87, "220Ω–1kΩ")}
-    <text x="202" y="109" fill="#94a3b8" font-size="8.5" text-anchor="middle">Dämpfung (Ton)</text>
-    ${wire([[218, 87], [330, 87]], C.inA, 2.8)}
-    <circle cx="366" cy="87" r="34" fill="#171e2b" stroke="#ea580c" stroke-width="2.2"/>
-    <text x="366" y="84" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">PIEZO</text>
-    <text x="366" y="99" fill="#fb923c" font-size="9.5" font-weight="600" text-anchor="middle">aktiv (+ / −)</text>
+  return `<svg viewBox="0 0 600 175">
+    ${wire([f.sig, [202, 87]], C.out, 2.8)}
+    ${resistorH(217, 87, "220Ω–1kΩ")}
+    ${wire([[232, 87], [330, 87]], C.out, 2.8)}
+    <circle cx="365" cy="87" r="34" fill="#f9731622" stroke="#f97316" stroke-width="2.2"/>
+    <circle cx="365" cy="87" r="10" fill="#f97316"/>
+    <text x="365" y="138" fill="#fb923c" font-size="10.5" font-weight="700" text-anchor="middle">Aktiver Piezo-Summer (gedämpft)</text>
     <text x="318" y="81" fill="#fde047" font-size="12" font-weight="800">+</text>
     <text x="410" y="81" fill="#7dd3fc" font-size="13" font-weight="800">−</text>
     ${wire([[400, 87], [460, 87], [460, 146], [116, 146], [116, 103], f.gnd], C.gnd, 2.8)}
@@ -589,245 +816,450 @@ function schemBuzzer() {
   </svg>`;
 }
 
-function schemClock() {
+function schemClock(deadBug = false) {
   const f = makePogo(14, 96, "FEMALE (-X)", "F");
   const m = makePogo(530, 96, "MALE (+X)", "M");
-  const ic = makeDIP14(250, 58, "74HC14", "1 Hz Takt", {1:"IN", 2:"OUT", 3:"IN", 4:"CLK", 7:"GND", 14:"VCC"});
+  const ic = makeDIP14(250, 58, "74HC14", "1 Hz Takt", {1:"IN", 2:"OUT", 3:"IN", 4:"CLK", 7:"GND", 14:"VCC"}, deadBug);
   const p = ic.p;
+
+  if (!deadBug) {
+    return `<svg viewBox="0 0 600 264">
+      ${wire([f.vcc, [96, 109], [96, 20], [504, 20], [504, 109], m.vcc], C.vcc, 2.5)}
+      ${wire([[388, 20], [388, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(388, 20, C.vcc)}
+      ${wire([[436, 20], [436, 36]], C.vcc, 2)} ${wire([[436, 58], [436, 238]], C.gnd, 1.8, "3 3")} ${dot(436, 20, C.vcc)} ${dot(436, 238, C.gnd)} ${elkoV(436, 47, "10µF")}
+      ${wire([f.gnd, [96, 141], [96, 238], [504, 238], [504, 141], m.gnd], C.gnd, 2.5)}
+      ${wire([p[7], [220, p[7][1]], [220, 238]], C.gnd, 2.3)} ${dot(220, 238, C.gnd)}
+      ${wire([p[5], [220, p[5][1]], [220, p[7][1]]], C.gnd, 1.6)} ${dot(220, p[5][1], C.gnd)} ${dot(220, p[7][1], C.gnd)}
+      ${wire([p[13], [404, p[13][1]], [404, 238]], C.gnd, 1.6)} ${dot(404, 238, C.gnd)}
+      ${wire([p[11], [404, p[11][1]]], C.gnd, 1.6)} ${dot(404, p[11][1], C.gnd)}
+      ${wire([p[9], [404, p[9][1]]], C.gnd, 1.6)} ${dot(404, p[9][1], C.gnd)}
+      ${wire([p[1], [178, p[1][1]], [178, p[2][1]], p[2]], C.int1, 2.4)}
+      ${resistorV(178, (p[1][1]+p[2][1])/2, "100kΩ", C.int1)}
+      ${wire([[134, p[1][1]], [178, p[1][1]]], C.int1, 2.3)} ${dot(178, p[1][1], C.int1)}
+      ${wire([[134, p[1][1]], [134, 150]], C.int1, 2.3)}
+      ${wire([[134, 172], [134, 238]], C.gnd, 2.3)} ${dot(134, 238, C.gnd)}
+      ${elkoV(134, 161, "10µF")}
+      ${wire([p[2], [226, p[2][1]], [226, p[3][1]], p[3]], C.int2, 2.4)} ${dot(226, p[2][1], C.int2)}
+      ${wire([p[4], [202, p[4][1]], [202, 220], [476, 220], [476, 125], m.sig], C.out, 2.8)}
+      ${ic.svg}${f.svg}${m.svg}
+    </svg>`;
+  }
+
+  // DEAD-BUG (Pin 1..7 RECHTS, Pin 14..8 LINKS; Female links, Male rechts)
   return `<svg viewBox="0 0 600 264">
     ${wire([f.vcc, [96, 109], [96, 20], [504, 20], [504, 109], m.vcc], C.vcc, 2.5)}
-    ${wire([[388, 20], [388, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(388, 20, C.vcc)}
-    ${wire([[436, 20], [436, 36]], C.vcc, 2)} ${wire([[436, 58], [436, 238]], C.gnd, 1.8, "3 3")} ${dot(436, 20, C.vcc)} ${dot(436, 238, C.gnd)} ${elkoV(436, 47, "Elko")}
+    ${wire([[206, 20], [206, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(206, 20, C.vcc)}
+    ${wire([[142, 20], [142, 36]], C.vcc, 2)} ${wire([[142, 58], [142, 238]], C.gnd, 1.8, "3 3")} ${dot(142, 20, C.vcc)} ${dot(142, 238, C.gnd)} ${elkoV(142, 47, "10µF")}
     ${wire([f.gnd, [96, 141], [96, 238], [504, 238], [504, 141], m.gnd], C.gnd, 2.5)}
-    ${wire([p[7], [220, p[7][1]], [220, 238]], C.gnd, 2.3)} ${dot(220, 238, C.gnd)}
-    ${wire([p[5], [220, p[5][1]], [220, p[7][1]]], C.gnd, 1.6)} ${dot(220, p[5][1], C.gnd)} ${dot(220, p[7][1], C.gnd)}
-    ${wire([p[13], [404, p[13][1]], [404, 238]], C.gnd, 1.6)} ${dot(404, 238, C.gnd)}
-    ${wire([p[11], [404, p[11][1]]], C.gnd, 1.6)} ${dot(404, p[11][1], C.gnd)}
-    ${wire([p[9], [404, p[9][1]]], C.gnd, 1.6)} ${dot(404, p[9][1], C.gnd)}
-    <!-- 100kΩ zwischen Pin 1 & Pin 2 -->
-    ${wire([p[1], [178, p[1][1]], [178, p[2][1]], p[2]], C.int1, 2.4)}
-    ${resistorV(178, (p[1][1]+p[2][1])/2, "100kΩ", C.int1)}
-    <!-- 10µF THT-Elko zwischen Pin 1 (+ oben) und GND (- unten) -->
-    ${wire([[134, p[1][1]], [178, p[1][1]]], C.int1, 2.3)} ${dot(178, p[1][1], C.int1)}
-    ${wire([[134, p[1][1]], [134, 150]], C.int1, 2.3)}
-    ${wire([[134, 172], [134, 238]], C.gnd, 2.3)} ${dot(134, 238, C.gnd)}
-    ${elkoV(134, 161, "10µF")}
+    ${wire([p[7], [386, p[7][1]], [386, 238]], C.gnd, 2.3)} ${dot(386, 238, C.gnd)}
+    ${wire([p[5], [386, p[5][1]], [386, p[7][1]]], C.gnd, 1.6)} ${dot(386, p[5][1], C.gnd)} ${dot(386, p[7][1], C.gnd)}
+    ${wire([p[13], [222, p[13][1]], [222, 238]], C.gnd, 1.6)} ${dot(222, 238, C.gnd)}
+    ${wire([p[11], [222, p[11][1]]], C.gnd, 1.6)} ${dot(222, p[11][1], C.gnd)}
+    ${wire([p[9], [222, p[9][1]]], C.gnd, 1.6)} ${dot(222, p[9][1], C.gnd)}
+    <!-- 100kΩ zwischen Pin 1 & Pin 2 (rechts) -->
+    ${wire([p[1], [412, p[1][1]], [412, p[2][1]], p[2]], C.int1, 2.4)}
+    ${resistorV(412, (p[1][1]+p[2][1])/2, "100kΩ", C.int1)}
+    <!-- 10µF Timing-Elko Pin 1 -> GND (rechts) -->
+    ${wire([[412, p[1][1]], [466, p[1][1]], [466, 150]], C.int1, 2.2)} ${dot(412, p[1][1], C.int1)}
+    ${wire([[466, 172], [466, 238]], C.gnd, 2.2)} ${dot(466, 238, C.gnd)}
+    ${elkoV(466, 161, "10µF", true)}
     <!-- Brücke Pin 2 -> Pin 3 -->
-    ${wire([p[2], [226, p[2][1]], [226, p[3][1]], p[3]], C.int2, 2.4)} ${dot(226, p[2][1], C.int2)}
-    <!-- Ausgang Pin 4 -> Male SIG -->
-    ${wire([p[4], [202, p[4][1]], [202, 220], [476, 220], [476, 125], m.sig], C.out, 2.8)}
+    ${wire([p[2], [384, p[2][1]], [384, p[3][1]], p[3]], C.int2, 2.4)} ${dot(384, p[2][1], C.int2)}
+    <!-- Ausgang Pin 4 (rechts) -> Male SIG -->
+    ${wire([p[4], [488, p[4][1]], [488, 125], m.sig], C.out, 2.8)}
     ${ic.svg}${f.svg}${m.svg}
   </svg>`;
 }
 
-function schemNot() {
+function schemNot(deadBug = false) {
   const f = makePogo(14, 96, "FEMALE (-X)", "F");
   const m = makePogo(530, 96, "MALE (+X)", "M");
-  const ic = makeDIP14(250, 58, "74HC04", "NOT (!A)", {1:"A", 2:"Q", 7:"GND", 14:"VCC"});
+  const ic = makeDIP14(250, 58, "74HC04", "NOT (!A)", {1:"A", 2:"Q", 7:"GND", 14:"VCC"}, deadBug);
   const p = ic.p;
+
+  if (!deadBug) {
+    return `<svg viewBox="0 0 600 264">
+      ${wire([f.vcc, [96, 109], [96, 20], [504, 20], [504, 109], m.vcc], C.vcc, 2.5)}
+      ${wire([[388, 20], [388, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(388, 20, C.vcc)}
+      ${wire([f.gnd, [96, 141], [96, 238], [504, 238], [504, 141], m.gnd], C.gnd, 2.5)}
+      ${wire([p[7], [220, p[7][1]], [220, 238]], C.gnd, 2.3)} ${dot(220, 238, C.gnd)}
+      ${wire([[436, 20], [436, 36]], C.vcc, 2)} ${wire([[436, 58], [436, 238]], C.gnd, 1.8, "3 3")} ${dot(436, 20, C.vcc)} ${dot(436, 238, C.gnd)} ${elkoV(436, 47, "10µF")}
+      ${wire([f.sig, [152, 125], [152, p[1][1]], p[1]], C.inA, 2.8)}
+      ${wire([[152, 125], [152, 175]], C.inA, 2)} ${wire([[152, 201], [152, 238]], C.gnd, 2)} ${dot(152, 125, C.inA)} ${dot(152, 238, C.gnd)}
+      ${resistorV(152, 188, "10kΩ")}
+      ${wire([p[2], [202, p[2][1]], [202, 220], [476, 220], [476, 125], m.sig], C.out, 2.8)}
+      ${wire([p[3], [220, p[3][1]], [220, p[7][1]]], C.gnd, 1.6)} ${dot(220, p[3][1], C.gnd)} ${dot(220, p[7][1], C.gnd)}
+      ${wire([p[5], [220, p[5][1]]], C.gnd, 1.6)} ${dot(220, p[5][1], C.gnd)}
+      ${wire([p[13], [404, p[13][1]], [404, 238]], C.gnd, 1.6)} ${dot(404, 238, C.gnd)}
+      ${wire([p[11], [404, p[11][1]]], C.gnd, 1.6)} ${dot(404, p[11][1], C.gnd)}
+      ${wire([p[9], [404, p[9][1]]], C.gnd, 1.6)} ${dot(404, p[9][1], C.gnd)}
+      ${ic.svg}${f.svg}${m.svg}
+    </svg>`;
+  }
+
   return `<svg viewBox="0 0 600 264">
     ${wire([f.vcc, [96, 109], [96, 20], [504, 20], [504, 109], m.vcc], C.vcc, 2.5)}
-    ${wire([[388, 20], [388, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(388, 20, C.vcc)}
+    ${wire([[206, 20], [206, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(206, 20, C.vcc)}
     ${wire([f.gnd, [96, 141], [96, 238], [504, 238], [504, 141], m.gnd], C.gnd, 2.5)}
-    ${wire([p[7], [220, p[7][1]], [220, 238]], C.gnd, 2.3)} ${dot(220, 238, C.gnd)}
-    ${wire([[436, 20], [436, 36]], C.vcc, 2)} ${wire([[436, 58], [436, 238]], C.gnd, 1.8, "3 3")} ${dot(436, 20, C.vcc)} ${dot(436, 238, C.gnd)} ${elkoV(436, 47, "Elko")}
-    ${wire([f.sig, [152, 125], [152, p[1][1]], p[1]], C.inA, 2.8)}
+    ${wire([p[7], [386, p[7][1]], [386, 238]], C.gnd, 2.3)} ${dot(386, 238, C.gnd)}
+    ${wire([[436, 20], [436, 36]], C.vcc, 2)} ${wire([[436, 58], [436, 238]], C.gnd, 1.8, "3 3")} ${dot(436, 20, C.vcc)} ${dot(436, 238, C.gnd)} ${elkoV(436, 47, "10µF")}
+    <!-- Eingang A (links) über oben an Pin 1 (rechts) -->
+    ${wire([f.sig, [152, 125], [152, 40], [408, 40], [408, p[1][1]], p[1]], C.inA, 2.8)}
     ${wire([[152, 125], [152, 175]], C.inA, 2)} ${wire([[152, 201], [152, 238]], C.gnd, 2)} ${dot(152, 125, C.inA)} ${dot(152, 238, C.gnd)}
     ${resistorV(152, 188, "10kΩ")}
-    ${wire([p[2], [202, p[2][1]], [202, 220], [476, 220], [476, 125], m.sig], C.out, 2.8)}
-    ${wire([p[3], [220, p[3][1]], [220, p[7][1]]], C.gnd, 1.6)} ${dot(220, p[3][1], C.gnd)} ${dot(220, p[7][1], C.gnd)}
-    ${wire([p[5], [220, p[5][1]]], C.gnd, 1.6)} ${dot(220, p[5][1], C.gnd)}
-    ${wire([p[13], [404, p[13][1]], [404, 238]], C.gnd, 1.6)} ${dot(404, 238, C.gnd)}
-    ${wire([p[11], [404, p[11][1]]], C.gnd, 1.6)} ${dot(404, p[11][1], C.gnd)}
-    ${wire([p[9], [404, p[9][1]]], C.gnd, 1.6)} ${dot(404, p[9][1], C.gnd)}
+    <!-- Ausgang Q (Pin 2 rechts) direkt an Male SIG -->
+    ${wire([p[2], [476, p[2][1]], [476, 125], m.sig], C.out, 2.8)}
+    <!-- Unbenutzte Eingänge an GND -->
+    ${wire([p[3], [386, p[3][1]], [386, p[7][1]]], C.gnd, 1.6)} ${dot(386, p[3][1], C.gnd)} ${dot(386, p[7][1], C.gnd)}
+    ${wire([p[5], [386, p[5][1]]], C.gnd, 1.6)} ${dot(386, p[5][1], C.gnd)}
+    ${wire([p[13], [222, p[13][1]], [222, 238]], C.gnd, 1.6)} ${dot(222, 238, C.gnd)}
+    ${wire([p[11], [222, p[11][1]]], C.gnd, 1.6)} ${dot(222, p[11][1], C.gnd)}
+    ${wire([p[9], [222, p[9][1]]], C.gnd, 1.6)} ${dot(222, p[9][1], C.gnd)}
     ${ic.svg}${f.svg}${m.svg}
   </svg>`;
 }
 
-function schemStdGate(name, sub, isNor = false) {
+function schemStdGate(name, sub, isNor = false, deadBug = false) {
   const f1 = makePogo(14, 34, "FEM OBEN (A)", "F");
   const f2 = makePogo(14, 164, "FEM UNTEN (B)", "F");
   const m1 = makePogo(530, 34, "MALE OBEN (Q)", "M");
   const m2 = makePogo(530, 164, "MALE UNTEN (Q)", "M");
   const lbls = isNor ? {1:"Q", 2:"A", 3:"B", 7:"GND", 14:"VCC"} : {1:"A", 2:"B", 3:"Q", 7:"GND", 14:"VCC"};
-  const ic = makeDIP14(250, 58, name, sub, lbls);
+  const ic = makeDIP14(250, 58, name, sub, lbls, deadBug);
   const p = ic.p;
 
   const pinA = isNor ? p[2] : p[1];
   const pinB = isNor ? p[3] : p[2];
   const pinQ = isNor ? p[1] : p[3];
-  const unusedL = isNor ? [5, 6] : [4, 5];
-  const unusedR = isNor ? [12, 11, 9, 8] : [13, 12, 10, 9];
+  const unused17 = isNor ? [5, 6] : [4, 5];
+  const unused814 = isNor ? [12, 11, 9, 8] : [13, 12, 10, 9];
 
-  let unSvg = wire([[222, p[unusedL[0]][1]], [222, p[7][1]]], C.gnd, 1.6) + dot(222, p[7][1], C.gnd);
-  unusedL.forEach(n => { unSvg += wire([p[n], [222, p[n][1]]], C.gnd, 1.6) + dot(222, p[n][1], C.gnd); });
-  unusedR.forEach(n => { unSvg += wire([p[n], [398, p[n][1]]], C.gnd, 1.6) + dot(398, p[n][1], C.gnd); });
+  if (!deadBug) {
+    let unSvg = wire([[222, p[unused17[0]][1]], [222, p[7][1]]], C.gnd, 1.6) + dot(222, p[7][1], C.gnd);
+    unused17.forEach(n => { unSvg += wire([p[n], [222, p[n][1]]], C.gnd, 1.6) + dot(222, p[n][1], C.gnd); });
+    unused814.forEach(n => { unSvg += wire([p[n], [398, p[n][1]]], C.gnd, 1.6) + dot(398, p[n][1], C.gnd); });
+    return `<svg viewBox="0 0 600 268">
+      ${wire([f1.vcc, [96, 47], [96, 16], [504, 16], [504, 47], m1.vcc], C.vcc, 2.4)}
+      ${wire([f2.vcc, [96, 177], [96, 47]], C.vcc, 2.1)} ${dot(96, 47, C.vcc)}
+      ${wire([m2.vcc, [504, 177], [504, 47]], C.vcc, 2.1)} ${dot(504, 47, C.vcc)}
+      ${wire([[382, 16], [382, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(382, 16, C.vcc)}
+      ${wire([f2.gnd, [110, 209], [110, 248], [490, 248], [490, 209], m2.gnd], C.gnd, 2.4)}
+      ${wire([f1.gnd, [110, 79], [110, 209]], C.gnd, 2.1)} ${dot(110, 209, C.gnd)}
+      ${wire([m1.gnd, [490, 79], [490, 209]], C.gnd, 2.1)} ${dot(490, 209, C.gnd)}
+      ${wire([p[7], [222, p[7][1]], [222, 248]], C.gnd, 2.3)} ${dot(222, 248, C.gnd)}
+      ${wire([[398, p[unused814[0]][1]], [398, 248]], C.gnd, 1.6)} ${dot(398, 248, C.gnd)}
+      ${wire([[436, 16], [436, 32]], C.vcc, 1.8)} ${wire([[436, 54], [436, 248]], C.gnd, 1.6, "3 3")} ${dot(436, 16, C.vcc)} ${dot(436, 248, C.gnd)} ${elkoV(436, 43, "10µF")}
+      ${wire([f1.sig, [146, 63], [146, pinA[1]], pinA], C.inA, 2.8)}
+      ${wire([[146, pinA[1]], [146, 128]], C.inA, 2)} ${wire([[146, 154], [146, 248]], C.gnd, 2)} ${dot(146, pinA[1], C.inA)} ${dot(146, 248, C.gnd)}
+      ${resistorV(146, 141, "10kΩ")}
+      ${wire([f2.sig, [184, 193], [184, pinB[1]], pinB], C.inB, 2.8)}
+      ${wire([[184, 193], [184, 206]], C.inB, 2)} ${wire([[184, 232], [184, 248]], C.gnd, 2)} ${dot(184, 193, C.inB)} ${dot(184, 248, C.gnd)}
+      ${resistorV(184, 219, "10kΩ")}
+      ${wire([pinQ, [208, pinQ[1]], [208, 230], [470, 230], [470, 63], m1.sig], C.out, 2.8)}
+      ${wire([[470, 193], m2.sig], C.out, 2.8)} ${dot(470, 193, C.out)}
+      ${unSvg}${ic.svg}${f1.svg}${f2.svg}${m1.svg}${m2.svg}
+    </svg>`;
+  }
+
+  // DEAD-BUG (Pin 1..7 RECHTS, Pin 14..8 LINKS)
+  let unSvg = wire([[382, p[unused17[0]][1]], [382, p[7][1]]], C.gnd, 1.6) + dot(382, p[7][1], C.gnd);
+  unused17.forEach(n => { unSvg += wire([p[n], [382, p[n][1]]], C.gnd, 1.6) + dot(382, p[n][1], C.gnd); });
+  unused814.forEach(n => { unSvg += wire([p[n], [222, p[n][1]]], C.gnd, 1.6) + dot(222, p[n][1], C.gnd); });
 
   return `<svg viewBox="0 0 600 268">
     ${wire([f1.vcc, [96, 47], [96, 16], [504, 16], [504, 47], m1.vcc], C.vcc, 2.4)}
     ${wire([f2.vcc, [96, 177], [96, 47]], C.vcc, 2.1)} ${dot(96, 47, C.vcc)}
     ${wire([m2.vcc, [504, 177], [504, 47]], C.vcc, 2.1)} ${dot(504, 47, C.vcc)}
-    ${wire([[382, 16], [382, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(382, 16, C.vcc)}
+    ${wire([[206, 16], [206, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(206, 16, C.vcc)}
     ${wire([f2.gnd, [110, 209], [110, 248], [490, 248], [490, 209], m2.gnd], C.gnd, 2.4)}
     ${wire([f1.gnd, [110, 79], [110, 209]], C.gnd, 2.1)} ${dot(110, 209, C.gnd)}
     ${wire([m1.gnd, [490, 79], [490, 209]], C.gnd, 2.1)} ${dot(490, 209, C.gnd)}
-    ${wire([p[7], [222, p[7][1]], [222, 248]], C.gnd, 2.3)} ${dot(222, 248, C.gnd)}
-    ${wire([[398, p[unusedR[0]][1]], [398, 248]], C.gnd, 1.6)} ${dot(398, 248, C.gnd)}
-    ${wire([[436, 16], [436, 32]], C.vcc, 1.8)} ${wire([[436, 54], [436, 248]], C.gnd, 1.6, "3 3")} ${dot(436, 16, C.vcc)} ${dot(436, 248, C.gnd)} ${elkoV(436, 43, "Elko")}
-    ${wire([f1.sig, [146, 63], [146, pinA[1]], pinA], C.inA, 2.8)}
-    ${wire([[146, pinA[1]], [146, 128]], C.inA, 2)} ${wire([[146, 154], [146, 248]], C.gnd, 2)} ${dot(146, pinA[1], C.inA)} ${dot(146, 248, C.gnd)}
+    ${wire([p[7], [382, p[7][1]], [382, 248]], C.gnd, 2.3)} ${dot(382, 248, C.gnd)}
+    ${wire([[222, p[unused814[0]][1]], [222, 248]], C.gnd, 1.6)} ${dot(222, 248, C.gnd)}
+    ${wire([[442, 16], [442, 32]], C.vcc, 1.8)} ${wire([[442, 54], [442, 248]], C.gnd, 1.6, "3 3")} ${dot(442, 16, C.vcc)} ${dot(442, 248, C.gnd)} ${elkoV(442, 43, "10µF")}
+    <!-- A (links) über oben an pinA (rechts) -->
+    ${wire([f1.sig, [146, 63], [146, 38], [404, 38], [404, pinA[1]], pinA], C.inA, 2.8)}
+    ${wire([[146, 63], [146, 128]], C.inA, 2)} ${wire([[146, 154], [146, 248]], C.gnd, 2)} ${dot(146, 63, C.inA)} ${dot(146, 248, C.gnd)}
     ${resistorV(146, 141, "10kΩ")}
-    ${wire([f2.sig, [184, 193], [184, pinB[1]], pinB], C.inB, 2.8)}
+    <!-- B (links) unten rum an pinB (rechts) -->
+    ${wire([f2.sig, [184, 193], [184, 232], [420, 232], [420, pinB[1]], pinB], C.inB, 2.8)}
     ${wire([[184, 193], [184, 206]], C.inB, 2)} ${wire([[184, 232], [184, 248]], C.gnd, 2)} ${dot(184, 193, C.inB)} ${dot(184, 248, C.gnd)}
     ${resistorV(184, 219, "10kΩ")}
-    ${wire([pinQ, [208, pinQ[1]], [208, 230], [470, 230], [470, 63], m1.sig], C.out, 2.8)}
-    ${wire([[470, 193], m2.sig], C.out, 2.8)} ${dot(470, 193, C.out)}
+    <!-- Q (rechts) direkt an Male OBEN + UNTEN -->
+    ${wire([pinQ, [470, pinQ[1]], [470, 63], m1.sig], C.out, 2.8)}
+    ${wire([[470, pinQ[1]], [470, 193], m2.sig], C.out, 2.8)} ${dot(470, pinQ[1], C.out)}
     ${unSvg}${ic.svg}${f1.svg}${f2.svg}${m1.svg}${m2.svg}
   </svg>`;
 }
 
-function schemXor() {
+function schemXor(deadBug = false) {
   const f1 = makePogo(14, 34, "FEM OBEN (A)", "F");
   const f2 = makePogo(14, 164, "FEM UNTEN (B)", "F");
   const m1 = makePogo(530, 34, "MALE OBEN (Q)", "M");
   const m2 = makePogo(530, 164, "MALE UNTEN (Q)", "M");
-  const ic = makeDIP14(248, 58, "74HC00", "4× NAND = XOR", {1:"A", 2:"B", 4:"A", 7:"GND", 10:"B", 11:"Q", 14:"VCC"});
+  const ic = makeDIP14(248, 58, "74HC00", "4× NAND = XOR", {1:"A", 2:"B", 4:"A", 7:"GND", 10:"B", 11:"Q", 14:"VCC"}, deadBug);
   const p = ic.p;
+
+  if (!deadBug) {
+    return `<svg viewBox="0 0 600 268">
+      ${wire([f1.vcc, [92, 47], [92, 16], [508, 16], [508, 47], m1.vcc], C.vcc, 2.3)}
+      ${wire([f2.vcc, [92, 177], [92, 47]], C.vcc, 2)} ${wire([m2.vcc, [508, 177], [508, 47]], C.vcc, 2)}
+      ${wire([[382, 16], [382, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(382, 16, C.vcc)}
+      ${wire([f2.gnd, [106, 209], [106, 250], [494, 250], [494, 209], m2.gnd], C.gnd, 2.3)}
+      ${wire([f1.gnd, [106, 79], [106, 209]], C.gnd, 2)} ${wire([m1.gnd, [494, 79], [494, 209]], C.gnd, 2)}
+      ${wire([p[7], [220, p[7][1]], [220, 250]], C.gnd, 2.3)} ${dot(220, 250, C.gnd)}
+      ${wire([[448, 16], [448, 32]], C.vcc, 1.8)} ${wire([[448, 54], [448, 250]], C.gnd, 1.6, "3 3")} ${dot(448, 16, C.vcc)} ${dot(448, 250, C.gnd)} ${elkoV(448, 43, "10µF")}
+      ${wire([f1.sig, [142, 63], [142, p[1][1]], p[1]], C.inA, 2.6)}
+      ${wire([[142, p[1][1]], [142, p[4][1]], p[4]], C.inA, 2.4)} ${dot(142, p[1][1], C.inA)}
+      ${wire([[142, p[4][1]], [142, 166]], C.inA, 1.8)} ${wire([[142, 192], [142, 250]], C.gnd, 1.8)} ${dot(142, p[4][1], C.inA)} ${dot(142, 250, C.gnd)} ${resistorV(142, 179, "10k")}
+      ${wire([f2.sig, [182, 193], [182, p[2][1]], p[2]], C.inB, 2.6)}
+      ${wire([[182, 193], [182, 236], [412, 236], [412, p[10][1]], p[10]], C.inB, 2.2)} ${dot(182, 193, C.inB)}
+      ${wire([[162, 193], [182, 193]], C.inB, 1.8)} ${wire([[162, 193], [162, 206]], C.inB, 1.8)} ${wire([[162, 230], [162, 250]], C.gnd, 1.8)} ${dot(162, 250, C.gnd)} ${resistorV(162, 218, "10k")}
+      ${wire([p[3], [216, p[3][1]], [216, p[5][1]], p[5]], C.int1, 2.3)}
+      ${wire([[216, p[5][1]], [216, 220], [394, 220], [394, p[9][1]], p[9]], C.int1, 2.2)} ${dot(216, p[5][1], C.int1)}
+      ${wire([p[6], [230, p[6][1]], [230, 42], [386, 42], [386, p[12][1]], p[12]], C.int2, 2.2)}
+      ${wire([p[8], [430, p[8][1]], [430, p[13][1]], p[13]], C.int3, 2.3)}
+      ${wire([p[11], [472, p[11][1]], [472, 63], m1.sig], C.out, 2.8)}
+      ${wire([[472, p[11][1]], [472, 193], m2.sig], C.out, 2.8)} ${dot(472, p[11][1], C.out)}
+      ${ic.svg}${f1.svg}${f2.svg}${m1.svg}${m2.svg}
+    </svg>`;
+  }
+
   return `<svg viewBox="0 0 600 268">
     ${wire([f1.vcc, [92, 47], [92, 16], [508, 16], [508, 47], m1.vcc], C.vcc, 2.3)}
     ${wire([f2.vcc, [92, 177], [92, 47]], C.vcc, 2)} ${wire([m2.vcc, [508, 177], [508, 47]], C.vcc, 2)}
-    ${wire([[382, 16], [382, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(382, 16, C.vcc)}
+    ${wire([[212, 16], [212, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(212, 16, C.vcc)}
     ${wire([f2.gnd, [106, 209], [106, 250], [494, 250], [494, 209], m2.gnd], C.gnd, 2.3)}
     ${wire([f1.gnd, [106, 79], [106, 209]], C.gnd, 2)} ${wire([m1.gnd, [494, 79], [494, 209]], C.gnd, 2)}
-    ${wire([p[7], [220, p[7][1]], [220, 250]], C.gnd, 2.3)} ${dot(220, 250, C.gnd)}
-    ${wire([f1.sig, [142, 63], [142, p[1][1]], p[1]], C.inA, 2.6)}
-    ${wire([[142, p[1][1]], [142, p[4][1]], p[4]], C.inA, 2.4)} ${dot(142, p[1][1], C.inA)}
-    ${wire([[142, p[4][1]], [142, 166]], C.inA, 1.8)} ${wire([[142, 192], [142, 250]], C.gnd, 1.8)} ${dot(142, p[4][1], C.inA)} ${dot(142, 250, C.gnd)} ${resistorV(142, 179, "10k")}
-    ${wire([f2.sig, [182, 193], [182, p[2][1]], p[2]], C.inB, 2.6)}
-    ${wire([[182, 193], [182, 236], [412, 236], [412, p[10][1]], p[10]], C.inB, 2.2)} ${dot(182, 193, C.inB)}
+    ${wire([p[7], [386, p[7][1]], [386, 250]], C.gnd, 2.3)} ${dot(386, 250, C.gnd)}
+    ${wire([[452, 16], [452, 32]], C.vcc, 1.8)} ${wire([[452, 54], [452, 250]], C.gnd, 1.6, "3 3")} ${dot(452, 16, C.vcc)} ${dot(452, 250, C.gnd)} ${elkoV(452, 43, "10µF")}
+    <!-- A -> Pin 1 & Pin 4 (rechts) -->
+    ${wire([f1.sig, [142, 63], [142, 32], [408, 32], [408, p[1][1]], p[1]], C.inA, 2.6)}
+    ${wire([[408, p[1][1]], [408, p[4][1]], p[4]], C.inA, 2.4)} ${dot(408, p[1][1], C.inA)}
+    ${wire([[142, 63], [142, 130]], C.inA, 1.8)} ${wire([[142, 156], [142, 250]], C.gnd, 1.8)} ${dot(142, 63, C.inA)} ${dot(142, 250, C.gnd)} ${resistorV(142, 143, "10k")}
+    <!-- B -> Pin 10 (links) & Pin 2 (rechts) -->
+    ${wire([f2.sig, [182, 193], [182, p[10][1]], p[10]], C.inB, 2.6)}
+    ${wire([[182, 193], [182, 232], [426, 232], [426, p[2][1]], p[2]], C.inB, 2.2)} ${dot(182, 193, C.inB)}
     ${wire([[162, 193], [182, 193]], C.inB, 1.8)} ${wire([[162, 193], [162, 206]], C.inB, 1.8)} ${wire([[162, 230], [162, 250]], C.gnd, 1.8)} ${dot(162, 250, C.gnd)} ${resistorV(162, 218, "10k")}
-    ${wire([p[3], [216, p[3][1]], [216, p[5][1]], p[5]], C.int1, 2.3)}
-    ${wire([[216, p[5][1]], [216, 220], [394, 220], [394, p[9][1]], p[9]], C.int1, 2.2)} ${dot(216, p[5][1], C.int1)}
-    ${wire([p[6], [230, p[6][1]], [230, 42], [386, 42], [386, p[12][1]], p[12]], C.int2, 2.2)}
-    ${wire([p[8], [430, p[8][1]], [430, p[13][1]], p[13]], C.int3, 2.3)}
-    ${wire([p[11], [468, p[11][1]], [468, 63], m1.sig], C.out, 2.8)}
-    ${wire([[468, p[11][1]], [468, 193], m2.sig], C.out, 2.8)} ${dot(468, p[11][1], C.out)}
+    <!-- Intern: P3->P5->P9, P6->P12, P8->P13 -->
+    ${wire([p[3], [386, p[3][1]], [386, p[5][1]], p[5]], C.int1, 2.3)}
+    ${wire([[386, p[5][1]], [386, 220], [218, 220], [218, p[9][1]], p[9]], C.int1, 2.2)} ${dot(386, p[5][1], C.int1)}
+    ${wire([p[6], [372, p[6][1]], [372, 44], [226, 44], [226, p[12][1]], p[12]], C.int2, 2.2)}
+    ${wire([p[8], [198, p[8][1]], [198, p[13][1]], p[13]], C.int3, 2.3)}
+    <!-- Ausgang Q (Pin 11 links) -> Male OBEN + UNTEN -->
+    ${wire([p[11], [208, p[11][1]], [208, 241], [474, 241], [474, 63], m1.sig], C.out, 2.8)}
+    ${wire([[474, 193], m2.sig], C.out, 2.8)} ${dot(474, 193, C.out)}
     ${ic.svg}${f1.svg}${f2.svg}${m1.svg}${m2.svg}
   </svg>`;
 }
 
-function schemDualIC(ic1Name, ic1Sub, ic2Name, ic2Sub, isHA) {
+function schemDualIC(ic1Name, ic1Sub, ic2Name, ic2Sub, isHA, deadBug = false) {
   const f1 = makePogo(10, 34, "FEM OBEN (A)", "F");
   const f2 = makePogo(10, 164, "FEM UNTEN (B)", "F");
   const m1 = makePogo(534, 34, isHA ? "MALE OBEN (S)" : "MALE OBEN (Q)", "M");
   const m2 = makePogo(534, 164, isHA ? "MALE UNTEN (C)" : "MALE UNTEN (Q)", "M");
   const l1 = isHA ? {1:"A", 2:"B", 3:"S", 7:"GND", 14:"VCC"} : {1:"A", 2:"B", 3:"XOR", 7:"GND", 14:"VCC"};
   const l2 = isHA ? {1:"A", 2:"B", 3:"C", 7:"GND", 14:"VCC"} : {1:"IN", 2:"Q", 7:"GND", 14:"VCC"};
-  const ic1 = makeDIP14(154, 56, ic1Name, ic1Sub, l1);
-  const ic2 = makeDIP14(352, 56, ic2Name, ic2Sub, l2);
+  const ic1 = makeDIP14(154, 56, ic1Name, ic1Sub, l1, deadBug);
+  const ic2 = makeDIP14(352, 56, ic2Name, ic2Sub, l2, deadBug);
   const p1 = ic1.p, p2 = ic2.p;
 
+  if (!deadBug) {
+    let midWires = "";
+    if (isHA) {
+      midWires = `
+        ${wire([f1.sig, [114, 63], [114, p1[1][1]], p1[1]], C.inA, 2.6)}
+        ${wire([[114, p1[1][1]], [114, 38], [322, 38], [322, p2[1][1]], p2[1]], C.inA, 2.2)} ${dot(114, p1[1][1], C.inA)}
+        ${wire([f2.sig, [128, 193], [128, p1[2][1]], p1[2]], C.inB, 2.6)}
+        ${wire([[128, p1[2][1]], [128, 46], [312, 46], [312, p2[2][1]], p2[2]], C.inB, 2.2)} ${dot(128, p1[2][1], C.inB)}
+        ${wire([p1[3], [138, p1[3][1]], [138, 224], [486, 224], [486, 63], m1.sig], C.out, 2.8)}
+        ${wire([p2[3], [330, p2[3][1]], [330, 193], m2.sig], C.int1, 2.8)}
+      `;
+    } else {
+      midWires = `
+        ${wire([f1.sig, [114, 63], [114, p1[1][1]], p1[1]], C.inA, 2.6)}
+        ${wire([f2.sig, [128, 193], [128, p1[2][1]], p1[2]], C.inB, 2.6)}
+        ${wire([p1[3], [138, p1[3][1]], [138, 224], [322, 224], [322, p2[1][1]], p2[1]], C.int1, 2.6)}
+        ${wire([p2[2], [332, p2[2][1]], [332, 236], [486, 236], [486, 63], m1.sig], C.out, 2.8)}
+        ${wire([[486, 193], m2.sig], C.out, 2.8)} ${dot(486, 193, C.out)}
+      `;
+    }
+    return `<svg viewBox="0 0 600 272">
+      ${wire([f1.vcc, [82, 47], [82, 16], [516, 16], [516, 47], m1.vcc], C.vcc, 2.3)}
+      ${wire([f2.vcc, [82, 177], [82, 47]], C.vcc, 2)} ${wire([m2.vcc, [516, 177], [516, 47]], C.vcc, 2)}
+      ${wire([[280, 16], [280, p1[14][1]], p1[14]], C.vcc, 2.1)} ${dot(280, 16, C.vcc)}
+      ${wire([[478, 16], [478, p2[14][1]], p2[14]], C.vcc, 2.1)} ${dot(478, 16, C.vcc)}
+      ${wire([f2.gnd, [96, 209], [96, 254], [502, 254], [502, 209], m2.gnd], C.gnd, 2.3)}
+      ${wire([f1.gnd, [96, 79], [96, 209]], C.gnd, 2)} ${wire([m1.gnd, [502, 79], [502, 209]], C.gnd, 2)}
+      ${wire([p1[7], [136, p1[7][1]], [136, 254]], C.gnd, 2.1)} ${dot(136, 254, C.gnd)}
+      ${wire([p2[7], [336, p2[7][1]], [336, 254]], C.gnd, 2.1)} ${dot(336, 254, C.gnd)}
+      ${wire([[296, 16], [296, 118]], C.vcc, 1.7)} ${wire([[296, 140], [296, 254]], C.gnd, 1.6, "3 3")} ${dot(296, 16, C.vcc)} ${dot(296, 254, C.gnd)} ${elkoV(296, 129, "10µF")}
+      ${wire([[114, p1[1][1]], [114, 133]], C.inA, 1.8)} ${wire([[114, 157], [114, 254]], C.gnd, 1.8)} ${dot(114, 254, C.gnd)} ${resistorV(114, 145, "1kΩ")}
+      ${wire([[128, 193], [128, 206]], C.inB, 1.8)} ${wire([[128, 230], [128, 254]], C.gnd, 1.8)} ${dot(128, 193, C.inB)} ${dot(128, 254, C.gnd)} ${resistorV(128, 218, "1kΩ")}
+      ${midWires}${ic1.svg}${ic2.svg}${f1.svg}${f2.svg}${m1.svg}${m2.svg}
+    </svg>`;
+  }
+
+  // DEAD-BUG: beide ICs Pin 1..7 RECHTS, Pin 14..8 LINKS
   let midWires = "";
   if (isHA) {
     midWires = `
-      ${wire([f1.sig, [114, 63], [114, p1[1][1]], p1[1]], C.inA, 2.6)}
-      ${wire([[114, p1[1][1]], [114, 38], [322, 38], [322, p2[1][1]], p2[1]], C.inA, 2.2)} ${dot(114, p1[1][1], C.inA)}
-      ${wire([f2.sig, [128, 193], [128, p1[2][1]], p1[2]], C.inB, 2.6)}
-      ${wire([[128, p1[2][1]], [128, 46], [312, 46], [312, p2[2][1]], p2[2]], C.inB, 2.2)} ${dot(128, p1[2][1], C.inB)}
-      ${wire([p1[3], [138, p1[3][1]], [138, 224], [486, 224], [486, 63], m1.sig], C.out, 2.8)}
-      ${wire([p2[3], [330, p2[3][1]], [330, 193], m2.sig], C.int1, 2.8)}
+      ${wire([f1.sig, [114, 63], [114, 34], [476, 34], [476, p2[1][1]], p2[1]], C.inA, 2.4)}
+      ${wire([[278, 34], [278, p1[1][1]], p1[1]], C.inA, 2.4)} ${dot(278, 34, C.inA)}
+      ${wire([f2.sig, [128, 193], [128, 234], [486, 234], [486, p2[2][1]], p2[2]], C.inB, 2.4)}
+      ${wire([[290, 234], [290, p1[2][1]], p1[2]], C.inB, 2.4)} ${dot(290, 234, C.inB)}
+      ${wire([p1[3], [306, p1[3][1]], [306, 44], [496, 44], [496, 63], m1.sig], C.out, 2.8)}
+      ${wire([p2[3], [496, p2[3][1]], [496, 193], m2.sig], C.int1, 2.8)}
     `;
   } else {
     midWires = `
-      ${wire([f1.sig, [114, 63], [114, p1[1][1]], p1[1]], C.inA, 2.6)}
-      ${wire([f2.sig, [128, 193], [128, p1[2][1]], p1[2]], C.inB, 2.6)}
-      ${wire([p1[3], [138, p1[3][1]], [138, 224], [322, 224], [322, p2[1][1]], p2[1]], C.int1, 2.6)}
-      ${wire([p2[2], [332, p2[2][1]], [332, 236], [486, 236], [486, 63], m1.sig], C.out, 2.8)}
-      ${wire([[486, 193], m2.sig], C.out, 2.8)} ${dot(486, 193, C.out)}
+      ${wire([f1.sig, [114, 63], [114, 34], [278, 34], [278, p1[1][1]], p1[1]], C.inA, 2.6)}
+      ${wire([f2.sig, [128, 193], [128, 234], [290, 234], [290, p1[2][1]], p1[2]], C.inB, 2.6)}
+      ${wire([p1[3], [306, p1[3][1]], [306, 44], [476, 44], [476, p2[1][1]], p2[1]], C.int1, 2.6)}
+      ${wire([p2[2], [492, p2[2][1]], [492, 63], m1.sig], C.out, 2.8)}
+      ${wire([[492, p2[2][1]], [492, 193], m2.sig], C.out, 2.8)} ${dot(492, p2[2][1], C.out)}
     `;
   }
-
   return `<svg viewBox="0 0 600 272">
     ${wire([f1.vcc, [82, 47], [82, 16], [516, 16], [516, 47], m1.vcc], C.vcc, 2.3)}
     ${wire([f2.vcc, [82, 177], [82, 47]], C.vcc, 2)} ${wire([m2.vcc, [516, 177], [516, 47]], C.vcc, 2)}
-    ${wire([[280, 16], [280, p1[14][1]], p1[14]], C.vcc, 2.1)} ${dot(280, 16, C.vcc)}
-    ${wire([[478, 16], [478, p2[14][1]], p2[14]], C.vcc, 2.1)} ${dot(478, 16, C.vcc)}
+    ${wire([[138, 16], [138, p1[14][1]], p1[14]], C.vcc, 2.1)} ${dot(138, 16, C.vcc)}
+    ${wire([[336, 16], [336, p2[14][1]], p2[14]], C.vcc, 2.1)} ${dot(336, 16, C.vcc)}
     ${wire([f2.gnd, [96, 209], [96, 254], [502, 254], [502, 209], m2.gnd], C.gnd, 2.3)}
     ${wire([f1.gnd, [96, 79], [96, 209]], C.gnd, 2)} ${wire([m1.gnd, [502, 79], [502, 209]], C.gnd, 2)}
-    ${wire([p1[7], [136, p1[7][1]], [136, 254]], C.gnd, 2.1)} ${dot(136, 254, C.gnd)}
-    ${wire([p2[7], [336, p2[7][1]], [336, 254]], C.gnd, 2.1)} ${dot(336, 254, C.gnd)}
-    ${wire([[114, p1[1][1]], [114, 133]], C.inA, 1.8)} ${wire([[114, 157], [114, 254]], C.gnd, 1.8)} ${dot(114, 254, C.gnd)} ${resistorV(114, 145, "1kΩ")}
+    ${wire([p1[7], [274, p1[7][1]], [274, 254]], C.gnd, 2.1)} ${dot(274, 254, C.gnd)}
+    ${wire([p2[7], [472, p2[7][1]], [472, 254]], C.gnd, 2.1)} ${dot(472, 254, C.gnd)}
+    ${wire([[316, 16], [316, 134]], C.vcc, 1.7)} ${wire([[316, 156], [316, 254]], C.gnd, 1.6, "3 3")} ${dot(316, 16, C.vcc)} ${dot(316, 254, C.gnd)} ${elkoV(316, 145, "10µF")}
+    ${wire([[114, 63], [114, 133]], C.inA, 1.8)} ${wire([[114, 157], [114, 254]], C.gnd, 1.8)} ${dot(114, 63, C.inA)} ${dot(114, 254, C.gnd)} ${resistorV(114, 145, "1kΩ")}
     ${wire([[128, 193], [128, 206]], C.inB, 1.8)} ${wire([[128, 230], [128, 254]], C.gnd, 1.8)} ${dot(128, 193, C.inB)} ${dot(128, 254, C.gnd)} ${resistorV(128, 218, "1kΩ")}
     ${midWires}${ic1.svg}${ic2.svg}${f1.svg}${f2.svg}${m1.svg}${m2.svg}
   </svg>`;
 }
 
-function schemCount() {
+function schemCount(deadBug = false) {
   const f1 = makePogo(14, 34, "FEM OBEN (CLK)", "F");
   const m1 = makePogo(530, 34, "MALE OBEN (Q0)", "M");
   const m2 = makePogo(530, 164, "MALE UNTEN (Q1)", "M");
-  const ic = makeDIP14(248, 58, "74LS90", "Pin5=+5V, Pin10=GND", {1:"CKB", 2:"R01", 3:"R02", 5:"VCC", 9:"Q1", 10:"GND", 12:"Q0", 14:"CLK"});
+  const ic = makeDIP14(248, 58, "74LS90", "Pin5=+5V, Pin10=GND", {1:"CKB", 2:"R01", 3:"R02", 5:"VCC", 9:"Q1", 10:"GND", 12:"Q0", 14:"CLK"}, deadBug);
   const p = ic.p;
+
+  if (!deadBug) {
+    return `<svg viewBox="0 0 600 272">
+      ${wire([f1.vcc, [94, 47], [94, 16], [506, 16], [506, 47], m1.vcc], C.vcc, 2.5)}
+      ${wire([m2.vcc, [506, 177], [506, 47]], C.vcc, 2.1)} ${dot(506, 47, C.vcc)}
+      ${wire([[178, 16], [178, p[5][1]], p[5]], C.vcc, 2.6)} ${dot(178, 16, C.vcc)}
+      ${wire([f1.gnd, [108, 79], [108, 252], [492, 252], [492, 79], m1.gnd], C.gnd, 2.5)}
+      ${wire([m2.gnd, [492, 209]], C.gnd, 2.1)} ${dot(492, 209, C.gnd)}
+      ${wire([p[10], [394, p[10][1]], [394, 252]], C.gnd, 2.6)} ${dot(394, 252, C.gnd)}
+      ${wire([p[6], [218, p[6][1]], [218, 252]], C.gnd, 2)} ${dot(218, 252, C.gnd)}
+      ${wire([p[7], [218, p[7][1]]], C.gnd, 2)} ${dot(218, p[7][1], C.gnd)}
+      ${wire([p[2], [198, p[2][1]], [198, p[3][1]], p[3]], C.int2, 2.2)}
+      ${wire([[198, p[3][1]], [198, 146]], C.int2, 1.8)} ${wire([[198, 170], [198, 252]], C.gnd, 1.8)} ${dot(198, 252, C.gnd)}
+      ${resistorV(198, 158, "10k", C.int2)}
+      ${wire([[198, p[2][1]], [178, p[2][1]]], C.int2, 1.6, "3 2")}
+      <rect x="150" y="84" width="38" height="16" rx="3" fill="#2a1625" stroke="#f472b6" stroke-width="1.3"/>
+      <text x="169" y="95" fill="#fbcfe8" font-size="8" font-weight="700" text-anchor="middle">RST→5V</text>
+      ${wire([[436, 16], [436, 32]], C.vcc, 1.8)} ${wire([[436, 54], [436, 252]], C.gnd, 1.6, "3 3")} ${dot(436, 16, C.vcc)} ${dot(436, 252, C.gnd)} ${elkoV(436, 43, "10µF")}
+      ${wire([f1.sig, [132, 63], [132, 34], [386, 34], [386, p[14][1]], p[14]], C.inA, 2.8)}
+      ${wire([[132, 63], [132, 140]], C.inA, 1.8)} ${wire([[132, 166], [132, 252]], C.gnd, 1.8)} ${dot(132, 63, C.inA)} ${dot(132, 252, C.gnd)}
+      ${resistorV(132, 153, "1kΩ")}
+      ${wire([p[12], [470, p[12][1]], [470, 63], m1.sig], C.out, 2.8)}
+      ${wire([[396, p[12][1]], [396, 46], [224, 46], [224, p[1][1]], p[1]], C.out, 2.2)} ${dot(396, p[12][1], C.out)}
+      ${wire([p[9], [470, p[9][1]], [470, 193], m2.sig], C.int1, 2.8)}
+      ${ic.svg}${f1.svg}${m1.svg}${m2.svg}
+    </svg>`;
+  }
+
   return `<svg viewBox="0 0 600 272">
-    <!-- +5V Bus -> PIN 5! -->
     ${wire([f1.vcc, [94, 47], [94, 16], [506, 16], [506, 47], m1.vcc], C.vcc, 2.5)}
     ${wire([m2.vcc, [506, 177], [506, 47]], C.vcc, 2.1)} ${dot(506, 47, C.vcc)}
-    ${wire([[178, 16], [178, p[5][1]], p[5]], C.vcc, 2.6)} ${dot(178, 16, C.vcc)}
-    <!-- GND Bus -> PIN 10 -->
+    <!-- Pin 5 (+5V) ist im Dead-Bug RECHTS -->
+    ${wire([[412, 16], [412, p[5][1]], p[5]], C.vcc, 2.6)} ${dot(412, 16, C.vcc)}
     ${wire([f1.gnd, [108, 79], [108, 252], [492, 252], [492, 79], m1.gnd], C.gnd, 2.5)}
     ${wire([m2.gnd, [492, 209]], C.gnd, 2.1)} ${dot(492, 209, C.gnd)}
-    ${wire([p[10], [394, p[10][1]], [394, 252]], C.gnd, 2.6)} ${dot(394, 252, C.gnd)}
-    <!-- Pin 6 & 7 fest an GND -->
-    ${wire([p[6], [218, p[6][1]], [218, 252]], C.gnd, 2)} ${dot(218, 252, C.gnd)}
-    ${wire([p[7], [218, p[7][1]]], C.gnd, 2)} ${dot(218, p[7][1], C.gnd)}
-    <!-- Reset-Option: Pin 2 & 3 über 10kΩ an GND + optionaler RST-Taster an +5V -->
-    ${wire([p[2], [198, p[2][1]], [198, p[3][1]], p[3]], C.int2, 2.2)}
-    ${wire([[198, p[3][1]], [198, 146]], C.int2, 1.8)} ${wire([[198, 170], [198, 252]], C.gnd, 1.8)} ${dot(198, 252, C.gnd)}
-    ${resistorV(198, 158, "10k", C.int2)}
-    ${wire([[198, p[2][1]], [178, p[2][1]]], C.int2, 1.6, "3 2")}
-    <rect x="150" y="84" width="38" height="16" rx="3" fill="#2a1625" stroke="#f472b6" stroke-width="1.3"/>
-    <text x="169" y="95" fill="#fbcfe8" font-size="8" font-weight="700" text-anchor="middle">RST→5V</text>
-    <!-- THT-Elko -->
-    ${wire([[436, 16], [436, 32]], C.vcc, 1.8)} ${wire([[436, 54], [436, 252]], C.gnd, 1.6, "3 3")} ${dot(436, 16, C.vcc)} ${dot(436, 252, C.gnd)} ${elkoV(436, 43, "Elko")}
-    <!-- CLK (Female oben) -> Pin 14 (+ 1kΩ Pull-Down!) -->
-    ${wire([f1.sig, [132, 63], [132, 34], [386, 34], [386, p[14][1]], p[14]], C.inA, 2.8)}
+    <!-- Pin 10 (GND) ist LINKS -->
+    ${wire([p[10], [218, p[10][1]], [218, 252]], C.gnd, 2.6)} ${dot(218, 252, C.gnd)}
+    <!-- Pin 6 & 7 fest an GND (RECHTS) -->
+    ${wire([p[6], [386, p[6][1]], [386, 252]], C.gnd, 2)} ${dot(386, 252, C.gnd)}
+    ${wire([p[7], [386, p[7][1]]], C.gnd, 2)} ${dot(386, p[7][1], C.gnd)}
+    <!-- Reset Pin 2 & 3 (RECHTS) -->
+    ${wire([p[2], [428, p[2][1]], [428, p[3][1]], p[3]], C.int2, 2.2)}
+    ${wire([[428, p[3][1]], [428, 146]], C.int2, 1.8)} ${wire([[428, 170], [428, 252]], C.gnd, 1.8)} ${dot(428, 252, C.gnd)}
+    ${resistorV(428, 158, "10k", C.int2)}
+    <rect x="444" y="84" width="38" height="16" rx="3" fill="#2a1625" stroke="#f472b6" stroke-width="1.3"/>
+    <text x="463" y="95" fill="#fbcfe8" font-size="8" font-weight="700" text-anchor="middle">RST→5V</text>
+    <!-- 10µF THT-Elko (links) -->
+    ${wire([[164, 16], [164, 32]], C.vcc, 1.8)} ${wire([[164, 54], [164, 252]], C.gnd, 1.6, "3 3")} ${dot(164, 16, C.vcc)} ${dot(164, 252, C.gnd)} ${elkoV(164, 43, "10µF")}
+    <!-- CLK (links) direkt an Pin 14 (links) -->
+    ${wire([f1.sig, [132, 63], [132, p[14][1]], p[14]], C.inA, 2.8)}
     ${wire([[132, 63], [132, 140]], C.inA, 1.8)} ${wire([[132, 166], [132, 252]], C.gnd, 1.8)} ${dot(132, 63, C.inA)} ${dot(132, 252, C.gnd)}
     ${resistorV(132, 153, "1kΩ")}
-    <!-- Q0 (Pin 12) -> Male OBEN & Brücke zu Pin 1 (CKB)! -->
-    ${wire([p[12], [470, p[12][1]], [470, 63], m1.sig], C.out, 2.8)}
-    ${wire([[396, p[12][1]], [396, 46], [224, 46], [224, p[1][1]], p[1]], C.out, 2.2)} ${dot(396, p[12][1], C.out)}
-    <!-- Q1 (Pin 9) -> Male UNTEN -->
-    ${wire([p[9], [470, p[9][1]], [470, 193], m2.sig], C.int1, 2.8)}
+    <!-- Q0 (Pin 12 links) -> oben rum an Male OBEN + Brücke zu Pin 1 (CKB rechts) -->
+    ${wire([p[12], [202, p[12][1]], [202, 36], [472, 36], [472, 63], m1.sig], C.out, 2.8)}
+    ${wire([[396, 36], [396, p[1][1]], p[1]], C.out, 2.2)} ${dot(396, 36, C.out)}
+    <!-- Q1 (Pin 9 links) -> unten rum an Male UNTEN -->
+    ${wire([p[9], [202, p[9][1]], [202, 236], [472, 236], [472, 193], m2.sig], C.int1, 2.8)}
     ${ic.svg}${f1.svg}${m1.svg}${m2.svg}
   </svg>`;
 }
 
-function schemMem() {
+function schemMem(deadBug = false) {
   const f1 = makePogo(14, 34, "FEM OBEN (S)", "F");
   const f2 = makePogo(14, 164, "FEM UNTEN (R)", "F");
   const m1 = makePogo(530, 34, "MALE OBEN (Q)", "M");
   const m2 = makePogo(530, 164, "MALE UNTEN (Q)", "M");
-  const ic = makeDIP14(248, 58, "74HC00", "SR-Latch (MEM)", {1:"S", 2:"S", 4:"R", 5:"R", 7:"GND", 8:"Q", 14:"VCC"});
+  const ic = makeDIP14(248, 58, "74HC00", "SR-Latch (MEM)", {1:"S", 2:"S", 4:"R", 5:"R", 7:"GND", 8:"Q", 14:"VCC"}, deadBug);
   const p = ic.p;
+
+  if (!deadBug) {
+    return `<svg viewBox="0 0 600 268">
+      ${wire([f1.vcc, [92, 47], [92, 16], [508, 16], [508, 47], m1.vcc], C.vcc, 2.3)}
+      ${wire([f2.vcc, [92, 177], [92, 47]], C.vcc, 2)} ${wire([m2.vcc, [508, 177], [508, 47]], C.vcc, 2)}
+      ${wire([[382, 16], [382, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(382, 16, C.vcc)}
+      ${wire([f2.gnd, [106, 209], [106, 250], [494, 250], [494, 209], m2.gnd], C.gnd, 2.3)}
+      ${wire([f1.gnd, [106, 79], [106, 209]], C.gnd, 2)} ${wire([m1.gnd, [494, 79], [494, 209]], C.gnd, 2)}
+      ${wire([p[7], [220, p[7][1]], [220, 250]], C.gnd, 2.3)} ${dot(220, 250, C.gnd)}
+      ${wire([[448, 16], [448, 32]], C.vcc, 1.8)} ${wire([[448, 54], [448, 250]], C.gnd, 1.6, "3 3")} ${dot(448, 16, C.vcc)} ${dot(448, 250, C.gnd)} ${elkoV(448, 43, "10µF")}
+      ${wire([f1.sig, [142, 63], [142, p[1][1]], p[1]], C.inA, 2.6)}
+      ${wire([[142, p[1][1]], [142, p[2][1]], p[2]], C.inA, 2.4)} ${dot(142, p[1][1], C.inA)}
+      ${wire([[142, p[2][1]], [142, 128]], C.inA, 1.8)} ${wire([[142, 154], [142, 250]], C.gnd, 1.8)} ${dot(142, 250, C.gnd)} ${resistorV(142, 141, "10k")}
+      ${wire([f2.sig, [184, 193], [184, p[4][1]], p[4]], C.inB, 2.6)}
+      ${wire([[184, p[5][1]], p[5]], C.inB, 2.4)} ${dot(184, p[5][1], C.inB)}
+      ${wire([[184, 193], [184, 206]], C.inB, 1.8)} ${wire([[184, 232], [184, 250]], C.gnd, 1.8)} ${dot(184, 193, C.inB)} ${dot(184, 250, C.gnd)} ${resistorV(184, 219, "10k")}
+      ${wire([p[3], [218, p[3][1]], [218, 224], [392, 224], [392, p[9][1]], p[9]], C.int1, 2.2)}
+      ${wire([p[6], [232, p[6][1]], [232, 42], [396, 42], [396, p[13][1]], p[13]], C.int2, 2.2)}
+      ${wire([p[11], [412, p[11][1]], [412, p[10][1]], p[10]], C.int3, 2.4)}
+      ${wire([p[8], [434, p[8][1]], [434, p[12][1]], p[12]], C.out, 2.4)}
+      ${wire([[434, p[8][1]], [472, p[8][1]], [472, 63], m1.sig], C.out, 2.8)} ${dot(434, p[8][1], C.out)}
+      ${wire([[472, 193], m2.sig], C.out, 2.8)} ${dot(472, 193, C.out)}
+      ${ic.svg}${f1.svg}${f2.svg}${m1.svg}${m2.svg}
+    </svg>`;
+  }
+
   return `<svg viewBox="0 0 600 268">
     ${wire([f1.vcc, [92, 47], [92, 16], [508, 16], [508, 47], m1.vcc], C.vcc, 2.3)}
     ${wire([f2.vcc, [92, 177], [92, 47]], C.vcc, 2)} ${wire([m2.vcc, [508, 177], [508, 47]], C.vcc, 2)}
-    ${wire([[382, 16], [382, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(382, 16, C.vcc)}
+    ${wire([[212, 16], [212, p[14][1]], p[14]], C.vcc, 2.3)} ${dot(212, 16, C.vcc)}
     ${wire([f2.gnd, [106, 209], [106, 250], [494, 250], [494, 209], m2.gnd], C.gnd, 2.3)}
     ${wire([f1.gnd, [106, 79], [106, 209]], C.gnd, 2)} ${wire([m1.gnd, [494, 79], [494, 209]], C.gnd, 2)}
-    ${wire([p[7], [220, p[7][1]], [220, 250]], C.gnd, 2.3)} ${dot(220, 250, C.gnd)}
-    ${wire([f1.sig, [142, 63], [142, p[1][1]], p[1]], C.inA, 2.6)}
-    ${wire([[142, p[1][1]], [142, p[2][1]], p[2]], C.inA, 2.4)} ${dot(142, p[1][1], C.inA)}
-    ${wire([[142, p[2][1]], [142, 128]], C.inA, 1.8)} ${wire([[142, 154], [142, 250]], C.gnd, 1.8)} ${resistorV(142, 141, "10k")}
-    ${wire([f2.sig, [184, 193], [184, p[4][1]], p[4]], C.inB, 2.6)}
-    ${wire([[184, p[5][1]], p[5]], C.inB, 2.4)} ${dot(184, p[5][1], C.inB)}
-    ${wire([[184, 193], [184, 250]], C.gnd, 1.6)} ${resistorV(184, 219, "10k")}
-    ${wire([p[3], [218, p[3][1]], [218, 224], [392, 224], [392, p[9][1]], p[9]], C.int1, 2.2)}
-    ${wire([p[6], [232, p[6][1]], [232, 42], [396, 42], [396, p[13][1]], p[13]], C.int2, 2.2)}
-    ${wire([p[11], [412, p[11][1]], [412, p[10][1]], p[10]], C.int3, 2.4)}
-    ${wire([p[8], [434, p[8][1]], [434, p[12][1]], p[12]], C.out, 2.4)}
-    ${wire([[434, p[8][1]], [470, p[8][1]], [470, 63], m1.sig], C.out, 2.8)} ${dot(434, p[8][1], C.out)}
-    ${wire([[470, 193], m2.sig], C.out, 2.8)} ${dot(470, 193, C.out)}
+    ${wire([p[7], [386, p[7][1]], [386, 250]], C.gnd, 2.3)} ${dot(386, 250, C.gnd)}
+    ${wire([[450, 16], [450, 32]], C.vcc, 1.8)} ${wire([[450, 54], [450, 250]], C.gnd, 1.6, "3 3")} ${dot(450, 16, C.vcc)} ${dot(450, 250, C.gnd)} ${elkoV(450, 43, "10µF")}
+    <!-- S (links) -> Pin 1 & 2 (rechts) -->
+    ${wire([f1.sig, [142, 63], [142, 32], [408, 32], [408, p[1][1]], p[1]], C.inA, 2.6)}
+    ${wire([[408, p[1][1]], [408, p[2][1]], p[2]], C.inA, 2.4)} ${dot(408, p[1][1], C.inA)}
+    ${wire([[142, 63], [142, 128]], C.inA, 1.8)} ${wire([[142, 154], [142, 250]], C.gnd, 1.8)} ${dot(142, 63, C.inA)} ${dot(142, 250, C.gnd)} ${resistorV(142, 141, "10k")}
+    <!-- R (links) -> Pin 4 & 5 (rechts) -->
+    ${wire([f2.sig, [182, 193], [182, 232], [424, 232], [424, p[4][1]], p[4]], C.inB, 2.6)}
+    ${wire([[424, p[5][1]], p[5]], C.inB, 2.4)} ${dot(424, p[5][1], C.inB)}
+    ${wire([[182, 193], [182, 206]], C.inB, 1.8)} ${wire([[182, 232], [182, 250]], C.gnd, 1.8)} ${dot(182, 193, C.inB)} ${dot(182, 250, C.gnd)} ${resistorV(182, 219, "10k")}
+    <!-- Intern: P3->P9, P6->P13, P11->P10, P8->P12 -->
+    ${wire([p[3], [386, p[3][1]], [386, 222], [218, 222], [218, p[9][1]], p[9]], C.int1, 2.2)}
+    ${wire([p[6], [372, p[6][1]], [372, 44], [224, 44], [224, p[13][1]], p[13]], C.int2, 2.2)}
+    ${wire([p[11], [202, p[11][1]], [202, p[10][1]], p[10]], C.int3, 2.4)}
+    ${wire([p[8], [194, p[8][1]], [194, p[12][1]], p[12]], C.out, 2.4)}
+    <!-- Q (Pin 8 links) -> unten rum an Male OBEN + UNTEN -->
+    ${wire([[194, p[8][1]], [194, 241], [472, 241], [472, 63], m1.sig], C.out, 2.8)} ${dot(194, p[8][1], C.out)}
+    ${wire([[472, 193], m2.sig], C.out, 2.8)} ${dot(472, 193, C.out)}
     ${ic.svg}${f1.svg}${f2.svg}${m1.svg}${m2.svg}
   </svg>`;
 }
@@ -845,100 +1277,245 @@ function schemSplit() {
 }
 
 const CARDS = [
-  { sec: "secBasis", id: "POWER", qty: "1×", title: "POWER — 5V USB-C + grüne ON-LED", pins: "0F / 1M",
-    bom: ["USB-C Breakout", "THT-Elko 10–100 µF", "10 kΩ", "Grüne LED + 270–330 Ω"],
-    svg: schemPower(),
-    note: "USB-C +5V an Male Pin 1, GND an Male Pin 3. Schwarzer THT-Elko liegend (weißer Minus-Streifen an GND!). Grüne ON-LED optional unter dem 3,2-mm-Lichtloch oben rechts." },
-  { sec: "secBasis", id: "BUTTON", qty: "2×", title: "BUTTON (IN) — TTP223 Touch", pins: "1F / 1M je",
-    bom: ["TTP223 (Jumper B zu)", "Isolierter Lackdraht"],
-    svg: schemButton(),
-    note: "Lötbrücke B auf TTP223 schließen (= Toggle-Modus). +5V & GND von Female nach Male durchschleifen; I/O an Male SIG. Isolierten Lackdraht als 1-Windungs-Spirale hinter den weißen Ring legen." },
-  { sec: "secBasis", id: "OUTPUT", qty: "2×", title: "OUTPUT (OUT) — 5mm Flat-LED", pins: "1F / 0M je",
+  { order: 1, diff: "easy", diffLbl: "Einfach", hasIC: false, sec: "secBasis", id: "POWER", qty: "1×", title: "POWER — 5V USB-C + grüne ON-LED", pins: "0F / 1M",
+    bom: ["USB-C Breakout", "10–100 µF THT-Elko", "10 kΩ", "Grüne LED + 270–330 Ω"],
+    parts: { "USB-C Breakout": 1, "10–100 µF THT-Elko": 1, "10 kΩ": 1, "Grüne LED": 1, "270–330 Ω": 1 },
+    render: () => schemPower(),
+    note: "USB-C +5V an Male Pin 1, GND an Male Pin 3. Schwarzer THT-Elko liegend (weißer Minus-Streifen an GND!). Grüne ON-LED optional unter dem 3,2-mm-Lichtloch oben rechts.",
+    test: "Vor Anstecken: Durchgangsprüfung +5V↔GND darf NICHT piepen. Mit USB-C: 5,0 V zwischen Male Pin 1 & 3 messen." },
+
+  { order: 2, diff: "easy", diffLbl: "Einfach", hasIC: false, sec: "secBasis", id: "OUTPUT", qty: "2×", title: "OUTPUT (OUT) — 5mm Flat-LED", pins: "1F / 0M je",
     bom: ["5mm Flat-LED (rot)", "510 Ω"],
-    svg: schemOutput(),
-    note: "Female SIG → 510 Ω (~6 mA, perfekte Helligkeit passend zum IN-Touch-Ring & schont 74HC-Ausgänge) → LED Anode (+, langes Bein) → LED Kathode (−, kurz) → Female GND." },
-  { sec: "secBasis", id: "BUZZER", qty: "1×", title: "BUZZER (BEEP) — Piezo gedämpft", pins: "1F / 0M",
+    parts: { "5mm Flat-LED (rot)": 2, "510 Ω": 2 },
+    render: () => schemOutput(),
+    note: "Female SIG → 510 Ω (~6 mA, perfekte Helligkeit passend zum IN-Touch-Ring & schont 74HC-Ausgänge) → LED Anode (+, langes Bein) → LED Kathode (−, kurz) → Female GND.",
+    test: "Direkt an IN oder +5V testen: LED muss gleichmäßig hell leuchten (ca. 6 mA, kein Flackern)." },
+
+  { order: 3, diff: "easy", diffLbl: "Einfach", hasIC: false, sec: "secBasis", id: "BUZZER", qty: "1×", title: "BUZZER (BEEP) — Piezo gedämpft", pins: "1F / 0M",
     bom: ["Aktiver Piezo", "220 Ω – 1 kΩ (Dämpfung)"],
-    svg: schemBuzzer(),
-    note: "Aktiver Piezo über Vorwiderstand (220 Ω – 1 kΩ je nach gewünschter Lautstärke) zwischen Female SIG (+) und Female GND (−), damit der Ton angenehm und nicht zu schrill ist." },
-  { sec: "secBasis", id: "CLOCK", qty: "1×", title: "CLOCK (CLK) — 1 Hz Taktgeber", pins: "1F / 1M",
-    bom: ["74HC14", "100 kΩ (oder Poti)", "10 µF THT-Elko", "THT-Elko (VCC/GND)"],
-    svg: schemClock(),
-    note: "100 kΩ zwischen Pin 1 & 2, 10 µF THT-Elko (+ an Pin 1, − Streifen an GND) → ca. 1 Hz. Pin 2 → Pin 3 puffert, Pin 4 = sauberer Ausgang." },
+    parts: { "Aktiver Piezo": 1, "220 Ω–1 kΩ": 1 },
+    render: () => schemBuzzer(),
+    note: "Aktiver Piezo über Vorwiderstand (220 Ω – 1 kΩ je nach gewünschter Lautstärke) zwischen Female SIG (+) und Female GND (−), damit der Ton angenehm und nicht zu schrill ist.",
+    test: "Polung prüfen (+ am Gehäuse an SIG). An IN anschließen: klarer, nicht zu greller Dauerton bei IN=1." },
 
-  { sec: "secGates", id: "NOT", qty: "1×", title: "NOT-Gatter — Inverter", pins: "1F / 1M",
-    bom: ["74HC04", "10 kΩ", "THT-Elko"],
-    svg: schemNot(),
-    note: "Press-Fit DIP-14 mittig (Kerbe oben). Pin 1 = A (+10 kΩ→GND), Pin 2 = Q. Unbenutzte Eingänge (3, 5, 9, 11, 13) an GND." },
-  { sec: "secGates", id: "AND_NAND_OR", qty: "3×", title: "AND (74HC08) · NAND (74HC00) · OR (74HC32)", pins: "2F / 2M je",
-    bom: ["74HC08 / 00 / 32", "2× 10 kΩ", "THT-Elko"],
-    svg: schemStdGate("74HC08 / 00 / 32", "A=P1, B=P2, Q=P3", false),
-    note: "Alle 3 Module sind identisch verdrahtet: Pin 1 = A, Pin 2 = B (je 10 kΩ→GND), Pin 3 = Q an beide Male-Ausgänge." },
-  { sec: "secGates", id: "NOR", qty: "1×", title: "NOR-Gatter — 74HC02", pins: "2F / 2M", warn: "Pin 1 = Ausgang",
-    bom: ["74HC02", "2× 10 kΩ", "THT-Elko"],
-    svg: schemStdGate("74HC02", "Q=P1, A=P2, B=P3", true),
-    note: "Achtung Sonder-Pinout: Beim 74HC02 ist Pin 1 der Ausgang Q, Pin 2 = A und Pin 3 = B! Unbenutzte Eingänge (5, 6, 8, 9, 11, 12) an GND.", isWarn: true },
-  { sec: "secGates", id: "XOR", qty: "1×", title: "XOR-Gatter — 4× NAND (74HC00)", pins: "2F / 2M",
-    bom: ["74HC00", "2× 10 kΩ", "THT-Elko"],
-    svg: schemXor(),
-    note: "Alle 4 NAND-Gatter im 74HC00 werden genutzt (keine offenen Eingänge) → volle 20 mA CMOS-Ausgangsleistung an Pin 11 für helle LEDs." },
-  { sec: "secGates", id: "XNOR", qty: "1×", title: "XNOR-Gatter — 74LS86 + 74HC04", pins: "2F / 2M",
-    bom: ["74LS86", "74HC04", "2× 1 kΩ"],
-    svg: schemDualIC("74LS86", "XOR", "74HC04", "NOT", false),
-    note: "Doppel-Press-Fit-Halterung. Wichtig: 1 kΩ Pull-Downs für 74LS86 (TTL). 74LS86 Pin 3 → 74HC04 Pin 1 → Pin 2 = Q." },
-
-  { sec: "secSpec", id: "HA", qty: "1×", title: "HA — Binärer Halbaddierer", pins: "2F / 2M",
-    bom: ["74LS86 (S)", "74HC08 (C)", "2× 1 kΩ"],
-    svg: schemDualIC("74LS86", "Summe S", "74HC08", "Übertrag C", true),
-    note: "Doppel-Press-Fit-Halterung. A & B gehen an beide ICs (+ 1 kΩ Pull-Downs). 74LS86 Pin 3 = Summe S (Male OBEN), 74HC08 Pin 3 = Übertrag C (Male UNTEN)." },
-  { sec: "secSpec", id: "COUNT", qty: "1×", title: "CNT — 2-Bit-Binärzähler (74LS90)", pins: "1F / 2M", warn: "Pin 5=+5V, Pin 10=GND",
-    bom: ["74LS90", "1 kΩ (CLK)", "10 kΩ + Mini-Taster (RST)", "THT-Elko"],
-    svg: schemCount(),
-    note: "Sonder-Pinout: Pin 5 = +5V, Pin 10 = GND (schwarzer THT-Elko liegend, Minus-Streifen an GND!). Reset-Option: Pin 2 & 3 über 10 kΩ an GND + Mini-Taster nach +5V (Tastendruck setzt sofort auf 00). Pin 6 & 7 fest an GND. Pin 12 (Q0) → Male OBEN + Brücke zu Pin 1 (CKB); Pin 9 (Q1) → Male UNTEN.", isWarn: true },
-  { sec: "secSpec", id: "SR_FF", qty: "1×", title: "MEM — 1-Bit-Speicher (SR-Latch)", pins: "2F / 2M",
-    bom: ["74HC00", "2× 10 kΩ", "THT-Elko"],
-    svg: schemMem(),
-    note: "Active-HIGH SR-Latch aus 4× NAND: S=1 setzt Q (Pin 8) dauerhaft auf 1, R=1 löscht Q auf 0. Alle 4 Gatter belegt." },
-  { sec: "secSpec", id: "SPLIT", qty: "1×", title: "SPLIT — 1→2 Signal-Verteiler", pins: "1F / 2M",
+  { order: 4, diff: "easy", diffLbl: "Einfach", hasIC: false, sec: "secSpec", id: "SPLIT", qty: "1×", title: "SPLIT — 1→2 Signal-Verteiler", pins: "1F / 2M",
     bom: ["Passiv (nur Litze)"],
-    svg: schemSplit(),
-    note: "Alle 3 Leitungen (+5V, SIG, GND) von Female OBEN direkt durch den T-Kabelkanal parallel an Male OBEN und Male UNTEN." },
+    parts: {},
+    render: () => schemSplit(),
+    note: "Alle 3 Leitungen (+5V, SIG, GND) von Female OBEN direkt durch den T-Kabelkanal parallel an Male OBEN und Male UNTEN.",
+    test: "Durchgangsprüfer: +5V→beide +5V, SIG→beide SIG, GND→beide GND müssen piepen; benachbarte Pins NICHT." },
+
+  { order: 5, diff: "med", diffLbl: "Mittel", hasIC: false, sec: "secBasis", id: "BUTTON", qty: "2×", title: "BUTTON (IN) — TTP223 Touch", pins: "1F / 1M je",
+    bom: ["TTP223 (Jumper B zu)", "Isolierter Lackdraht"],
+    parts: { "TTP223 Modul": 2 },
+    render: () => schemButton(),
+    note: "Lötbrücke B auf TTP223 schließen (= Toggle-Modus). +5V & GND von Female nach Male durchschleifen; I/O an Male SIG. Isolierten Lackdraht als 1,5-Windungs-Spirale in die Deckel-Nut legen.",
+    test: "An POWER stecken, 1× tippen → LED bleibt AN (5 V an SIG), nochmal tippen → AUS (0 V)." },
+
+  { order: 6, diff: "med", diffLbl: "Mittel", hasIC: true, sec: "secGates", id: "NOT", qty: "1×", title: "NOT-Gatter — Inverter", pins: "1F / 1M",
+    bom: ["74HC04", "10 kΩ", "10 µF THT-Elko"],
+    parts: { "74HC04": 1, "10 kΩ": 1, "10 µF THT-Elko": 1 },
+    render: (d) => schemNot(d),
+    note: "Press-Fit DIP-14 mittig (Kerbe oben). Pin 1 = A (+10 kΩ→GND), Pin 2 = Q. Unbenutzte Eingänge (3, 5, 9, 11, 13) an GND.",
+    test: "Ohne Eingangssignal (A=0) muss OUT=1 leuchten! Bei IN=1 geht OUT sofort aus." },
+
+  { order: 7, diff: "med", diffLbl: "Mittel", hasIC: true, sec: "secBasis", id: "CLOCK", qty: "1×", title: "CLOCK (CLK) — 1 Hz Taktgeber", pins: "1F / 1M",
+    bom: ["74HC14", "100 kΩ (oder Poti)", "10 µF THT-Elko (Takt)", "10 µF THT-Elko (VCC/GND)"],
+    parts: { "74HC14": 1, "100 kΩ": 1, "10 µF THT-Elko": 2 },
+    render: (d) => schemClock(d),
+    note: "100 kΩ zwischen Pin 1 & 2, 10 µF THT-Elko (+ an Pin 1, − Streifen an GND) → ca. 1 Hz. Zusätzlich 10 µF Abblock-Elko an VCC/GND. Pin 2 → Pin 3 puffert, Pin 4 = sauberer Ausgang.",
+    test: "Mit POWER + OUTPUT testen: LED muss gleichmäßig ca. 1× pro Sekunde blinken." },
+
+  { order: 8, diff: "med", diffLbl: "Mittel", hasIC: true, sec: "secGates", id: "AND_NAND_OR", qty: "3×", title: "AND (74HC08) · NAND (74HC00) · OR (74HC32)", pins: "2F / 2M je",
+    bom: ["74HC08 / 00 / 32", "2× 10 kΩ", "10 µF THT-Elko"],
+    parts: { "74HC08": 1, "74HC00": 1, "74HC32": 1, "10 kΩ": 6, "10 µF THT-Elko": 3 },
+    render: (d) => schemStdGate("74HC08 / 00 / 32", "A=P1, B=P2, Q=P3", false, d),
+    note: "Alle 3 Module sind identisch verdrahtet: Pin 1 = A, Pin 2 = B (je 10 kΩ→GND), Pin 3 = Q an beide Male-Ausgänge.",
+    test: "Alle 4 Kombinationen (00, 01, 10, 11) mit 2× IN + OUT prüfen. Beide Male-Ausgänge müssen identisch schalten." },
+
+  { order: 9, diff: "med", diffLbl: "Mittel", hasIC: true, sec: "secGates", id: "NOR", qty: "1×", title: "NOR-Gatter — 74HC02", pins: "2F / 2M", warn: "Pin 1 = Ausgang",
+    bom: ["74HC02", "2× 10 kΩ", "10 µF THT-Elko"],
+    parts: { "74HC02": 1, "10 kΩ": 2, "10 µF THT-Elko": 1 },
+    render: (d) => schemStdGate("74HC02", "Q=P1, A=P2, B=P3", true, d),
+    note: "Achtung Sonder-Pinout: Beim 74HC02 ist Pin 1 der Ausgang Q, Pin 2 = A und Pin 3 = B! Unbenutzte Eingänge (5, 6, 8, 9, 11, 12) an GND.", isWarn: true,
+    test: "Nur bei 00 (beide IN aus) leuchtet OUT! Sobald A oder B an ist, geht OUT aus." },
+
+  { order: 10, diff: "pro", diffLbl: "Profi", hasIC: true, sec: "secGates", id: "XOR", qty: "1×", title: "XOR-Gatter — 4× NAND (74HC00)", pins: "2F / 2M",
+    bom: ["74HC00", "2× 10 kΩ", "10 µF THT-Elko"],
+    parts: { "74HC00": 1, "10 kΩ": 2, "10 µF THT-Elko": 1 },
+    render: (d) => schemXor(d),
+    note: "Alle 4 NAND-Gatter im 74HC00 werden genutzt (keine offenen Eingänge) → volle 20 mA CMOS-Ausgangsleistung an Pin 11 für helle LEDs.",
+    test: "00→0, 01→1, 10→1, 11→0. Besonders 11→0 prüfen (wenn OUT anbleibt, fehlt meist Brücke Pin 6→12 oder 8→13)." },
+
+  { order: 11, diff: "pro", diffLbl: "Profi", hasIC: true, sec: "secSpec", id: "SR_FF", qty: "1×", title: "MEM — 1-Bit-Speicher (SR-Latch)", pins: "2F / 2M",
+    bom: ["74HC00", "2× 10 kΩ", "10 µF THT-Elko"],
+    parts: { "74HC00": 1, "10 kΩ": 2, "10 µF THT-Elko": 1 },
+    render: (d) => schemMem(d),
+    note: "Active-HIGH SR-Latch aus 4× NAND: S=1 setzt Q (Pin 8) dauerhaft auf 1, R=1 löscht Q auf 0. Alle 4 Gatter belegt.",
+    test: "S kurz auf 1 und wieder auf 0 → OUT bleibt dauerhaft AN! Dann R kurz auf 1 → OUT geht AUS und bleibt aus." },
+
+  { order: 12, diff: "pro", diffLbl: "Profi", hasIC: true, sec: "secGates", id: "XNOR", qty: "1×", title: "XNOR-Gatter — 74LS86 + 74HC04", pins: "2F / 2M",
+    bom: ["74LS86", "74HC04", "2× 1 kΩ", "10 µF THT-Elko"],
+    parts: { "74LS86": 1, "74HC04": 1, "1 kΩ": 2, "10 µF THT-Elko": 1 },
+    render: (d) => schemDualIC("74LS86", "XOR", "74HC04", "NOT", false, d),
+    note: "Doppel-Press-Fit-Halterung. Wichtig: 1 kΩ Pull-Downs für 74LS86 (TTL). 74LS86 Pin 3 → 74HC04 Pin 1 → Pin 2 = Q.",
+    test: "00→1, 01→0, 10→0, 11→1. Leuchtet genau dann, wenn beide Eingänge gleich sind." },
+
+  { order: 13, diff: "pro", diffLbl: "Profi", hasIC: true, sec: "secSpec", id: "HA", qty: "1×", title: "HA — Binärer Halbaddierer", pins: "2F / 2M",
+    bom: ["74LS86 (S)", "74HC08 (C)", "2× 1 kΩ", "10 µF THT-Elko"],
+    parts: { "74LS86": 1, "74HC08": 1, "1 kΩ": 2, "10 µF THT-Elko": 1 },
+    render: (d) => schemDualIC("74LS86", "Summe S", "74HC08", "Übertrag C", true, d),
+    note: "Doppel-Press-Fit-Halterung. A & B gehen an beide ICs (+ 1 kΩ Pull-Downs). 74LS86 Pin 3 = Summe S (Male OBEN), 74HC08 Pin 3 = Übertrag C (Male UNTEN).",
+    test: "0+0→00 · 1+0→S=1,C=0 · 0+1→S=1,C=0 · 1+1→S=0,C=1 (unten leuchtet = Übertrag!)." },
+
+  { order: 14, diff: "pro", diffLbl: "Profi", hasIC: true, sec: "secSpec", id: "COUNT", qty: "1×", title: "CNT — 2-Bit-Binärzähler (74LS90)", pins: "1F / 2M", warn: "Pin 5=+5V, Pin 10=GND",
+    bom: ["74LS90", "1 kΩ (CLK)", "10 kΩ + Mini-Taster (RST)", "10 µF THT-Elko"],
+    parts: { "74LS90": 1, "1 kΩ": 1, "10 kΩ": 1, "Mini-Taster": 1, "10 µF THT-Elko": 1 },
+    render: (d) => schemCount(d),
+    note: "Sonder-Pinout: Pin 5 = +5V, Pin 10 = GND (schwarzer 10 µF THT-Elko liegend, Minus-Streifen an GND!). Reset-Option: Pin 2 & 3 über 10 kΩ an GND + Mini-Taster nach +5V. Pin 6 & 7 fest an GND. Pin 12 (Q0) → Male OBEN + Brücke zu Pin 1 (CKB); Pin 9 (Q1) → Male UNTEN.", isWarn: true,
+    test: "Vor Strom: unbedingt Pin 5 (+5V) & Pin 10 (GND) doppelt prüfen! Mit CLK + 2× OUT zählt er sauber 00 → 01 → 10 → 11." },
 ];
 
+// ============================================================================
+// STATE & PERSISTENZ
+// ============================================================================
 let doneSet = new Set();
 try { doneSet = new Set(JSON.parse(localStorage.getItem("lb_v2_solder_done") || "[]")); } catch (_) {}
+let notesMap = {};
+try { notesMap = JSON.parse(localStorage.getItem("lb_v2_solder_notes") || "{}") || {}; } catch (_) {}
+let icDeadBug = true; // Standard: Dead-Bug (so wie es real im Halter liegt!)
+try {
+  const saved = localStorage.getItem("lb_v2_ic_deadbug");
+  if (saved !== null) icDeadBug = saved === "1";
+} catch (_) {}
+
 let activeFilter = "all";
 let openOnly = false;
+let searchQuery = "";
+let sortByOrder = false;
+let activeNet = null;
+let zoomCardIdx = -1;
 
 const zoomBg = document.getElementById("zoomBg");
 const zoomTitle = document.getElementById("zoomTitle");
 const zoomSvg = document.getElementById("zoomSvg");
 const zoomNote = document.getElementById("zoomNote");
+const zoomTest = document.getElementById("zoomTest");
+const cardEls = new Map();
 
-function openZoom(c) {
-  zoomTitle.textContent = `${c.qty} ${c.title} (${c.pins})`;
-  zoomSvg.innerHTML = c.svg;
+function badgeHtml(c) {
+  if (!c.hasIC) return "";
+  return icDeadBug
+    ? `<span class="ic-mode-badge">⇄ IC: Dead-Bug (Pin 1 rechts)</span>`
+    : `<span class="ic-mode-badge normal">IC: Draufsicht (Pin 1 links)</span>`;
+}
+
+function renderAllSvgs() {
+  for (const c of CARDS) {
+    const el = cardEls.get(c.id);
+    if (!el) continue;
+    const schemDiv = el.querySelector(".schem");
+    schemDiv.innerHTML = `${badgeHtml(c)}${c.render(icDeadBug)}<span class="zoom-hint">Zoom ↗</span>`;
+  }
+  if (zoomCardIdx >= 0 && zoomBg.classList.contains("open")) {
+    const c = CARDS[zoomCardIdx];
+    zoomSvg.innerHTML = `${badgeHtml(c)}${c.render(icDeadBug)}`;
+  }
+  const lbl = icDeadBug ? "⇄ IC: Dead-Bug (Pin 1 rechts)" : "⇄ IC: Normal (Pin 1 links)";
+  const btn = document.getElementById("icFlipBtn");
+  const zbtn = document.getElementById("zoomFlipBtn");
+  btn.textContent = lbl;
+  btn.classList.toggle("active", icDeadBug);
+  zbtn.textContent = icDeadBug ? "⇄ IC: Dead-Bug" : "⇄ IC: Normal";
+  zbtn.classList.toggle("active", icDeadBug);
+}
+
+function openZoomByIdx(idx) {
+  zoomCardIdx = (idx + CARDS.length) % CARDS.length;
+  const c = CARDS[zoomCardIdx];
+  zoomTitle.textContent = `#${c.order} · ${c.qty} ${c.title} (${c.pins})`;
+  zoomSvg.innerHTML = `${badgeHtml(c)}${c.render(icDeadBug)}`;
   zoomNote.textContent = c.note;
   zoomNote.className = "note" + (c.isWarn ? " warn" : "");
+  zoomTest.innerHTML = `<strong>Multimeter- &amp; Funktionstest:</strong> ${c.test}`;
   zoomBg.classList.add("open");
 }
-function closeZoom() { zoomBg.classList.remove("open"); }
+function closeZoom() { zoomBg.classList.remove("open"); zoomCardIdx = -1; }
 document.getElementById("zoomCloseBtn").addEventListener("click", closeZoom);
+document.getElementById("zoomPrevBtn").addEventListener("click", () => { if (zoomCardIdx >= 0) openZoomByIdx(zoomCardIdx - 1); });
+document.getElementById("zoomNextBtn").addEventListener("click", () => { if (zoomCardIdx >= 0) openZoomByIdx(zoomCardIdx + 1); });
 zoomBg.addEventListener("click", (e) => { if (e.target === zoomBg) closeZoom(); });
-window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeZoom(); });
+
+function toggleIcDeadBug() {
+  icDeadBug = !icDeadBug;
+  try { localStorage.setItem("lb_v2_ic_deadbug", icDeadBug ? "1" : "0"); } catch (_) {}
+  renderAllSvgs();
+}
+document.getElementById("icFlipBtn").addEventListener("click", toggleIcDeadBug);
+document.getElementById("zoomFlipBtn").addEventListener("click", toggleIcDeadBug);
+
+window.addEventListener("keydown", (e) => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  if (e.key === "Escape") closeZoom();
+  else if (e.key === "m" || e.key === "M") toggleIcDeadBug();
+  else if (zoomBg.classList.contains("open") && e.key === "ArrowLeft") openZoomByIdx(zoomCardIdx - 1);
+  else if (zoomBg.classList.contains("open") && e.key === "ArrowRight") openZoomByIdx(zoomCardIdx + 1);
+});
+
+function updateBomSummary() {
+  const totals = {};
+  let openModules = 0;
+  for (const c of CARDS) {
+    if (doneSet.has(c.id)) continue;
+    openModules += parseInt(c.qty, 10) || 1;
+    for (const [k, v] of Object.entries(c.parts || {})) {
+      totals[k] = (totals[k] || 0) + v;
+    }
+  }
+  const titleEl = document.getElementById("bomDrawerTitle");
+  const gridEl = document.getElementById("bomSummaryGrid");
+  titleEl.textContent = openModules === 0
+    ? "Alle 18 Module sind als gelötet markiert!"
+    : `Noch benötigte Bauteile für ${openModules} offene Module`;
+  const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+  gridEl.innerHTML = entries.length === 0
+    ? `<span class="bom-sum-chip">Alles fertig gelötet!</span>`
+    : entries.map(([name, qty]) => `<span class="bom-sum-chip"><strong>${qty}×</strong> ${name}</span>`).join("");
+}
+
+function mountCards() {
+  const flatWrap = document.querySelector('[data-sec="secFlat"]');
+  const catWraps = document.querySelectorAll('[data-sec="secBasis"], [data-sec="secGates"], [data-sec="secSpec"]');
+  if (sortByOrder) {
+    catWraps.forEach(w => w.style.display = "none");
+    flatWrap.style.display = "";
+    const flatGrid = document.getElementById("secFlat");
+    [...CARDS].sort((a, b) => a.order - b.order).forEach(c => flatGrid.appendChild(cardEls.get(c.id)));
+  } else {
+    flatWrap.style.display = "none";
+    for (const c of CARDS) document.getElementById(c.sec).appendChild(cardEls.get(c.id));
+  }
+}
 
 function updateProgressAndFilter() {
   let cnt = 0;
   for (const c of CARDS) if (doneSet.has(c.id)) cnt += parseInt(c.qty, 10) || 1;
   document.getElementById("progPill").textContent = `Gelötet: ${cnt} / 18`;
+  updateBomSummary();
 
-  document.querySelectorAll(".sec-wrap").forEach(sw => {
+  const q = searchQuery.trim().toLowerCase();
+  const visibleSections = sortByOrder ? ['[data-sec="secFlat"]'] : ['[data-sec="secBasis"]', '[data-sec="secGates"]', '[data-sec="secSpec"]'];
+
+  document.querySelectorAll(visibleSections.join(",")).forEach(sw => {
     const sec = sw.dataset.sec;
-    const matchSec = activeFilter === "all" || activeFilter === sec;
     let visCount = 0;
     sw.querySelectorAll(".card").forEach(cardEl => {
+      const c = CARDS.find(x => x.id === cardEl.dataset.id);
+      const matchSec = sortByOrder || activeFilter === "all" || activeFilter === c.sec;
       const hideDone = openOnly && cardEl.classList.contains("done");
-      const show = matchSec && !hideDone;
+      const hay = `${c.title} ${c.id} ${c.bom.join(" ")} ${c.note} ${notesMap[c.id] || ""}`.toLowerCase();
+      const matchQ = !q || hay.includes(q);
+      const show = matchSec && !hideDone && matchQ;
       cardEl.classList.toggle("hidden", !show);
       if (show) visCount++;
     });
@@ -946,48 +1523,136 @@ function updateProgressAndFilter() {
   });
 }
 
-for (const c of CARDS) {
+// Karten erzeugen
+CARDS.forEach((c, idx) => {
   const el = document.createElement("div");
   el.className = "card" + (doneSet.has(c.id) ? " done" : "");
+  el.dataset.id = c.id;
+  const savedNote = notesMap[c.id] || "";
   el.innerHTML = `
     <div class="card-head">
       <div class="card-title">
+        <span class="order-badge">#${c.order}</span>
         <span class="qty-badge">${c.qty}</span>
         <span>${c.title}</span>
         <span class="tag">${c.pins}</span>
+        <span class="tag diff-${c.diff}">${c.diffLbl}</span>
         ${c.warn ? `<span class="tag warn">${c.warn}</span>` : ""}
       </div>
-      <label class="check-lbl"><input type="checkbox" ${doneSet.has(c.id) ? "checked" : ""}/> Gelötet</label>
+      <div class="card-controls">
+        <button class="ghost-sm note-btn" title="Eigene Löt-Notiz speichern">${savedNote ? "Notiz ✓" : "+ Notiz"}</button>
+        <label class="check-lbl"><input type="checkbox" ${doneSet.has(c.id) ? "checked" : ""}/> Gelötet</label>
+      </div>
     </div>
-    <div class="schem" title="Klicken zum Vergrößern">${c.svg}<span class="zoom-hint">Zoom ↗</span></div>
+    <div class="schem" title="Klicken zum Vergrößern"></div>
     <div class="bom-row">${c.bom.map(b => `<span class="bom-chip">${b}</span>`).join("")}</div>
     <div class="note ${c.isWarn ? 'warn' : ''}">${c.note}</div>
+    <div class="test-tip"><strong>Prüfpunkt:</strong> ${c.test}</div>
+    <div class="user-note-row ${savedNote ? 'open' : ''}">
+      <input type="text" class="user-note-input" placeholder="Eigene Notiz (z. B. Widerstand fehlt, LED getestet…)" value="${savedNote.replace(/"/g, '&quot;')}" />
+    </div>
   `;
-  el.querySelector(".schem").addEventListener("click", () => openZoom(c));
-  const cb = el.querySelector("input");
+  el.querySelector(".schem").addEventListener("click", () => openZoomByIdx(idx));
+  const cb = el.querySelector('input[type="checkbox"]');
   cb.addEventListener("change", () => {
     if (cb.checked) doneSet.add(c.id); else doneSet.delete(c.id);
     el.classList.toggle("done", cb.checked);
     try { localStorage.setItem("lb_v2_solder_done", JSON.stringify([...doneSet])); } catch (_) {}
     updateProgressAndFilter();
   });
-  document.getElementById(c.sec).appendChild(el);
-}
+  const noteBtn = el.querySelector(".note-btn");
+  const noteRow = el.querySelector(".user-note-row");
+  const noteInput = el.querySelector(".user-note-input");
+  noteBtn.addEventListener("click", () => {
+    noteRow.classList.toggle("open");
+    if (noteRow.classList.contains("open")) noteInput.focus();
+  });
+  noteInput.addEventListener("input", () => {
+    const val = noteInput.value.trim();
+    if (val) notesMap[c.id] = val; else delete notesMap[c.id];
+    noteBtn.textContent = val ? "Notiz ✓" : "+ Notiz";
+    try { localStorage.setItem("lb_v2_solder_notes", JSON.stringify(notesMap)); } catch (_) {}
+  });
+  cardEls.set(c.id, el);
+});
 
+// Filter, Suche, Drawers, Netz-Highlight
 document.querySelectorAll(".filter-tab").forEach(btn => {
   btn.addEventListener("click", () => {
     activeFilter = btn.dataset.filter;
+    if (sortByOrder) {
+      sortByOrder = false;
+      document.getElementById("sortOrderBtn").textContent = "Sortierung: Kategorien";
+      document.getElementById("sortOrderBtn").classList.remove("active");
+      mountCards();
+    }
     document.querySelectorAll(".filter-tab").forEach(b => b.classList.toggle("active", b === btn));
     updateProgressAndFilter();
   });
 });
-const openOnlyBtn = document.getElementById("openOnlyBtn");
-openOnlyBtn.addEventListener("click", () => {
+
+document.getElementById("openOnlyBtn").addEventListener("click", (e) => {
   openOnly = !openOnly;
-  openOnlyBtn.classList.toggle("active", openOnly);
+  e.currentTarget.classList.toggle("active", openOnly);
   updateProgressAndFilter();
 });
 
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  searchQuery = e.target.value;
+  updateProgressAndFilter();
+});
+
+document.getElementById("bomDrawerBtn").addEventListener("click", (e) => {
+  const open = document.getElementById("bomDrawer").classList.toggle("open");
+  e.currentTarget.classList.toggle("active", open);
+});
+
+document.getElementById("resDrawerBtn").addEventListener("click", (e) => {
+  const open = document.getElementById("resDrawer").classList.toggle("open");
+  e.currentTarget.classList.toggle("active", open);
+});
+
+document.getElementById("sortOrderBtn").addEventListener("click", (e) => {
+  sortByOrder = !sortByOrder;
+  e.currentTarget.classList.toggle("active", sortByOrder);
+  e.currentTarget.textContent = sortByOrder ? "Sortierung: Löt-Reihenfolge (#1→#14)" : "Sortierung: Kategorien";
+  mountCards();
+  updateProgressAndFilter();
+});
+
+document.getElementById("resetProgressBtn").addEventListener("click", () => {
+  if (!confirm("Wirklich alle Gelötet-Häkchen zurücksetzen?")) return;
+  doneSet.clear();
+  try { localStorage.removeItem("lb_v2_solder_done"); } catch (_) {}
+  for (const el of cardEls.values()) {
+    el.classList.remove("done");
+    const cb = el.querySelector('input[type="checkbox"]');
+    if (cb) cb.checked = false;
+  }
+  updateProgressAndFilter();
+});
+
+// Kabelfarben-Netz-Highlight
+const clearNetBtn = document.getElementById("clearNetBtn");
+document.querySelectorAll("#legendRow .swatch").forEach(sw => {
+  sw.addEventListener("click", () => {
+    const net = sw.dataset.net;
+    activeNet = activeNet === net ? null : net;
+    if (activeNet) document.body.setAttribute("data-hl-net", activeNet);
+    else document.body.removeAttribute("data-hl-net");
+    document.querySelectorAll("#legendRow .swatch").forEach(s => s.classList.toggle("active", s.dataset.net === activeNet));
+    clearNetBtn.style.display = activeNet ? "" : "none";
+  });
+});
+clearNetBtn.addEventListener("click", () => {
+  activeNet = null;
+  document.body.removeAttribute("data-hl-net");
+  document.querySelectorAll("#legendRow .swatch").forEach(s => s.classList.remove("active"));
+  clearNetBtn.style.display = "none";
+});
+
+mountCards();
+renderAllSvgs();
 updateProgressAndFilter();
 </script>
 </body>
