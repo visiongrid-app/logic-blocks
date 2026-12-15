@@ -3,92 +3,112 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Datenschutzerklärung — Logic-Blocks V2.0</title>
+<title>Datenschutz — Logic-Blocks</title>
 <style>
-  :root { --bg:#0f1115; --panel:#15181e; --border:#262b35; --text:#edf0f5; --muted:#8b94a5; --accent:#ea580c; }
+  :root { --bg:#0f1115; --line:#232833; --text:#eef1f6; --muted:#94a0b3; --link:#e2e8f0; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family:"Inter","Segoe UI",system-ui,sans-serif; line-height:1.65; padding:32px 20px 64px; -webkit-font-smoothing:antialiased; }
-  .wrap { max-width:740px; margin:0 auto; display:flex; flex-direction:column; gap:18px; }
-  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
-  h1 { margin:0; font-size:20px; font-weight:700; letter-spacing:-0.01em; }
-  h2 { margin:0 0 8px; font-size:14px; font-weight:650; color:var(--text); }
-  p, li { font-size:13.5px; color:#cbd5e1; }
-  p { margin:0 0 8px; }
-  p:last-child { margin-bottom:0; }
-  ul { margin:6px 0 8px; padding-left:20px; }
-  li { margin-bottom:4px; }
-  code { font-family:ui-monospace,Consolas,monospace; font-size:12px; background:#0b0e14; padding:1px 5px; border-radius:4px; border:1px solid #262b35; color:#fde047; }
-  a.ext { color:#fb923c; text-decoration:none; }
-  a.ext:hover { text-decoration:underline; }
-  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px 20px; }
-  .back { color:var(--muted); text-decoration:none; font-size:12.5px; padding:6px 12px; border:1px solid var(--border); border-radius:6px; background:#1b1f27; }
-  .back:hover { color:var(--text); border-color:#4b5568; }
-  footer { font-size:12px; color:var(--muted); display:flex; gap:16px; padding-top:10px; border-top:1px solid var(--border); }
+  body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+    font-size:14px;
+    line-height:1.6;
+    padding:36px 20px 64px;
+  }
+  .wrap { max-width:680px; margin:0 auto; }
+  header {
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    padding-bottom:16px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:28px;
+  }
+  h1 { margin:0; font-size:20px; font-weight:600; letter-spacing:-0.01em; }
+  a.back { color:var(--muted); text-decoration:none; font-size:13px; }
+  a.back:hover { color:var(--text); }
+  section { padding:18px 0; border-bottom:1px solid var(--line); }
+  section:last-of-type { border-bottom:none; }
+  h2 { margin:0 0 10px; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); }
+  dl { margin:0; display:grid; grid-template-columns:150px 1fr; gap:8px 16px; }
+  dt { color:var(--muted); font-size:13.5px; }
+  dd { margin:0; color:#cbd5e1; font-size:13.5px; }
+  ul { margin:0; padding-left:18px; color:#cbd5e1; }
+  li { margin-bottom:6px; font-size:13.5px; }
+  li:last-child { margin-bottom:0; }
+  code { font-family:ui-monospace,Consolas,monospace; font-size:12.5px; color:#e2e8f0; }
+  a { color:var(--link); text-underline-offset:3px; }
+  footer {
+    margin-top:32px;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+    font-size:12.5px;
+    color:var(--muted);
+    display:flex;
+    gap:18px;
+  }
   footer a { color:var(--muted); text-decoration:none; }
   footer a:hover { color:var(--text); }
+  @media (max-width:540px) {
+    dl { grid-template-columns:1fr; gap:2px; }
+    dt { margin-top:8px; font-size:12px; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>Datenschutzerklärung</h1>
+    <h1>Datenschutz</h1>
     <a class="back" href="logic-blocks.html">← Zurück zum Simulator</a>
   </header>
 
-  <div class="card">
-    <h2>1. Datenschutz auf einen Blick</h2>
-    <p>
-      Der Schutz deiner Daten ist bei <strong>Logic-Blocks V2.0</strong> nach dem Prinzip der Datensparsamkeit umgesetzt:
-    </p>
+  <section>
+    <h2>Kurzfassung</h2>
+    <dl>
+      <dt>Cookies</dt>
+      <dd>Keine.</dd>
+      <dt>Tracking / Werbung</dt>
+      <dd>Kein Analytics, keine Werbung, keine externen Skripte.</dd>
+      <dt>Datenübertragung</dt>
+      <dd>Die gesamte Simulation läuft ausschließlich lokal im Browser.</dd>
+      <dt>Verantwortlich</dt>
+      <dd>Jamal Said, Kerschensteinerstraße 7, 97422 Schweinfurt (<a href="impressum.html">Impressum</a>)</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Lokale Speicherung (LocalStorage)</h2>
     <ul>
-      <li><strong>Keine Cookies</strong> und kein Cookie-Banner erforderlich.</li>
-      <li><strong>Keine Analyse- oder Tracking-Dienste</strong> (kein Google Analytics, keine Werbenetzwerke).</li>
-      <li><strong>Keine externen Schriftarten oder CDNs</strong> — die gesamte Anwendung läuft vollständig lokal in deinem Browser.</li>
-      <li><strong>Keine Benutzerkonten, Formulare oder Datenübermittlung</strong> an eigene Server.</li>
+      <li><strong>Was wird gespeichert:</strong> Dein Lernfortschritt im Lernpfad und abgehakte Module im Lötplan.</li>
+      <li><strong>Wo:</strong> Nur lokal im <code>localStorage</code> deines Browsers — es wird nichts an Server gesendet (§ 25 Abs. 2 TDDDG).</li>
+      <li><strong>Löschen:</strong> Jederzeit über <em>„Fortschritt zurücksetzen“</em> oder in den Browser-Einstellungen.</li>
     </ul>
-  </div>
+  </section>
 
-  <div class="card">
-    <h2>2. Verantwortlicher</h2>
-    <p>
-      Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) ist der im <a class="ext" href="impressum.html">Impressum</a> genannte Projektverantwortliche (Jamal Said, Schweinfurt).
-    </p>
-  </div>
+  <section>
+    <h2>Hosting (GitHub Pages)</h2>
+    <ul>
+      <li><strong>Anbieter:</strong> GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA (EU: GitHub B.V., Amsterdam).</li>
+      <li><strong>Server-Logs:</strong> Beim Aufruf protokolliert GitHub technisch bedingt Verbindungsdaten (u. a. IP-Adresse, Uhrzeit, Browser) zur Sicherheit und stabilen Auslieferung (Art. 6 Abs. 1 lit. f DSGVO).</li>
+      <li><strong>Drittlandübermittlung:</strong> Absicherung über EU-Standardvertragsklauseln (SCC) sowie das EU-US Data Privacy Framework.</li>
+      <li><strong>Statische Seite (kein AVV nötig):</strong> Da es sich um eine rein statische Seite ohne Formulare und Tracking handelt, habe ich keinen Zugriff auf Server-Logs; nach Einschätzung des BayLDA liegt hier keine klassische Auftragsverarbeitung vor.</li>
+      <li><strong>Weitere Infos:</strong> <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub-Datenschutzerklärung</a>.</li>
+    </ul>
+  </section>
 
-  <div class="card">
-    <h2>3. Hosting über GitHub Pages &amp; Server-Logfiles</h2>
-    <p>
-      Diese statische Webseite wird über <strong>GitHub Pages</strong> bereitgestellt (GitHub, Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA / GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande).
-    </p>
-    <p>
-      Beim Aufruf der Seite verarbeitet GitHub technisch notwendige Verbindungsdaten (u. a. IP-Adresse, Datum und Uhrzeit des Abrufs, aufgerufene Datei, Browsertyp), um die sichere und stabile Auslieferung der Webseite zu gewährleisten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren Bereitstellung). GitHub ist nach dem EU-US Data Privacy Framework zertifiziert. Weitere Informationen findest du in der <a class="ext" href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub-Datenschutzerklärung</a>. Der Projektbetreiber hat keinen Zugriff auf personenbezogene Server-Logfiles.
-    </p>
-  </div>
-
-  <div class="card">
-    <h2>4. Lokale Speicherung im Browser (LocalStorage)</h2>
-    <p>
-      Damit dein Lernfortschritt im 4-Welten-Lernpfad sowie abgehakte Checklisten im Lötplan beim Neuladen erhalten bleiben, speichert der Browser kleine Statusdaten ausschließlich lokal im <code>localStorage</code> deines Endgeräts (gemäß § 25 Abs. 2 Nr. 2 TDDDG technisch erforderlich für die gewünschte Komfortfunktion).
-    </p>
-    <p>
-      Diese Daten verlassen dein Gerät niemals und können jederzeit über den Button <em>„Fortschritt zurücksetzen“</em> im Lernmodus oder über die Browser-Einstellungen gelöscht werden.
-    </p>
-  </div>
-
-  <div class="card">
-    <h2>5. Deine Rechte nach der DSGVO</h2>
-    <p>
-      Du hast im Rahmen der gesetzlichen Vorgaben jederzeit das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16 DSGVO), Löschung (Art. 17 DSGVO), Einschränkung der Verarbeitung (Art. 18 DSGVO) sowie Widerspruch (Art. 21 DSGVO).
-    </p>
-    <p>
-      Zudem besteht ein Beschwerderecht bei der zuständigen Datenschutz-Aufsichtsbehörde, insbesondere dem <strong>Bayerischen Landesamt für Datenschutzaufsicht (BayLDA)</strong>, Promenade 18, 91522 Ansbach (<a class="ext" href="https://www.lda.bayern.de" target="_blank" rel="noopener noreferrer">www.lda.bayern.de</a>).
-    </p>
-  </div>
+  <section>
+    <h2>Deine Rechte (DSGVO)</h2>
+    <ul>
+      <li>Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung (Art. 15–21 DSGVO).</li>
+      <li>Beschwerderecht bei der zuständigen Aufsichtsbehörde: <strong>BayLDA</strong> (Bayerisches Landesamt für Datenschutzaufsicht, Ansbach — <a href="https://www.lda.bayern.de" target="_blank" rel="noopener noreferrer">lda.bayern.de</a>).</li>
+    </ul>
+  </section>
 
   <footer>
     <a href="logic-blocks.html">Simulator</a>
     <a href="impressum.html">Impressum</a>
-    <span>Stand: 2026</span>
   </footer>
 </div>
 </body>
