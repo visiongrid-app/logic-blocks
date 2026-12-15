@@ -3,20 +3,27 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Datenschutzerklärung — Logic-Blocks</title>
+<title>Datenschutzerklärung — Logic-Blocks V2.0</title>
 <style>
-  :root { --bg:#0f1115; --panel:#15181e; --border:#262b35; --text:#edf0f5; --muted:#8b94a5; }
+  :root { --bg:#0f1115; --panel:#15181e; --border:#262b35; --text:#edf0f5; --muted:#8b94a5; --accent:#ea580c; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family:"Inter","Segoe UI",system-ui,sans-serif; line-height:1.6; padding:32px 20px 60px; -webkit-font-smoothing:antialiased; }
-  .wrap { max-width:720px; margin:0 auto; display:flex; flex-direction:column; gap:20px; }
-  header { display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid var(--border); }
-  h1 { margin:0; font-size:18px; font-weight:650; }
-  h2 { margin:0 0 8px; font-size:13.5px; font-weight:650; color:var(--text); }
-  p { margin:0 0 8px; font-size:13px; color:#cbd5e1; }
-  .card { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:16px 18px; }
-  .back { color:var(--muted); text-decoration:none; font-size:12.5px; padding:5px 10px; border:1px solid var(--border); border-radius:6px; background:#1b1f27; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Inter","Segoe UI",system-ui,sans-serif; line-height:1.65; padding:32px 20px 64px; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:740px; margin:0 auto; display:flex; flex-direction:column; gap:18px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+  h1 { margin:0; font-size:20px; font-weight:700; letter-spacing:-0.01em; }
+  h2 { margin:0 0 8px; font-size:14px; font-weight:650; color:var(--text); }
+  p, li { font-size:13.5px; color:#cbd5e1; }
+  p { margin:0 0 8px; }
+  p:last-child { margin-bottom:0; }
+  ul { margin:6px 0 8px; padding-left:20px; }
+  li { margin-bottom:4px; }
+  code { font-family:ui-monospace,Consolas,monospace; font-size:12px; background:#0b0e14; padding:1px 5px; border-radius:4px; border:1px solid #262b35; color:#fde047; }
+  a.ext { color:#fb923c; text-decoration:none; }
+  a.ext:hover { text-decoration:underline; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px 20px; }
+  .back { color:var(--muted); text-decoration:none; font-size:12.5px; padding:6px 12px; border:1px solid var(--border); border-radius:6px; background:#1b1f27; }
   .back:hover { color:var(--text); border-color:#4b5568; }
-  footer { font-size:12px; color:var(--muted); display:flex; gap:14px; padding-top:8px; }
+  footer { font-size:12px; color:var(--muted); display:flex; gap:16px; padding-top:10px; border-top:1px solid var(--border); }
   footer a { color:var(--muted); text-decoration:none; }
   footer a:hover { color:var(--text); }
 </style>
@@ -25,40 +32,63 @@
 <div class="wrap">
   <header>
     <h1>Datenschutzerklärung</h1>
-    <a class="back" href="logic-blocks.html">← Zurück zu Logic-Blocks</a>
+    <a class="back" href="logic-blocks.html">← Zurück zum Simulator</a>
   </header>
 
   <div class="card">
-    <h2>1. Überblick — Datenschutz auf einen Blick</h2>
+    <h2>1. Datenschutz auf einen Blick</h2>
     <p>
-      Diese Webseite (<strong>Logic-Blocks V2.0</strong>) ist eine rein statische, nicht-kommerzielle Projektseite. Sie verwendet <strong>keine Tracking-Tools</strong>, <strong>keine Werbung</strong>, <strong>keine Cookies</strong> und <strong>keine externen Schriftarten oder Drittanbieter-Skripte</strong>. Die gesamte Logik-Simulation läuft ausschließlich lokal in deinem Browser.
+      Der Schutz deiner Daten ist bei <strong>Logic-Blocks V2.0</strong> nach dem Prinzip der Datensparsamkeit umgesetzt:
+    </p>
+    <ul>
+      <li><strong>Keine Cookies</strong> und kein Cookie-Banner erforderlich.</li>
+      <li><strong>Keine Analyse- oder Tracking-Dienste</strong> (kein Google Analytics, keine Werbenetzwerke).</li>
+      <li><strong>Keine externen Schriftarten oder CDNs</strong> — die gesamte Anwendung läuft vollständig lokal in deinem Browser.</li>
+      <li><strong>Keine Benutzerkonten, Formulare oder Datenübermittlung</strong> an eigene Server.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>2. Verantwortlicher</h2>
+    <p>
+      Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) ist der im <a class="ext" href="impressum.html">Impressum</a> genannte Projektverantwortliche (Jamal Said, Schweinfurt).
     </p>
   </div>
 
   <div class="card">
-    <h2>2. Lokale Speicherung im Browser (LocalStorage)</h2>
+    <h2>3. Hosting über GitHub Pages &amp; Server-Logfiles</h2>
     <p>
-      Damit dein eigener Lernfortschritt im Lernpfad sowie die zuletzt aufgebaute Schaltung beim Neuladen erhalten bleiben, speichert der Simulator diese Daten ausschließlich lokal im <code>localStorage</code> deines eigenen Browsers. Diese Daten werden niemals an einen Server übertragen und können jederzeit über die Browser-Einstellungen oder den Button „Fortschritt zurücksetzen“ gelöscht werden.
+      Diese statische Webseite wird über <strong>GitHub Pages</strong> bereitgestellt (GitHub, Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA / GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande).
+    </p>
+    <p>
+      Beim Aufruf der Seite verarbeitet GitHub technisch notwendige Verbindungsdaten (u. a. IP-Adresse, Datum und Uhrzeit des Abrufs, aufgerufene Datei, Browsertyp), um die sichere und stabile Auslieferung der Webseite zu gewährleisten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren Bereitstellung). GitHub ist nach dem EU-US Data Privacy Framework zertifiziert. Weitere Informationen findest du in der <a class="ext" href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub-Datenschutzerklärung</a>. Der Projektbetreiber hat keinen Zugriff auf personenbezogene Server-Logfiles.
     </p>
   </div>
 
   <div class="card">
-    <h2>3. Hosting und Server-Logfiles</h2>
+    <h2>4. Lokale Speicherung im Browser (LocalStorage)</h2>
     <p>
-      Beim Aufruf dieser Webseite erhebt der jeweilige Hosting-Anbieter (z. B. GitHub Pages, Netlify oder Cloudflare Pages) technisch notwendige Verbindungsdaten (z. B. IP-Adresse, Zeitpunkt des Abrufs, Browsertyp) in sogenannten Server-Logfiles, um die sichere Auslieferung der Webseite zu gewährleisten (Art. 6 Abs. 1 lit. f DSGVO). Der Betreiber dieser Projektseite hat keinen Zugriff auf personenbezogene Auswertungen dieser Logfiles.
+      Damit dein Lernfortschritt im 4-Welten-Lernpfad sowie abgehakte Checklisten im Lötplan beim Neuladen erhalten bleiben, speichert der Browser kleine Statusdaten ausschließlich lokal im <code>localStorage</code> deines Endgeräts (gemäß § 25 Abs. 2 Nr. 2 TDDDG technisch erforderlich für die gewünschte Komfortfunktion).
+    </p>
+    <p>
+      Diese Daten verlassen dein Gerät niemals und können jederzeit über den Button <em>„Fortschritt zurücksetzen“</em> im Lernmodus oder über die Browser-Einstellungen gelöscht werden.
     </p>
   </div>
 
   <div class="card">
-    <h2>4. Deine Rechte</h2>
+    <h2>5. Deine Rechte nach der DSGVO</h2>
     <p>
-      Du hast jederzeit das Recht auf Auskunft, Berichtigung, Löschung oder Einschränkung der Verarbeitung personenbezogener Daten gemäß DSGVO. Anfragen können an die im <a href="impressum.html" style="color:#ea580c;text-decoration:none;">Impressum</a> genannte Kontaktadresse gerichtet werden.
+      Du hast im Rahmen der gesetzlichen Vorgaben jederzeit das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16 DSGVO), Löschung (Art. 17 DSGVO), Einschränkung der Verarbeitung (Art. 18 DSGVO) sowie Widerspruch (Art. 21 DSGVO).
+    </p>
+    <p>
+      Zudem besteht ein Beschwerderecht bei der zuständigen Datenschutz-Aufsichtsbehörde, insbesondere dem <strong>Bayerischen Landesamt für Datenschutzaufsicht (BayLDA)</strong>, Promenade 18, 91522 Ansbach (<a class="ext" href="https://www.lda.bayern.de" target="_blank" rel="noopener noreferrer">www.lda.bayern.de</a>).
     </p>
   </div>
 
   <footer>
     <a href="logic-blocks.html">Simulator</a>
     <a href="impressum.html">Impressum</a>
+    <span>Stand: 2026</span>
   </footer>
 </div>
 </body>

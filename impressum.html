@@ -3,21 +3,24 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Impressum — Logic-Blocks</title>
+<title>Impressum — Logic-Blocks V2.0</title>
 <style>
   :root { --bg:#0f1115; --panel:#15181e; --border:#262b35; --text:#edf0f5; --muted:#8b94a5; --accent:#ea580c; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family:"Inter","Segoe UI",system-ui,sans-serif; line-height:1.6; padding:32px 20px 60px; -webkit-font-smoothing:antialiased; }
-  .wrap { max-width:720px; margin:0 auto; display:flex; flex-direction:column; gap:20px; }
-  header { display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid var(--border); }
-  h1 { margin:0; font-size:18px; font-weight:650; }
-  h2 { margin:0 0 8px; font-size:13.5px; font-weight:650; color:var(--text); }
-  p { margin:0 0 8px; font-size:13px; color:#cbd5e1; }
-  .card { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:16px 18px; }
-  .back { color:var(--muted); text-decoration:none; font-size:12.5px; padding:5px 10px; border:1px solid var(--border); border-radius:6px; background:#1b1f27; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Inter","Segoe UI",system-ui,sans-serif; line-height:1.65; padding:32px 20px 64px; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:740px; margin:0 auto; display:flex; flex-direction:column; gap:18px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+  h1 { margin:0; font-size:20px; font-weight:700; letter-spacing:-0.01em; }
+  h2 { margin:0 0 8px; font-size:14px; font-weight:650; color:var(--text); }
+  p { margin:0 0 8px; font-size:13.5px; color:#cbd5e1; }
+  p:last-child { margin-bottom:0; }
+  a.ext { color:#fb923c; text-decoration:none; }
+  a.ext:hover { text-decoration:underline; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px 20px; }
+  .back { color:var(--muted); text-decoration:none; font-size:12.5px; padding:6px 12px; border:1px solid var(--border); border-radius:6px; background:#1b1f27; }
   .back:hover { color:var(--text); border-color:#4b5568; }
-  .placeholder { color:#fde047; font-family:ui-monospace,Consolas,monospace; font-size:12px; }
-  footer { font-size:12px; color:var(--muted); display:flex; gap:14px; padding-top:8px; }
+  .badge { display:inline-block; font-size:11px; font-weight:600; color:#fb923c; background:rgba(234,88,12,0.12); border:1px solid rgba(234,88,12,0.3); padding:2px 8px; border-radius:999px; margin-bottom:10px; }
+  footer { font-size:12px; color:var(--muted); display:flex; gap:16px; padding-top:10px; border-top:1px solid var(--border); }
   footer a { color:var(--muted); text-decoration:none; }
   footer a:hover { color:var(--text); }
 </style>
@@ -26,43 +29,52 @@
 <div class="wrap">
   <header>
     <h1>Impressum</h1>
-    <a class="back" href="logic-blocks.html">← Zurück zu Logic-Blocks</a>
+    <a class="back" href="logic-blocks.html">← Zurück zum Simulator</a>
   </header>
 
   <div class="card">
-    <h2>Angaben gemäß § 5 DDG (Projektseite)</h2>
+    <span class="badge">Nicht-kommerzielles Schülerforschungsprojekt</span>
+    <h2>Angaben zum Projekt &amp; Verantwortlichkeit</h2>
     <p>
-      <strong>Logic-Blocks V2.0</strong> — Nicht-kommerzielle Jugend-forscht-Projekt- und Lernseite.<br/>
-      Verantwortlich für den Inhalt:
+      <strong>Logic-Blocks V2.0</strong> — Modulares Logik-Stecksystem mit echten ICs und modifizierter SMD-Sensorik<br/>
+      Schülerforschungsprojekt im Rahmen von <strong>Jugend forscht 2027</strong> (Fachgebiet Technik, Regionalwettbewerb Unterfranken).
     </p>
     <p>
+      <strong>Projektverantwortlicher:</strong><br/>
       Jamal Said<br/>
-      <span class="placeholder">Kerschensteinerstraße 7</span><br/>
-      <span class="placeholder">97422</span> Schweinfurt, Deutschland
+      Schweinfurt, Deutschland
     </p>
     <p>
-      <strong>Kontakt:</strong><br/>
-      E-Mail: <span class="placeholder">jamalsamuelsaid@gmx.de</span>
-    </p>
-  </div>
-
-  <div class="card">
-    <h2>Hinweis zum Projektcharakter</h2>
-    <p>
-      Diese Webseite dient ausschließlich der nicht-kommerziellen Demonstration und Dokumentation des Schülerforschungsprojekts <em>Logic-Blocks V2.0</em> (Jugend forscht 2027, Fachgebiet Technik). Es werden keine Produkte verkauft, keine Werbung geschaltet und keine entgeltlichen Dienste angeboten.
+      <strong>Elektronische Kontaktaufnahme:</strong><br/>
+      GitHub-Profil: <a class="ext" href="https://github.com/visiongrid-app" target="_blank" rel="noopener noreferrer">github.com/visiongrid-app</a>
     </p>
   </div>
 
   <div class="card">
-    <h2>Haftung für Inhalte &amp; Urheberrecht</h2>
+    <h2>Hinweis zu § 5 DDG &amp; § 18 Abs. 2 MStV</h2>
     <p>
-      Alle Inhalte dieser Webseite wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte kann jedoch keine Gewähr übernommen werden. Die erstellten Schaltpläne, 3D-Modelle und der Simulator unterliegen dem deutschen Urheberrecht.
+      Diese Webseite ist eine rein private, nicht-kommerzielle Projekt- und Demonstrationsseite ohne geschäftsmäßige oder entgeltliche Dienste. Es werden weder Produkte verkauft noch Werbung oder Affiliate-Links geschaltet. Die Seite dient ausschließlich der technischen Dokumentation und interaktiven Veranschaulichung des Schülerforschungsprojekts.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Haftung für Inhalte &amp; externe Links</h2>
+    <p>
+      Die Inhalte dieser Webseite (Simulator, Lernmodule, Schaltungsbeispiele und technische Beschreibungen) wurden mit größter Sorgfalt erstellt. Eine Gewähr für die dauerhafte Richtigkeit, Vollständigkeit oder Aktualität kann jedoch nicht übernommen werden. Für Inhalte extern verlinkter Seiten (z. B. GitHub) sind ausschließlich deren jeweilige Betreiber verantwortlich.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Urheberrecht</h2>
+    <p>
+      Die auf dieser Webseite veröffentlichten eigenen Inhalte — insbesondere der interaktive Logic-Blocks-Simulator, die 1:1-Modul-Grafiken, die CAD-Konstruktionen und der Lernpfad — unterliegen dem deutschen Urheberrecht. Eine nicht-kommerzielle Nutzung für Bildungs- und Demonstrationszwecke ist unter Nennung des Projekts <em>Logic-Blocks V2.0 (Jamal Said)</em> ausdrücklich erwünscht.
     </p>
   </div>
 
   <footer>
     <a href="logic-blocks.html">Simulator</a>
     <a href="datenschutz.html">Datenschutzerklärung</a>
+    <span>Stand: 2026</span>
   </footer>
 </div>
 </body>

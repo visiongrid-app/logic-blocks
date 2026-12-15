@@ -387,8 +387,9 @@
       </div>
     </div>
     <div class="info-box">
-      <div class="info-box-title">Wichtige Praxis-Hinweise (THT-Elkos &amp; Schutz)</div>
-      Schwarze THT-Elkos immer <strong>flach liegend</strong> neben die DIP-14-Halterung löten — <strong>weißer Minus-Streifen (−) zwingend an GND</strong>, längeres Bein (+) an +5V. Optional <code>100 Ω</code> in Reihe an IC-Ausgängen schützt gegen Kurzschlüsse. Klick auf jeden Plan = Zoom.
+      <div class="info-box-title">Wichtige Praxis-Hinweise (Dead-Bug DIP-14 &amp; THT-Elkos)</div>
+      <strong>Achtung Dead-Bug (IC umgedreht im Halter, Kerbe oben beim L-Bügel, Pins zeigen zu dir):</strong> Links &amp; rechts sind gespiegelt → <strong>Pin 1 = oben RECHTS</strong> (1→7 rechts runter, Pin 7 GND = unten RECHTS) · <strong>Pin 14 (+5V) = oben LINKS</strong> (8→14 links hoch). Immer nach den Pin-Nummern löten!<br/>
+      Schwarze THT-Elkos immer <strong>flach liegend</strong> neben die Halterung (<strong>weißer Minus-Streifen − an GND</strong>, längeres Bein + an +5V). Klick auf jeden Plan = Zoom.
     </div>
   </div>
 
@@ -503,6 +504,7 @@ function makeDIP14(x, y, name, sub, pinLabels = {}) {
     <g>
       <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#171e2b" stroke="#64748b" stroke-width="1.8"/>
       <path d="M ${x+w/2-9} ${y} A 9 9 0 0 0 ${x+w/2+9} ${y}" fill="#0a0d13" stroke="#64748b" stroke-width="1.8"/>
+      <circle cx="${x+12}" cy="${y+10}" r="2.8" fill="#f59e0b"/>
       <text x="${x+w/2}" y="${y+74}" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">${name}</text>
       <text x="${x+w/2}" y="${y+89}" fill="#94a3b8" font-size="9" font-weight="600" text-anchor="middle">${sub}</text>
       ${pinsSvg}
@@ -562,7 +564,7 @@ function schemOutput() {
   const f = makePogo(20, 58, "FEMALE (-X)", "F");
   return `<svg viewBox="0 0 600 172">
     ${wire([f.sig, [185, 87]], C.inA, 2.8)}
-    ${resistorH(202, 87, "220–330Ω")}
+    ${resistorH(202, 87, "510 Ω")}
     ${wire([[218, 87], [344, 87]], C.inA, 2.8)}
     ${ledSymbol(360, 87, "#ef4444", "5mm Flat-LED (+ lang | − kurz)")}
     ${wire([[376, 87], [460, 87], [460, 146], [116, 146], [116, 103], f.gnd], C.gnd, 2.8)}
@@ -598,9 +600,10 @@ function schemClock() {
     ${wire([[436, 20], [436, 36]], C.vcc, 2)} ${wire([[436, 58], [436, 238]], C.gnd, 1.8, "3 3")} ${dot(436, 20, C.vcc)} ${dot(436, 238, C.gnd)} ${elkoV(436, 47, "Elko")}
     ${wire([f.gnd, [96, 141], [96, 238], [504, 238], [504, 141], m.gnd], C.gnd, 2.5)}
     ${wire([p[7], [220, p[7][1]], [220, 238]], C.gnd, 2.3)} ${dot(220, 238, C.gnd)}
-    ${wire([p[5], [220, p[5][1]]], C.gnd, 1.6)} ${dot(220, p[5][1], C.gnd)}
+    ${wire([p[5], [220, p[5][1]], [220, p[7][1]]], C.gnd, 1.6)} ${dot(220, p[5][1], C.gnd)} ${dot(220, p[7][1], C.gnd)}
     ${wire([p[13], [404, p[13][1]], [404, 238]], C.gnd, 1.6)} ${dot(404, 238, C.gnd)}
-    ${wire([p[11], [404, p[11][1]]], C.gnd, 1.6)} ${wire([p[9], [404, p[9][1]]], C.gnd, 1.6)}
+    ${wire([p[11], [404, p[11][1]]], C.gnd, 1.6)} ${dot(404, p[11][1], C.gnd)}
+    ${wire([p[9], [404, p[9][1]]], C.gnd, 1.6)} ${dot(404, p[9][1], C.gnd)}
     <!-- 100kΩ zwischen Pin 1 & Pin 2 -->
     ${wire([p[1], [178, p[1][1]], [178, p[2][1]], p[2]], C.int1, 2.4)}
     ${resistorV(178, (p[1][1]+p[2][1])/2, "100kΩ", C.int1)}
@@ -632,9 +635,11 @@ function schemNot() {
     ${wire([[152, 125], [152, 175]], C.inA, 2)} ${wire([[152, 201], [152, 238]], C.gnd, 2)} ${dot(152, 125, C.inA)} ${dot(152, 238, C.gnd)}
     ${resistorV(152, 188, "10kΩ")}
     ${wire([p[2], [202, p[2][1]], [202, 220], [476, 220], [476, 125], m.sig], C.out, 2.8)}
-    ${wire([p[3], [220, p[3][1]]], C.gnd, 1.5)} ${wire([p[5], [220, p[5][1]]], C.gnd, 1.5)}
-    ${wire([p[13], [404, p[13][1]], [404, 238]], C.gnd, 1.5)} ${dot(404, 238, C.gnd)}
-    ${wire([p[11], [404, p[11][1]]], C.gnd, 1.5)} ${wire([p[9], [404, p[9][1]]], C.gnd, 1.5)}
+    ${wire([p[3], [220, p[3][1]], [220, p[7][1]]], C.gnd, 1.6)} ${dot(220, p[3][1], C.gnd)} ${dot(220, p[7][1], C.gnd)}
+    ${wire([p[5], [220, p[5][1]]], C.gnd, 1.6)} ${dot(220, p[5][1], C.gnd)}
+    ${wire([p[13], [404, p[13][1]], [404, 238]], C.gnd, 1.6)} ${dot(404, 238, C.gnd)}
+    ${wire([p[11], [404, p[11][1]]], C.gnd, 1.6)} ${dot(404, p[11][1], C.gnd)}
+    ${wire([p[9], [404, p[9][1]]], C.gnd, 1.6)} ${dot(404, p[9][1], C.gnd)}
     ${ic.svg}${f.svg}${m.svg}
   </svg>`;
 }
@@ -654,9 +659,9 @@ function schemStdGate(name, sub, isNor = false) {
   const unusedL = isNor ? [5, 6] : [4, 5];
   const unusedR = isNor ? [12, 11, 9, 8] : [13, 12, 10, 9];
 
-  let unSvg = "";
-  unusedL.forEach(n => { unSvg += wire([p[n], [222, p[n][1]]], C.gnd, 1.5) + dot(222, p[n][1], C.gnd); });
-  unusedR.forEach(n => { unSvg += wire([p[n], [398, p[n][1]]], C.gnd, 1.5) + dot(398, p[n][1], C.gnd); });
+  let unSvg = wire([[222, p[unusedL[0]][1]], [222, p[7][1]]], C.gnd, 1.6) + dot(222, p[7][1], C.gnd);
+  unusedL.forEach(n => { unSvg += wire([p[n], [222, p[n][1]]], C.gnd, 1.6) + dot(222, p[n][1], C.gnd); });
+  unusedR.forEach(n => { unSvg += wire([p[n], [398, p[n][1]]], C.gnd, 1.6) + dot(398, p[n][1], C.gnd); });
 
   return `<svg viewBox="0 0 600 268">
     ${wire([f1.vcc, [96, 47], [96, 16], [504, 16], [504, 47], m1.vcc], C.vcc, 2.4)}
@@ -699,8 +704,8 @@ function schemXor() {
     ${wire([[142, p[1][1]], [142, p[4][1]], p[4]], C.inA, 2.4)} ${dot(142, p[1][1], C.inA)}
     ${wire([[142, p[4][1]], [142, 166]], C.inA, 1.8)} ${wire([[142, 192], [142, 250]], C.gnd, 1.8)} ${dot(142, p[4][1], C.inA)} ${dot(142, 250, C.gnd)} ${resistorV(142, 179, "10k")}
     ${wire([f2.sig, [182, 193], [182, p[2][1]], p[2]], C.inB, 2.6)}
-    ${wire([[182, 193], [182, 232], [412, 232], [412, p[10][1]], p[10]], C.inB, 2.2)} ${dot(182, 193, C.inB)}
-    ${wire([[182, 232], [182, 250]], C.gnd, 1.8)} ${resistorV(182, 212, "10k")}
+    ${wire([[182, 193], [182, 236], [412, 236], [412, p[10][1]], p[10]], C.inB, 2.2)} ${dot(182, 193, C.inB)}
+    ${wire([[162, 193], [182, 193]], C.inB, 1.8)} ${wire([[162, 193], [162, 206]], C.inB, 1.8)} ${wire([[162, 230], [162, 250]], C.gnd, 1.8)} ${dot(162, 250, C.gnd)} ${resistorV(162, 218, "10k")}
     ${wire([p[3], [216, p[3][1]], [216, p[5][1]], p[5]], C.int1, 2.3)}
     ${wire([[216, p[5][1]], [216, 220], [394, 220], [394, p[9][1]], p[9]], C.int1, 2.2)} ${dot(216, p[5][1], C.int1)}
     ${wire([p[6], [230, p[6][1]], [230, 42], [386, 42], [386, p[12][1]], p[12]], C.int2, 2.2)}
@@ -751,8 +756,8 @@ function schemDualIC(ic1Name, ic1Sub, ic2Name, ic2Sub, isHA) {
     ${wire([f1.gnd, [96, 79], [96, 209]], C.gnd, 2)} ${wire([m1.gnd, [502, 79], [502, 209]], C.gnd, 2)}
     ${wire([p1[7], [136, p1[7][1]], [136, 254]], C.gnd, 2.1)} ${dot(136, 254, C.gnd)}
     ${wire([p2[7], [336, p2[7][1]], [336, 254]], C.gnd, 2.1)} ${dot(336, 254, C.gnd)}
-    ${wire([[114, 125], [114, 254]], C.gnd, 1.5)} ${resistorV(114, 145, "1kΩ")}
-    ${wire([[128, 193], [128, 254]], C.gnd, 1.5)} ${resistorV(128, 218, "1kΩ")}
+    ${wire([[114, p1[1][1]], [114, 133]], C.inA, 1.8)} ${wire([[114, 157], [114, 254]], C.gnd, 1.8)} ${dot(114, 254, C.gnd)} ${resistorV(114, 145, "1kΩ")}
+    ${wire([[128, 193], [128, 206]], C.inB, 1.8)} ${wire([[128, 230], [128, 254]], C.gnd, 1.8)} ${dot(128, 193, C.inB)} ${dot(128, 254, C.gnd)} ${resistorV(128, 218, "1kΩ")}
     ${midWires}${ic1.svg}${ic2.svg}${f1.svg}${f2.svg}${m1.svg}${m2.svg}
   </svg>`;
 }
@@ -849,9 +854,9 @@ const CARDS = [
     svg: schemButton(),
     note: "Lötbrücke B auf TTP223 schließen (= Toggle-Modus). +5V & GND von Female nach Male durchschleifen; I/O an Male SIG. Isolierten Lackdraht als 1-Windungs-Spirale hinter den weißen Ring legen." },
   { sec: "secBasis", id: "OUTPUT", qty: "2×", title: "OUTPUT (OUT) — 5mm Flat-LED", pins: "1F / 0M je",
-    bom: ["5mm Flat-LED (rot)", "220–330 Ω"],
+    bom: ["5mm Flat-LED (rot)", "510 Ω"],
     svg: schemOutput(),
-    note: "Female SIG → 220–330 Ω → LED Anode (+, langes Bein) → LED Kathode (−, kurz) → Female GND." },
+    note: "Female SIG → 510 Ω (~6 mA, perfekte Helligkeit passend zum IN-Touch-Ring & schont 74HC-Ausgänge) → LED Anode (+, langes Bein) → LED Kathode (−, kurz) → Female GND." },
   { sec: "secBasis", id: "BUZZER", qty: "1×", title: "BUZZER (BEEP) — Piezo gedämpft", pins: "1F / 0M",
     bom: ["Aktiver Piezo", "220 Ω – 1 kΩ (Dämpfung)"],
     svg: schemBuzzer(),
