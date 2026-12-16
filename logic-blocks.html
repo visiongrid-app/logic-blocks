@@ -1155,9 +1155,8 @@
       <span><strong>Bausteine</strong> · tippen zum Platzieren</span>
       <button id="drawerToggleBtn" class="ghost-btn">Alle ▲</button>
     </div>
-    <div class="budget-strip" title="Reales Hardware-Inventar (18 Module, 25 Pogo-Pin-Paare)">
-      <span>Module <strong id="statBlocks">0/18</strong></span>
-      <span>Pins <strong id="statF" class="ok">0/25</strong> · <strong id="statM" class="ok">0/25</strong></span>
+    <div class="budget-strip" title="Reales Hardware-Inventar (18 Module)">
+      <span>Verwendete Module <strong id="statBlocks">0/18</strong></span>
     </div>
     <div class="palette" id="palette"></div>
   </aside>
@@ -1907,7 +1906,7 @@ function showInspector(b) {
     : (d.m > 0 ? `OUT: <strong>${b.outVal ? 1 : 0}</strong>` : `IN: <strong>${b.inA ? 1 : 0}</strong>`);
   inspectorBody.innerHTML = `
     <strong>${d.label} (${d.name})</strong> · IC: <strong>${d.ic}</strong> · ${pwr}<br/>
-    Funktion: ${d.formula} · ${io} · Pins: ${d.f}F / ${d.m}M
+    Funktion: ${d.formula} · ${io}
   `;
 }
 
@@ -2138,8 +2137,6 @@ function updateStatsAndPalette() {
     if (b.type === "POWER") hasPower = true;
   }
   statBlocks.textContent = `${placed.length}/18`;
-  statF.textContent = `${totalF}/25`; statF.className = totalF <= 25 ? "ok" : "warn";
-  statM.textContent = `${totalM}/25`; statM.className = totalM <= 25 ? "ok" : "warn";
   powerStatus.innerHTML = hasPower
     ? `<span class="ok">5V aktiv</span>`
     : `<span class="warn">Kein 5V-Modul</span>`;
