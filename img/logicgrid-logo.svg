@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024">
+  <defs>
+    <!-- Gently rounded hardware-module rectangle (rx=24, matching 3D-printed LogicGrid modules!) -->
+    <clipPath id="modClip">
+      <rect x="24" y="136" width="464" height="240" rx="28"/>
+    </clipPath>
+    <clipPath id="mLeft">
+      <rect x="24" y="136" width="232" height="240"/>
+    </clipPath>
+    <clipPath id="mRight">
+      <rect x="256" y="136" width="232" height="240"/>
+    </clipPath>
+  </defs>
+
+  <!-- Pure #FFFFFF White Backdrop (ZERO Greige!) -->
+  <rect width="512" height="512" fill="#FFFFFF"/>
+
+  <g clip-path="url(#modClip)">
+    <!-- Left Half (0): Deep Matte Black (#14171D) -->
+    <rect x="24"  y="136" width="232" height="240" fill="#14171D"/>
+    <!-- Right Half (1): Pure White (#FFFFFF) -->
+    <rect x="256" y="136" width="232" height="240" fill="#FFFFFF"/>
+
+    <!-- Hardware Slashed "0" far left with generous breathing room before NOT-gate! -->
+    <g stroke="#FFFFFF" stroke-width="12" fill="none" stroke-linecap="round">
+      <rect x="64" y="218" width="44" height="76" rx="22"/>
+      <line x1="72" y1="282" x2="100" y2="230" stroke-width="9"/>
+    </g>
+
+    <!-- Crisp "1" far right with generous breathing room after NOT-gate! -->
+    <g stroke="#14171D" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 404 233 L 424 218 L 424 294"/>
+      <line x1="404" y1="294" x2="444" y2="294"/>
+    </g>
+
+    <!-- Short, crisp input/output leads on NOT-gate (generous air between 0 / NOT / 1) -->
+    <line x1="168" y1="256" x2="196" y2="256" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+    <line x1="322" y1="256" x2="346" y2="256" stroke="#14171D" stroke-width="11" stroke-linecap="round"/>
+
+    <!-- Sharp Vertical Black <-> White Inversion NOT-Gate centered at x = 256 -->
+    <g clip-path="url(#mLeft)">
+      <polygon points="196,200 288,256 196,312" fill="#14171D" stroke="#FFFFFF" stroke-width="11.5" stroke-linejoin="round"/>
+    </g>
+    <g clip-path="url(#mRight)">
+      <polygon points="196,200 288,256 196,312" fill="#FFFFFF" stroke="#14171D" stroke-width="11.5" stroke-linejoin="round"/>
+    </g>
+    <circle cx="305" cy="256" r="15" fill="#FFFFFF" stroke="#14171D" stroke-width="11"/>
+  </g>
+
+  <!-- Gently rounded outer hardware border -->
+  <rect x="24" y="136" width="464" height="240" rx="28" fill="none" stroke="#14171D" stroke-width="10"/>
+</svg>
